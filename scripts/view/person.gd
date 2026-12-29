@@ -94,6 +94,28 @@ func run(time: float, angry := false) -> void:
 		talk(time)
 
 
+## Bends a running person down low. Amount goes from 0 to 1. Call after run().
+func crouch(amount: float) -> void:
+	hips.position.y = HIP_HEIGHT - 0.13 * amount
+	torso.rotation.x = lerpf(torso.rotation.x, -1.2, amount)
+	head.rotation.x = lerpf(head.rotation.x, 0.85, amount)
+	for i in 2:
+		legs[i].rotation.x += 0.6 * amount
+		shins[i].rotation.x -= 1.0 * amount
+		arms[i].rotation = arms[i].rotation.lerp(Vector3(0.7, 0, SIDES[i] * 0.3), amount)
+		forearms[i].rotation.x = lerpf(forearms[i].rotation.x, 0.6, amount)
+
+
+## Lifts a running person off the ground. Call after run().
+func leap(height: float) -> void:
+	position.y += height
+	shadow.position.y = -position.y / scale.y
+	var stretch := clampf(height * 2.0, 0.0, 1.0)
+	for i in 2:
+		legs[i].rotation.x = lerpf(legs[i].rotation.x, [1.0, -0.4][i] * _stride, stretch)
+		shins[i].rotation.x = lerpf(shins[i].rotation.x, -0.9 * _stride, stretch)
+
+
 ## Standing still, shaking whatever is in the right hand.
 func scold(time: float) -> void:
 	stand(time)

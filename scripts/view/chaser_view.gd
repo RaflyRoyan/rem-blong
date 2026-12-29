@@ -5,11 +5,15 @@ extends Node3D
 ## Drawn closer than they are, so they come into view after a stumble
 ## and stay behind the camera at the normal gap.
 const DRAWN_GAP := 0.4
+## How fast they close in on screen, in meters of gap per second.
+const CLOSING_SPEED := 16.0
 const SPREAD := [Vector2(-1.5, 0.3), Vector2(-0.6, 1.0), Vector2(0.7, 0.8), Vector2(1.6, 0.0)]
 
 var people: Array[Person] = []
 
 var _time := 0.0
+var _gap := Tuning.GAP_NORMAL
+var _path: CrowdPath
 
 
 func _ready() -> void:
@@ -17,6 +21,12 @@ func _ready() -> void:
 		var person := Cast.warga(i)
 		add_child(person)
 		people.append(person)
+	reset()
+
+
+func reset() -> void:
+	_gap = Tuning.GAP_NORMAL
+	_path = CrowdPath.new(_spots())
 
 
 ## Where one neighbour runs for a gap in meters.
@@ -24,9 +34,28 @@ static func spot(index: int, gap: float) -> Vector3:
 	return Vector3(SPREAD[index].x, 0, 1.4 + gap * DRAWN_GAP + SPREAD[index].y)
 
 
-func sync(gap: float, delta: float) -> void:
+func sync(run: RunState, delta: float) -> void:
 	_time += delta
+	_gap = move_toward(_gap, run.chase.gap, CLOSING_SPEED * delta)
+	var speed := run.speed.current_speed(0)
+	var spots := _spots()
+	var before := _path.xs.duplicate()
+	_path.advance(delta, run.speed.distance, speed, run.obstacles, spots)
 	for i in people.size():
-		people[i].position = spot(i, gap)
-		people[i].rotation.y = 0.0
-		people[i].run(_time + i * 0.17, true)
+		var person := people[i]
+		var place := run.speed.distance - spots[i].y
+		person.position = Vector3(_path.xs[i], 0, spots[i].y)
+		person.run(_time + i * 0.17, true)
+		person.crouch(CrowdPath.duck(run.obstacles, place, speed))
+		person.leap(CrowdPath.hop(run.obstacles, place, _path.xs[i], speed))
+		# They turn towards where they swerve.
+		var sideways: float = (_path.xs[i] - before[i]) / maxf(delta, 0.001)
+		person.rotation.y = lerpf(person.rotation.y, sideways * -0.09, minf(delta * 12.0, 1.0))
+
+
+func _spots() -> Array[Vector2]:
+	var spots: Array[Vector2] = []
+	for i in people.size():
+		var at := spot(i, _gap)
+		spots.append(Vector2(at.x, at.z))
+	return spots

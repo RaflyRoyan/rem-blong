@@ -40,6 +40,7 @@ func _ready() -> void:
 
 func reset() -> void:
 	player.reset()
+	chasers.reset()
 	pak_rt.visible = false
 	stars.visible = false
 	for brawler in brawlers:

@@ -126,7 +126,7 @@ func _draw_phase(delta: float) -> void:
 func _draw_run(delta: float) -> void:
 	_stage.chasers.visible = true
 	_stage.player.sync(run, delta)
-	_stage.chasers.sync(run.chase.gap, delta)
+	_stage.chasers.sync(run, delta)
 	_camera.fov = GameCamera.FOV
 	_camera.position = _stage.position + GameCamera.OFFSET
 	_camera.position.x = run.motor.x * GameCamera.FOLLOW
