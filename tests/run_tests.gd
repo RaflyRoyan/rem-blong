@@ -1,6 +1,6 @@
 extends SceneTree
 ## Runs every test_* method in tests/test_*.gd.
-## Usage: godot --headless --path . -s tests/run_tests.gd
+## Usage: godot --headless --path . -s tests/run_tests.gd [-- part parts]
 
 
 class ErrorCatcher extends Logger:
@@ -43,9 +43,12 @@ func _run() -> void:
 	OS.add_logger(catcher)
 	var passed := 0
 	var failed := 0
-	for file in DirAccess.get_files_at("res://tests"):
-		if not (file.begins_with("test_") and file.ends_with(".gd")):
-			continue
+	var files := Array(DirAccess.get_files_at("res://tests")).filter(func(file: String) -> bool:
+		return file.begins_with("test_") and file.ends_with(".gd"))
+	# "-- 1 3" runs every third test, starting with the second.
+	var part := OS.get_cmdline_user_args()
+	var number := -1
+	for file: String in files:
 		var script := load("res://tests/" + file) as GDScript
 		if script == null or not script.can_instantiate():
 			print("FAIL %s: script did not load" % file)
@@ -54,6 +57,9 @@ func _run() -> void:
 		for method in script.get_script_method_list():
 			var test_name: String = method.name
 			if not test_name.begins_with("test_"):
+				continue
+			number += 1
+			if part.size() == 2 and number % int(part[1]) != int(part[0]):
 				continue
 			var checker := Checker.new()
 			catcher.messages.clear()

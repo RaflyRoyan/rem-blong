@@ -3,10 +3,51 @@ extends RefCounted
 const G := GestureReader.Gesture
 
 
-func _open() -> Node:
+## Tests run side by side, so each process needs its own file.
+var _save_path := "user://test_save_%d.json" % OS.get_process_id()
+
+
+## Opens the game with its own save file, as if the tutorial is behind us.
+func _open(tutorial_seen := true) -> Node:
+	DirAccess.remove_absolute(_save_path)
+	var store := SaveStore.new(_save_path)
+	store.tutorial_seen = tutorial_seen
+	store.save_data()
+	return _reopen()
+
+
+## Removes the save file when this test object goes away.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		DirAccess.remove_absolute(_save_path)
+
+
+func _reopen() -> Node:
 	var game: Node = load("res://scenes/game.tscn").instantiate()
+	game.save = SaveStore.new(_save_path)
 	Engine.get_main_loop().root.add_child(game)
 	return game
+
+
+func _open_running() -> Node:
+	var game := _open()
+	game.go_to(game.Phase.RUNNING)
+	_wait(game, 1.0)
+	return game
+
+
+## A finger as the phone reports it, so that buttons get their say.
+func _touch(game: Node, at: Vector2) -> void:
+	for pressed in [true, false]:
+		var event := InputEventScreenTouch.new()
+		event.position = game.get_viewport().get_final_transform() * at
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+
+
+func _press(game: Node, action: String) -> void:
+	_touch(game, game._screens.button(action).get_global_rect().get_center())
 
 
 func _wait(game: Node, seconds: float) -> void:
@@ -21,7 +62,7 @@ func _crash(game: Node) -> void:
 
 func test_story_flows_from_intro_to_ending(t) -> void:
 	var game := _open()
-	t.eq(game.phase, game.Phase.READY)
+	t.eq(game.phase, game.Phase.TITLE)
 	game._act(G.TAP)
 	t.eq(game.phase, game.Phase.INTRO)
 	t.near(game.run.speed.distance, 0.0)
@@ -44,7 +85,7 @@ func test_scenes_can_be_skipped_and_intro_plays_once(t) -> void:
 	game._act(G.TAP)
 	t.eq(game.phase, game.Phase.ENDED)
 	_wait(game, 1.0)
-	game._act(G.TAP)
+	_press(game, "again")
 	t.eq(game.phase, game.Phase.RUNNING)
 	t.ok(game.run.speed.distance < 1.0)
 	game.free()
@@ -58,7 +99,7 @@ func test_actors_are_back_in_place_after_an_ending(t) -> void:
 	var seat: Vector3 = game._stage.player.bejo.position
 	_crash(game)
 	_wait(game, Ending.LENGTH + 1.5)
-	game._act(G.TAP)
+	_press(game, "again")
 	_wait(game, 0.1)
 	t.near(game._stage.player.bejo.position.distance_to(seat), 0.0, 0.05)
 	t.near(game._stage.player.bike.rotation.length(), 0.0, 0.1)
@@ -97,3 +138,130 @@ func test_skipping_the_intro_at_any_moment_leaves_the_right_people(t) -> void:
 		for person: Person in game._stage.chasers.people + [game._stage.pak_rt]:
 			t.ok(person.is_visible_in_tree(), "missing from the ending after a skip at %.1f s" % moment)
 		game.free()
+
+
+func test_leaving_the_app_pauses_and_nothing_moves(t) -> void:
+	for cause in [Node.NOTIFICATION_APPLICATION_PAUSED, Node.NOTIFICATION_WM_GO_BACK_REQUEST]:
+		var game := _open_running()
+		var before: float = game.run.speed.distance
+		game.notification(cause)
+		t.eq(game.phase, game.Phase.PAUSED)
+		_wait(game, 3.0)
+		game._process(60.0)
+		t.near(game.run.speed.distance, before)
+		_press(game, "resume")
+		t.eq(game.phase, game.Phase.RUNNING)
+		_wait(game, 0.5)
+		t.near(game.run.speed.distance, before)
+		game._process(60.0)
+		_wait(game, Tuning.RESUME_TIME)
+		t.ok(game.run.speed.distance > before and game.run.speed.distance < before + 30.0)
+		game.free()
+
+
+func test_pause_button_pauses_and_the_title_is_one_tap_away(t) -> void:
+	var game := _open_running()
+	_touch(game, game._hud.pause_button.get_global_rect().get_center())
+	t.eq(game.phase, game.Phase.PAUSED)
+	_touch(game, Vector2(540, 300))
+	t.eq(game.phase, game.Phase.PAUSED)
+	_press(game, "title")
+	t.eq(game.phase, game.Phase.TITLE)
+	t.near(game.run.speed.distance, 0.0)
+	t.ok(not game._stage.chasers.visible)
+	game.free()
+
+
+func test_back_leads_out_of_every_screen(t) -> void:
+	var game := _open()
+	var quits := [0]
+	game.quit = func() -> void: quits[0] += 1
+	game._act(G.TAP)
+	t.eq(game.phase, game.Phase.INTRO)
+	game.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	t.eq(game.phase, game.Phase.TITLE)
+	t.eq(quits[0], 0)
+	game.go_to(game.Phase.RUNNING)
+	_wait(game, 0.5)
+	_crash(game)
+	for expected in [game.Phase.ENDED, game.Phase.TITLE, game.Phase.TITLE]:
+		game.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+		t.eq(game.phase, expected)
+	t.eq(quits[0], 1)
+	game.free()
+
+
+func test_sound_choice_is_kept_and_does_not_start_the_game(t) -> void:
+	var game := _open()
+	var presses := []
+	game._screens.pressed.connect(func(action: String) -> void: presses.append(action))
+	_press(game, "sound")
+	t.eq(presses, ["sound"])
+	t.eq(game.phase, game.Phase.TITLE)
+	t.ok(not game.save.sound_on and AudioServer.is_bus_mute(0))
+	game.free()
+	game = _reopen()
+	t.ok(not game.save.sound_on and AudioServer.is_bus_mute(0))
+	_press(game, "sound")
+	t.ok(game.save.sound_on and not AudioServer.is_bus_mute(0))
+	_touch(game, Vector2(540, 900))
+	t.eq(game.phase, game.Phase.INTRO)
+	game.free()
+
+
+func test_record_and_seen_intro_survive_a_restart(t) -> void:
+	var game := _open()
+	game._act(G.TAP)
+	game._act(G.TAP)
+	_wait(game, 1.0)
+	_crash(game)
+	var reached := int(game.run.speed.distance)
+	t.ok(reached > 5)
+	# Closed during the losing scene.
+	game.free()
+	game = _reopen()
+	t.eq(game.save.best_distance, reached)
+	game._act(G.TAP)
+	t.eq(game.phase, game.Phase.RUNNING)
+	game.free()
+
+
+func test_tutorial_runs_until_it_is_finished_once(t) -> void:
+	var game := _open(false)
+	game.go_to(game.Phase.RUNNING)
+	t.ok(game._tutorial != null)
+	_wait(game, 12.0)
+	t.eq(game.phase, game.Phase.ENDING)
+	t.ok(not game.save.tutorial_seen)
+	game.go_to(game.Phase.RUNNING)
+	for i in 3000:
+		if game._tutorial == null or game.phase != game.Phase.RUNNING:
+			break
+		game._act(game._tutorial.hint(game.run))
+		game._process(1.0 / 60.0)
+	t.eq(game.phase, game.Phase.RUNNING)
+	t.ok(game.save.tutorial_seen)
+	game.free()
+	game = _reopen()
+	game.go_to(game.Phase.RUNNING)
+	t.ok(game._tutorial == null)
+	game.free()
+
+
+func test_screens_keep_clear_of_the_camera_hole(t) -> void:
+	# A 1080 x 2400 phone drawn at half size, 90 px taken at the top.
+	t.eq(Hud.insets(Rect2i(0, 90, 1080, 2250), Vector2i(1080, 2400), 1200.0), Vector2(45, 30))
+	t.eq(Hud.insets(Rect2i(), Vector2i(1080, 2400), 1200.0), Vector2.ZERO)
+	var game := _open_running()
+	game._hud.keep_clear(Vector2(130, 60))
+	t.ok(game._hud.pause_button.get_global_rect().position.y >= 130.0)
+	t.ok(game._hud._distance.get_global_rect().position.y >= 130.0)
+	game.free()
+
+
+func test_buttons_are_big_enough_to_hit(t) -> void:
+	var game := _open_running()
+	# 48 dp on a phone that is 360 dp wide.
+	for button: Button in game.find_children("*", "Button", true, false):
+		t.ok(button.size.x >= 144.0 and button.size.y >= 144.0, "%s is %s" % [button.name, button.size])
+	game.free()

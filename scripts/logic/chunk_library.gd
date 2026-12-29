@@ -47,6 +47,16 @@ static func all() -> Array:
 	]
 
 
+## The first road ever: each piece asks for one new move.
+static func tutorial() -> Array:
+	return [
+		_chunk("belajar_pindah", "gang", 1, 0, [_at(K.CAR, 0, 20)], _coins(1, 16)),
+		_chunk("belajar_lompat", "gang", 1, 0, [_at(K.SPEED_BUMP, 0, 20)], _coins(0, 26)),
+		_chunk("belajar_nunduk", "gang", 1, 0, [_at(K.PORTAL, 0, 20)], _coins(0, 26)),
+		_chunk("belajar_rem", "gang", 1, -1, [], _coins(0, 20)),
+	]
+
+
 static func _chunk(id: String, setting: String, difficulty: int, slope: int,
 		obstacles: Array, pickups: Array) -> Dictionary:
 	return {

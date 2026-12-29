@@ -1,72 +1,123 @@
 extends Node3D
 ## Connects touch input, the run, the story scenes and their pictures.
 
-enum Phase { READY, INTRO, RUNNING, ENDING, ENDED }
+enum Phase { TITLE, INTRO, RUNNING, ENDING, ENDED, PAUSED }
 
-const CONTROLS := "Geser kiri/kanan: pindah    Atas: lompat\nBawah: nunduk    Ketuk 2x: rem sandal\n\nKetuk untuk mulai"
 const RESTART_DELAY := 0.7
 
-var phase := Phase.READY
+var phase := Phase.TITLE
 var run: RunState
+var save := SaveStore.new()
+var quit: Callable = func() -> void: get_tree().quit()
 
 var _gestures: GestureReader
 var _lecture := Lecture.new()
 var _line := ""
-var _intro_seen := false
 var _phase_time := 0.0
+var _tutorial: Tutorial
+var _is_record := false
+## Seconds until the run goes on after a pause.
+var _resume_in := 0.0
 
 @onready var _road: RoadView = $Road
 @onready var _stage: Stage = $Stage
 @onready var _camera: Camera3D = $Camera
 @onready var _hud: Hud = $Hud
 @onready var _caption: Caption = $Caption
+@onready var _screens: Screens = $Screens
 
 
 func _ready() -> void:
 	_gestures = GestureReader.new(get_viewport().get_visible_rect().size.x)
-	_reset()
-	go_to(Phase.READY)
+	save.load_data()
+	AudioServer.set_bus_mute(0, not save.sound_on)
+	_hud.pause_button.pressed.connect(_pause)
+	_screens.pressed.connect(_on_button)
+	go_to(Phase.TITLE)
 
 
 func go_to(next: Phase) -> void:
+	var before := phase
 	phase = next
 	_phase_time = 0.0
 	_caption.visible = false
-	_hud.show_numbers(phase == Phase.RUNNING)
-	_hud.show_message("", "")
+	_hud.show_numbers(phase in [Phase.RUNNING, Phase.PAUSED])
+	_hud.show_hint(GestureReader.Gesture.NONE)
+	_hud.show_count("")
+	_screens.hide_all()
+	if before == Phase.INTRO and phase == Phase.RUNNING:
+		save.intro_seen = true
+		save.save_data()
 	match phase:
-		Phase.READY:
-			_hud.show_message("REM BLONG", CONTROLS)
-		Phase.INTRO:
-			_intro_seen = true
-		Phase.RUNNING:
+		Phase.TITLE:
 			_reset()
+			_screens.show_title(save)
+		Phase.RUNNING:
+			if before == Phase.PAUSED:
+				_resume_in = Tuning.RESUME_TIME
+			else:
+				_reset()
+		Phase.PAUSED:
+			_keep_record()
+			_screens.show_pause()
 		Phase.ENDING:
+			_keep_record()
 			_line = _lecture.next()
 		Phase.ENDED:
-			_hud.show_message("%d m" % int(run.speed.distance), "Rp %d\n\nKetuk untuk kabur lagi" % run.coins)
+			_screens.show_end(int(run.speed.distance), run.coins, save.best_distance, _is_record)
 	_draw_phase(0.0)
 
 
 func _reset() -> void:
-	run = RunState.new(ChunkPicker.new(randi()))
+	_tutorial = null if save.tutorial_seen else Tutorial.new()
+	run = RunState.new(ChunkPicker.new(randi(), ChunkLibrary.tutorial() if _tutorial else []))
+	_is_record = false
+	_resume_in = 0.0
 	_road.run = run
 	_stage.reset()
 
 
+## Saved as soon as the ride stops, in case the app is closed after that.
+func _keep_record() -> void:
+	if save.submit_distance(int(run.speed.distance)):
+		_is_record = true
+		save.save_data()
+
+
 func _process(delta: float) -> void:
+	if phase == Phase.PAUSED:
+		return
+	delta = minf(delta, Tuning.LONGEST_FRAME)
 	_phase_time += delta
 	match phase:
 		Phase.INTRO:
 			if _phase_time >= Intro.LENGTH:
 				go_to(Phase.RUNNING)
 		Phase.RUNNING:
-			for event in run.advance(delta, run.slope_at(run.speed.distance)):
-				_handle(event.type)
+			delta = _ride(delta)
 		Phase.ENDING:
 			if _phase_time >= Ending.LENGTH:
 				go_to(Phase.ENDED)
 	_draw_phase(delta)
+
+
+## Moves the run on and returns how much time passed in it.
+func _ride(delta: float) -> float:
+	if _resume_in > 0.0:
+		_resume_in -= delta
+		_hud.show_count("" if _resume_in <= 0.0 else str(ceili(_resume_in / Tuning.RESUME_TIME * 3.0)))
+		return 0.0
+	if _tutorial:
+		_hud.show_hint(_tutorial.hint(run))
+		delta *= _tutorial.time_scale(run)
+	for event in run.advance(delta, run.slope_at(run.speed.distance)):
+		_handle(event.type)
+	if _tutorial and _tutorial.is_over(run):
+		_tutorial = null
+		_hud.show_hint(GestureReader.Gesture.NONE)
+		save.tutorial_seen = true
+		save.save_data()
+	return delta
 
 
 func _handle(type: String) -> void:
@@ -86,14 +137,14 @@ func _draw_phase(delta: float) -> void:
 	_stage.position = Vector3(0, _road.surface_at(distance), -distance)
 	_stage.rotation.x = _road.pitch_at(distance)
 	match phase:
-		Phase.READY:
+		Phase.TITLE:
 			_stage.player.ride(0.0)
 			_stage.chasers.visible = false
 			_stage.aim(_camera, Vector3(1.7, 1.35, -3.2), Vector3(0, 0.95, 0.6), 38)
 		Phase.INTRO:
 			_stage.chasers.visible = true
 			Intro.show(_stage, _camera, _caption, _phase_time)
-		Phase.RUNNING:
+		Phase.RUNNING, Phase.PAUSED:
 			_draw_run(delta)
 		Phase.ENDING:
 			Ending.show(_stage, _camera, _caption, _phase_time, run.finish_reason, _line)
@@ -118,7 +169,51 @@ func _draw_run(delta: float) -> void:
 	_hud.sync(run)
 
 
-func _input(event: InputEvent) -> void:
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED:
+		_pause()
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		_go_back()
+
+
+func _pause() -> void:
+	if phase == Phase.RUNNING:
+		go_to(Phase.PAUSED)
+
+
+func _go_back() -> void:
+	match phase:
+		Phase.TITLE:
+			quit.call()
+		Phase.RUNNING:
+			_pause()
+		Phase.ENDING:
+			go_to(Phase.ENDED)
+		_:
+			go_to(Phase.TITLE)
+
+
+func _on_button(action: String) -> void:
+	match action:
+		"sound":
+			save.sound_on = not save.sound_on
+			save.save_data()
+			AudioServer.set_bus_mute(0, not save.sound_on)
+			_screens.show_title(save)
+		"story":
+			go_to(Phase.INTRO)
+		"resume":
+			go_to(Phase.RUNNING)
+		"title":
+			go_to(Phase.TITLE)
+		"again":
+			# The short wait stops the tap that skipped the scene.
+			if _phase_time >= RESTART_DELAY:
+				go_to(Phase.RUNNING)
+
+
+## Buttons come first, so this only gets what they leave.
+func _unhandled_input(event: InputEvent) -> void:
 	var now := Time.get_ticks_msec() / 1000.0
 	if event is InputEventScreenTouch and event.index == 0:
 		if event.pressed:
@@ -128,6 +223,9 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventScreenDrag and event.index == 0:
 		_act(_gestures.drag(event.position))
 	elif event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_ESCAPE:
+			_go_back()
+			return
 		_act(_gesture_for_key(event.keycode))
 
 
@@ -155,20 +253,19 @@ func _act(gesture: GestureReader.Gesture) -> void:
 
 func _continue() -> void:
 	match phase:
-		Phase.READY:
-			go_to(Phase.RUNNING if _intro_seen else Phase.INTRO)
+		Phase.TITLE:
+			go_to(Phase.RUNNING if save.intro_seen else Phase.INTRO)
 		Phase.INTRO:
 			go_to(Phase.RUNNING)
 		Phase.ENDING:
 			# The short wait stops a last-second tap from skipping the scene.
 			if _phase_time >= RESTART_DELAY:
 				go_to(Phase.ENDED)
-		Phase.ENDED:
-			if _phase_time >= RESTART_DELAY:
-				go_to(Phase.RUNNING)
 
 
 func _steer(gesture: GestureReader.Gesture) -> void:
+	if _resume_in > 0.0:
+		return
 	match gesture:
 		GestureReader.Gesture.LEFT:
 			run.motor.move(-1)

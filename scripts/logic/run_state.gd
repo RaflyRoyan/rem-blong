@@ -102,7 +102,6 @@ static func _moved(item: Dictionary, by: float) -> Dictionary:
 	return copy
 
 
-
 func _step(delta: float, slope: int, events: Array) -> void:
 	var from := speed.distance
 	motor.advance(delta)

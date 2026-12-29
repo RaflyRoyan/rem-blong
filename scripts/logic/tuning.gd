@@ -46,5 +46,15 @@ const ROAD_BEHIND := 15.0
 const SCENERY_BEHIND := 130.0
 const SLOPE_RATE := 0.12
 
+## The tutorial slows time this long before a hint is needed. It has to be
+## shorter than a jump and a duck, so an answer never ends too early.
+const TUTORIAL_WINDOW := 0.55
+const TUTORIAL_SLOWDOWN := 0.1
+
+## Counting down after a pause.
+const RESUME_TIME := 1.8
+## Longer frames, such as after leaving the app, count as this.
+const LONGEST_FRAME := 0.1
+
 ## A sudden pothole breaks open this many seconds before the bike arrives.
 const HOLE_OPENS_AT := 0.8

@@ -6,14 +6,17 @@ const SANDAL_SPOTS := [36.0, 20.0, 12.0, 4.0]
 const SANDAL_CLEARANCE := 6.0
 
 var _rng := RandomNumberGenerator.new()
+var _first: Array
 var _last_id := ""
 var _last_row: Array = []
 var _last_end := -INF
 var _next_sandal := Tuning.SANDAL_EVERY
 
 
-func _init(rng_seed: int) -> void:
+## The road opens with the chunks in first, then becomes random.
+func _init(rng_seed: int, first: Array = []) -> void:
 	_rng.seed = rng_seed
+	_first = first.duplicate()
 
 
 ## at_distance is where the road ends so far. The returned chunk starts at
@@ -33,6 +36,8 @@ func next(at_distance: float) -> Dictionary:
 
 
 func _pick(at_distance: float) -> Dictionary:
+	if not _first.is_empty():
+		return _first.pop_front()
 	var setting := "gang" if int(at_distance / Tuning.SETTING_LENGTH) % 2 == 0 else "jalan"
 	var easiest := 1 if at_distance < Tuning.EASY_UNTIL else 2
 	var hardest := 1

@@ -1,14 +1,16 @@
 class_name Hud
 extends CanvasLayer
-## Numbers during the run, and the messages before and after it.
+## What is on screen during the run: numbers, the pause button and hints.
+
+var pause_button: Button
 
 var _numbers: Control
 var _distance: Label
 var _coins: Label
 var _sandals: Label
 var _gap: Label
-var _title: Label
-var _message: Label
+var _count: Label
+var _hint: Hint
 
 
 func _ready() -> void:
@@ -21,9 +23,30 @@ func _ready() -> void:
 	_coins.modulate = Color("ffd95c")
 	_sandals = _label(_numbers, Control.PRESET_BOTTOM_WIDE, -190, 56, HORIZONTAL_ALIGNMENT_LEFT)
 	_gap = _label(_numbers, Control.PRESET_BOTTOM_WIDE, -190, 56, HORIZONTAL_ALIGNMENT_RIGHT)
-	_title = _label(self, Control.PRESET_TOP_WIDE, 190, 180)
-	_title.modulate = Color("ffd23c")
-	_message = _label(self, Control.PRESET_BOTTOM_WIDE, -430, 58)
+	pause_button = _make_pause_button()
+	_numbers.add_child(pause_button)
+	_count = _label(self, Control.PRESET_CENTER, -420, 300)
+	_count.offset_left = -300
+	_count.offset_right = 300
+	_hint = Hint.new()
+	add_child(_hint)
+	if OS.has_feature("mobile"):
+		keep_clear(insets(DisplayServer.get_display_safe_area(), DisplayServer.window_get_size(),
+				get_viewport().get_visible_rect().size.y))
+
+
+## How far the camera hole and the system bar reach into the picture, as
+## (top, bottom) in the units of a picture that is view_height tall.
+static func insets(safe: Rect2i, window: Vector2i, view_height: float) -> Vector2:
+	if not safe.has_area() or window.y <= 0:
+		return Vector2.ZERO
+	var unit := view_height / window.y
+	return Vector2(maxf(safe.position.y, 0.0), maxf(window.y - safe.end.y, 0.0)) * unit
+
+
+func keep_clear(edges: Vector2) -> void:
+	_numbers.offset_top = edges.x
+	_numbers.offset_bottom = -edges.y
 
 
 func sync(run: RunState) -> void:
@@ -38,9 +61,32 @@ func show_numbers(shown: bool) -> void:
 	_numbers.visible = shown
 
 
-func show_message(title: String, text: String) -> void:
-	_title.text = title
-	_message.text = text
+func show_hint(gesture: GestureReader.Gesture) -> void:
+	_hint.show_gesture(gesture)
+
+
+func show_count(text: String) -> void:
+	_count.text = text
+
+
+func _make_pause_button() -> Button:
+	var button := Button.new()
+	button.name = "Pause"
+	button.focus_mode = Control.FOCUS_NONE
+	button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	button.offset_left = -180
+	button.offset_right = -30
+	button.offset_top = 90
+	button.offset_bottom = 240
+	for state in ["normal", "hover", "pressed"]:
+		button.add_theme_stylebox_override(state, Screens.box(Color(Color("20242c"), 0.8 if state == "pressed" else 0.5), 40, 0))
+	for x in [50, 84]:
+		var bar := ColorRect.new()
+		bar.position = Vector2(x, 45)
+		bar.size = Vector2(18, 60)
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		button.add_child(bar)
+	return button
 
 
 func _label(parent: Node, preset: Control.LayoutPreset, top: float, font_size: int,
