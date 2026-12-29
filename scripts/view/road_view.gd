@@ -5,6 +5,8 @@ extends Node3D
 const SLAB_LENGTH := 5.0
 const SLABS_BEHIND := 8
 const SLAB_COUNT := 30
+## Used instead while the camera faces back down the road.
+const SLABS_BEHIND_FACING_BACK := 24
 
 ## Road height for a distance.
 var height_at: Callable = func(_distance: float) -> float: return 0.0
@@ -61,7 +63,10 @@ func _borrow(kind: Variant) -> Node3D:
 
 
 func _place_slabs(distance: float) -> void:
-	var first := floori(distance / SLAB_LENGTH) - SLABS_BEHIND
+	var camera := get_viewport().get_camera_3d()
+	var faces_back := camera != null and camera.global_basis.z.z < 0.0
+	var behind := SLABS_BEHIND_FACING_BACK if faces_back else SLABS_BEHIND
+	var first := floori(distance / SLAB_LENGTH) - behind
 	for number in range(first, first + SLAB_COUNT):
 		var slab := _slabs[posmod(number, SLAB_COUNT)]
 		var near: float = height_at.call(number * SLAB_LENGTH)
@@ -71,12 +76,6 @@ func _place_slabs(distance: float) -> void:
 
 
 func _make_slab(index: int) -> Node3D:
-	var slab := Node3D.new()
+	var slab := Scenery.gang(index).build()
 	add_child(slab)
-	var kit := MeshKit.new()
-	kit.box(Vector3(0, -0.1, 0), Vector3(6.4, 0.2, SLAB_LENGTH + 0.1), Color("85837f"))
-	for side in [-1.0, 1.0]:
-		kit.box(Vector3(side * 1.0, 0.005, 0), Vector3(0.09, 0.012, 1.8), Color("d9d4c8"))
-		Scenery.gang(kit, side, index if side > 0.0 else index + 2)
-	slab.add_child(kit.build())
 	return slab

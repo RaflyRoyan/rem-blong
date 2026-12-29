@@ -64,3 +64,17 @@ func test_actors_are_back_in_place_after_an_ending(t) -> void:
 	t.near(game._stage.player.bike.rotation.length(), 0.0, 0.1)
 	t.ok(not game._stage.pak_rt.visible)
 	game.free()
+
+
+func test_road_reaches_the_haze_wherever_the_camera_faces(t) -> void:
+	var game := _open()
+	game._act(G.TAP)
+	for moment in [3.0, 7.0]:
+		game._phase_time = moment
+		game._draw_phase(0.0)
+		var ahead: float = -signf(game._camera.global_basis.z.z)
+		var reach := 0.0
+		for slab: Node3D in game._road._slabs:
+			reach = maxf(reach, slab.position.z * ahead)
+		t.ok(reach > 100.0, "road is drawn for %d m" % reach)
+	game.free()

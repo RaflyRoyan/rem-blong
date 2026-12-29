@@ -102,9 +102,6 @@ func _draw_phase(delta: float) -> void:
 	var distance := run.speed.distance
 	_stage.position = Vector3(0, _road.height_at.call(distance), -distance)
 	_stage.rotation.x = _road.pitch_at(distance)
-	# The losing scene is cut to a clear bit of road.
-	var on_set := phase == Phase.ENDED or (phase == Phase.ENDING and _phase_time >= Ending.SURROUNDED)
-	_road.show_items([] if on_set else run.obstacles, [] if on_set else run.pickups, distance)
 	match phase:
 		Phase.READY:
 			_stage.player.ride(0.0)
@@ -120,6 +117,10 @@ func _draw_phase(delta: float) -> void:
 		Phase.ENDED:
 			Ending.show(_stage, _camera, _caption, Ending.LENGTH + _phase_time, run.finish_reason, _line)
 			_caption.visible = false
+	# The losing scene is cut to a clear bit of road. The road comes last
+	# because it depends on where the camera faces.
+	var on_set := phase == Phase.ENDED or (phase == Phase.ENDING and _phase_time >= Ending.SURROUNDED)
+	_road.show_items([] if on_set else run.obstacles, [] if on_set else run.pickups, distance)
 
 
 func _draw_run(delta: float) -> void:
