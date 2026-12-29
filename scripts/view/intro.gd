@@ -33,7 +33,7 @@ static func show(stage: Stage, camera: Camera3D, caption: Caption, time: float) 
 	elif time < BLAMED:
 		caption.say("Warga", "WOI! BUBAR! BUBAR!")
 		stage.player.bejo.gasp()
-		stage.aim(camera, Vector3(1.0, 2.1, -10.5), Vector3(0, 0.9, 3.0), 27)
+		stage.aim(camera, Vector3(0.6, 4.0, -13.0), Vector3(0, 0.7, 3.0), 27)
 	elif time < TRIES_BRAKE:
 		caption.say("Warga", "ITU SATU LAGI! KEJAR!")
 		stage.aim(camera, Vector3(0.75, 1.3, 4.0), Vector3(-0.1, 1.1, 6.8), 62)
@@ -46,7 +46,7 @@ static func show(stage: Stage, camera: Camera3D, caption: Caption, time: float) 
 			stage.player.bejo.gasp()
 			stage.player.bejo.head.rotation.z = sin(time * 40.0) * 0.08
 		var closeness := smoothstep(BRAKE_FAILS - 0.1, BRAKE_FAILS + 0.1, time)
-		stage.aim(camera, Vector3(0.75, 1.5, z - lerpf(2.3, 1.45, closeness)), Vector3(0, 1.3, z + 0.7), 32)
+		stage.aim(camera, Vector3(0.75, 1.6, z - lerpf(2.4, 1.6, closeness)), Vector3(0, 1.42, z + 0.7), 34)
 	else:
 		caption.say("", "KABUR!")
 		var swing := smoothstep(ESCAPES, LENGTH, time)
@@ -66,7 +66,7 @@ static func _show_brawl(stage: Stage, time: float) -> void:
 			brawler.rotation.y = atan2(out.x, out.z)
 		else:
 			# Two run off to each side, past the camera.
-			var away := Vector3(-1.0 if i % 2 == 0 else 1.0, 0, -0.35 - 0.3 * i).normalized()
+			var away := Vector3(-1.0 if i % 2 == 0 else 1.0, 0, -0.05 - 0.1 * i).normalized()
 			brawler.position += away * (time - CROWD_COMES) * 2.6
 			brawler.rotation.y = atan2(-away.x, -away.z)
 		brawler.run(time + i * 0.4)

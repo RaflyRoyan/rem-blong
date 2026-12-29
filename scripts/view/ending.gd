@@ -25,6 +25,7 @@ static func show(stage: Stage, camera: Camera3D, caption: Caption, time: float, 
 	stage.player.bike.rotation = Vector3(0, 0.5, 1.35)
 	bejo.position = BEJO_SPOT
 	bejo.stand(time)
+	bejo.sulk()
 	_show_dizziness(stage, time, reason == "crash" and time < EAR_PULLED)
 	_show_crowd(stage, time)
 	if time < EAR_PULLED:
@@ -32,13 +33,14 @@ static func show(stage: Stage, camera: Camera3D, caption: Caption, time: float, 
 		for side in 2:
 			bejo.arms[side].rotation = Vector3(2.9, 0, Person.SIDES[side] * 0.4)
 			bejo.forearms[side].rotation.x = 0.1
+			bejo.hold_hand(side, "open")
 		bejo.talk(time)
-		stage.aim(camera, Vector3(0.5, 1.6, -2.6), Vector3(0, 0.95, 2.6), 34)
+		stage.aim(camera, Vector3(0.5, 1.6, -2.7), Vector3(0, 1.08, 2.6), 34)
 	elif time < LECTURED:
 		caption.say("Bejo", "ADUH! ADUH! ADUH!")
 		_pull_ear(stage, time)
 		bejo.gasp()
-		stage.aim(camera, Vector3(0.35, 1.55, -0.6), Vector3(-0.15, 1.2, 2.2), 32)
+		stage.aim(camera, Vector3(0.35, 1.6, -0.95), Vector3(-0.12, 1.32, 2.2), 32)
 	else:
 		caption.say("Pak RT", line)
 		_pull_ear(stage, time)
@@ -54,6 +56,7 @@ static func show(stage: Stage, camera: Camera3D, caption: Caption, time: float, 
 			pak_rt.stand(time)
 			pak_rt.talk(time)
 			# A wagging finger, and one hand on the hip.
+			pak_rt.hold_hand(1, "point")
 			pak_rt.arms[1].rotation = Vector3(0.9, 0, 0.55)
 			pak_rt.forearms[1].rotation = Vector3(1.3, 0, sin(time * 9.0) * 0.3)
 			pak_rt.arms[0].rotation = Vector3(-0.35, 0, -0.75)
@@ -91,5 +94,5 @@ static func _pull_ear(stage: Stage, time: float) -> void:
 
 static func _show_dizziness(stage: Stage, time: float, dizzy: bool) -> void:
 	stage.stars.visible = dizzy
-	stage.stars.position = BEJO_SPOT + Vector3(0, 1.95, 0)
+	stage.stars.position = BEJO_SPOT + Vector3(0, 2.3, 0)
 	stage.stars.rotation.y = time * 5.0

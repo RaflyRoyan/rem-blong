@@ -4,7 +4,7 @@ extends Node3D
 
 const WOBBLE_TIME := 0.7
 const HOT_FOOT_TIME := 0.9
-const RIDER_SEAT := Vector3(0, Bike.SEAT.y - Person.HIP_HEIGHT + 0.07, Bike.SEAT.z)
+const RIDER_SEAT := Vector3(0, Bike.SEAT.y - Person.HIP_HEIGHT + 0.09, Bike.SEAT.z)
 
 var bike: Bike
 var bejo: Person
@@ -88,7 +88,7 @@ func ride(distance: float, crouch := 0.0, brake := 0.0) -> void:
 	bejo.torso.rotation.x = lerpf(-0.42, -1.25, crouch)
 	bejo.head.rotation.x = lerpf(0.3, 0.95, crouch)
 	for side in 2:
-		var grip := Vector3(Bike.GRIP.x * Person.SIDES[side], Bike.GRIP.y + 0.03, Bike.GRIP.z)
+		var grip := Vector3(Bike.GRIP.x * Person.SIDES[side], Bike.GRIP.y + 0.01, Bike.GRIP.z)
 		bejo.reach_hand(side, grip - RIDER_SEAT)
 		bejo.reach_foot(side, bike.pedal(side) - RIDER_SEAT)
 	if brake > 0.0:

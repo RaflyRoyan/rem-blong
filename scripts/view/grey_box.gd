@@ -67,10 +67,10 @@ static func obstacle(kind: ObstacleRules.Kind) -> Node3D:
 			box(node, Vector3(1.4, 0.6, length * 0.5), Color("20323d"), Vector3(0, 1.3, middle))
 		ObstacleRules.Kind.PORTAL:
 			for side in [-3.1, 3.1]:
-				box(node, Vector3(0.2, 2.0, length), Color("e8e8e8"), Vector3(side, 1.0, middle))
+				box(node, Vector3(0.2, 2.2, length), Color("e8e8e8"), Vector3(side, 1.1, middle))
 			for i in 6:
 				var color := Color("d8342c") if i % 2 == 0 else Color("f5f5f5")
-				box(node, Vector3(1.0, 0.35, length), color, Vector3(-2.5 + i, 1.72, middle))
+				box(node, Vector3(1.0, 0.35, length), color, Vector3(-2.5 + i, 1.95, middle))
 	return node
 
 

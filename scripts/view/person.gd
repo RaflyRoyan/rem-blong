@@ -2,19 +2,24 @@ class_name Person
 extends Node3D
 ## A jointed cartoon person, standing at the origin and facing -Z.
 ## Index 0 is the left side and 1 the right side.
+##
+## The meshes come from tools/karakter/pahat.js, which cuts them at the
+## same joint positions as the constants below.
 
-const HIP_HEIGHT := 0.78
-const THIGH := 0.36
-const SHIN := 0.37
-const UPPER_ARM := 0.27
-const FOREARM := 0.27
+const HIP_HEIGHT := 0.64
+const THIGH := 0.3
+const SHIN := 0.34
+const UPPER_ARM := 0.23
+const FOREARM := 0.265
+const SHOULDER := Vector2(0.205, 0.475)
+const NECK := 0.56
 const SIDES: Array[float] = [-1.0, 1.0]
+const MATERIAL := preload("res://assets/characters/character.tres")
 
 var shadow: Node3D
 var hips: Node3D
 var torso: Node3D
 var head: Node3D
-var mouth: Node3D
 var skirt: Node3D
 var arms: Array[Node3D] = []
 var forearms: Array[Node3D] = []
@@ -23,30 +28,50 @@ var legs: Array[Node3D] = []
 var shins: Array[Node3D] = []
 var feet: Array[Node3D] = []
 
+var _material: ShaderMaterial = MATERIAL
+var _calm: MeshInstance3D
+var _shout: MeshInstance3D
+var _sad: MeshInstance3D
+var _sulking := false
+var _fists: Array[Dictionary] = []
+var _arm_spread := 0.15
+var _stride := 1.0
 
-## Look keys: skin, shirt, trim, pants, feet, top, bottom, hair, hair_color,
-## and optionally belly, mustache, glasses, prop. A positive brow looks
-## worried and a negative one angry.
+
+## Look keys: model, and optionally size, width, prop, skirt, tint.
+## Width moves the shoulders out for broader people.
 func _init(look: Dictionary) -> void:
+	var width: float = look.get("width", 1.0)
+	scale = Vector3.ONE * look.get("size", 1.0)
+	_arm_spread = 0.15 * width * width
+	_stride = 0.55 if look.get("skirt", false) else 1.0
+	if look.has("tint"):
+		_material = MATERIAL.duplicate()
+		_material.set_shader_parameter("tint", look.tint)
 	shadow = MeshKit.new().tube(Vector3(0, 0.015, 0), Vector3(0, 0.022, 0), 0.3, 0.3, Color("4c4e55")).build()
 	add_child(shadow)
 	hips = _joint(self, Vector3(0, HIP_HEIGHT, 0))
+	skirt = _joint(hips, Vector3.ZERO)
 	torso = _joint(hips, Vector3.ZERO)
-	head = _joint(torso, Vector3(0, 0.5, 0))
-	_build_torso(look)
-	_build_head(look)
-	for side in SIDES:
-		_build_arm(look, side)
-		_build_leg(look, side)
+	head = _joint(torso, Vector3(0, NECK, 0))
+	for side in 2:
+		arms.append(_joint(torso, Vector3(SIDES[side] * SHOULDER.x * width, SHOULDER.y, 0)))
+		forearms.append(_joint(arms[side], Vector3(0, -UPPER_ARM, 0)))
+		hands.append(_joint(forearms[side], Vector3(0, -FOREARM, 0)))
+		legs.append(_joint(hips, Vector3(SIDES[side] * 0.1, 0, 0)))
+		shins.append(_joint(legs[side], Vector3(0, -THIGH, 0)))
+		feet.append(_joint(shins[side], Vector3(0, -SHIN, 0)))
+	_dress(look.model)
 	if look.has("prop"):
 		_build_prop(look.prop)
+	_reset()
 
 
 func stand(time: float) -> void:
 	_reset()
 	torso.scale.y = 1.0 + sin(time * 3.0) * 0.012
 	for i in 2:
-		arms[i].rotation.z = SIDES[i] * 0.15
+		arms[i].rotation.z = SIDES[i] * _arm_spread
 		forearms[i].rotation.x = 0.2
 
 
@@ -54,14 +79,14 @@ func run(time: float, angry := false) -> void:
 	_reset()
 	var swing := sin(time * 11.0)
 	position.y = absf(cos(time * 11.0)) * 0.09
-	shadow.position.y = -position.y
+	shadow.position.y = -position.y / scale.y
 	torso.rotation.x = -0.2
 	head.rotation.x = 0.15
 	for i in 2:
 		var phase := swing * SIDES[i]
-		legs[i].rotation.x = 0.15 + phase * 0.85
-		shins[i].rotation.x = -0.5 - maxf(-phase, 0.0) * 0.9
-		arms[i].rotation.x = -phase * 0.8
+		legs[i].rotation.x = 0.15 + phase * 0.85 * _stride
+		shins[i].rotation.x = (-0.5 - maxf(-phase, 0.0) * 0.9) * _stride
+		arms[i].rotation = Vector3(-phase * 0.8, 0, SIDES[i] * _arm_spread)
 		forearms[i].rotation.x = 1.2
 	skirt.rotation.x = swing * 0.1
 	if angry:
@@ -83,11 +108,23 @@ func point() -> void:
 
 
 func talk(time: float) -> void:
-	mouth.scale.y = 1.0 + absf(sin(time * 13.0)) * 2.2
+	_open_mouth(sin(time * 15.0) > -0.2)
 
 
 func gasp() -> void:
-	mouth.scale = Vector3(1.1, 4.0, 1.0)
+	_open_mouth(true)
+
+
+## Only Bejo has a sad face. Call after stand().
+func sulk() -> void:
+	_sulking = _sad != null
+	_open_mouth(false)
+
+
+## Pose is "fist", "open" or, for Pak RT, "point".
+func hold_hand(side: int, pose: String) -> void:
+	for name: String in _fists[side]:
+		_fists[side][name].visible = name == pose
 
 
 ## Puts the sole of one foot at a spot in this person's own space.
@@ -117,8 +154,15 @@ func _bend(target: Vector3, first: float, second: float) -> Vector3:
 
 
 func _raise_right_arm(time: float) -> void:
-	arms[1].rotation = Vector3(2.5 + sin(time * 14.0) * 0.35, 0, 0.1)
+	arms[1].rotation = Vector3(2.5 + sin(time * 14.0) * 0.35, 0, 0.35)
 	forearms[1].rotation.x = 0.4
+
+
+func _open_mouth(open: bool) -> void:
+	_calm.visible = not open and not _sulking
+	if _sad != null:
+		_sad.visible = not open and _sulking
+	_shout.visible = open
 
 
 func _reset() -> void:
@@ -127,10 +171,13 @@ func _reset() -> void:
 	hips.transform = Transform3D(Basis(), Vector3(0, HIP_HEIGHT, 0))
 	torso.transform = Transform3D()
 	head.rotation = Vector3.ZERO
-	mouth.scale = Vector3.ONE
 	skirt.rotation = Vector3.ZERO
 	for joint: Node3D in arms + forearms + legs + shins:
 		joint.rotation = Vector3.ZERO
+	_sulking = false
+	_open_mouth(false)
+	for side in 2:
+		hold_hand(side, "fist")
 
 
 func _joint(parent: Node3D, at: Vector3) -> Node3D:
@@ -140,133 +187,39 @@ func _joint(parent: Node3D, at: Vector3) -> Node3D:
 	return node
 
 
-func _build_torso(look: Dictionary) -> void:
-	var kit := MeshKit.new()
-	var shirt: Color = look.shirt
-	kit.tube(Vector3(0, -0.1, 0), Vector3(0, 0.4, 0), 0.205, 0.215, shirt, 0.8)
-	kit.ball(Vector3(0, 0.4, 0), Vector3(0.235, 0.1, 0.165), look.skin if look.top == "singlet" else shirt)
-	kit.tube(Vector3(0, 0.4, 0), Vector3(0, 0.56, 0), 0.08, 0.08, look.skin)
-	if look.get("belly", false):
-		kit.ball(Vector3(0, 0.1, -0.07), Vector3(0.21, 0.2, 0.2), shirt)
-	match look.top:
-		"garis":
-			for y in [0.04, 0.17, 0.3]:
-				kit.tube(Vector3(0, y, 0), Vector3(0, y + 0.055, 0), 0.215, 0.219, look.trim, 0.81)
-		"singlet":
-			for side in SIDES:
-				kit.box(Vector3(side * 0.12, 0.43, 0), Vector3(0.06, 0.16, 0.32), shirt)
-		"batik":
-			for row in 4:
-				for i in 10:
-					var angle := TAU * (i + 0.5 * (row % 2)) / 10.0
-					var spot := Vector3(sin(angle) * 0.21, row * 0.11 + 0.0, cos(angle) * 0.165)
-					kit.ball(spot, Vector3(0.028, 0.028, 0.028), look.trim)
-		"bunga":
-			for row in 3:
-				for i in 8:
-					var angle := TAU * (i + 0.5 * (row % 2)) / 8.0
-					var spot := Vector3(sin(angle) * 0.205, row * 0.15 + 0.02, cos(angle) * 0.16)
-					kit.ball(spot, Vector3(0.035, 0.035, 0.03), look.trim)
-	torso.add_child(kit.build())
-
-	skirt = _joint(hips, Vector3.ZERO)
-	if look.bottom in ["sarung", "rok"]:
-		var cloth := MeshKit.new()
-		cloth.tube(Vector3(0, -0.56, 0), Vector3(0, 0.06, 0), 0.27, 0.2, look.pants, 0.85)
-		if look.bottom == "sarung":
-			for y in [-0.5, -0.32, -0.14]:
-				var wide := lerpf(0.275, 0.21, (y + 0.56) / 0.62)
-				cloth.tube(Vector3(0, y, 0), Vector3(0, y + 0.05, 0), wide, wide - 0.005, look.trim, 0.86)
-		skirt.add_child(cloth.build())
-	else:
-		var seat := MeshKit.new()
-		seat.ball(Vector3(0, -0.04, 0), Vector3(0.18, 0.13, 0.138), look.pants)
-		skirt.add_child(seat.build())
+## Hangs each mesh of the model on its joint.
+func _dress(model: String) -> void:
+	var source: Node = load("res://assets/characters/%s.glb" % model).instantiate()
+	var meshes := {}
+	for node: MeshInstance3D in source.find_children("*", "MeshInstance3D", true, false):
+		meshes[str(node.name)] = node.mesh
+	source.free()
+	_wear(torso, meshes.torso)
+	_wear(skirt, meshes.skirt)
+	_wear(head, meshes.head_top)
+	_calm = _wear(head, meshes.head_calm)
+	_shout = _wear(head, meshes.head_shout)
+	if meshes.has("head_sad"):
+		_sad = _wear(head, meshes.head_sad)
+	for side in 2:
+		var tag: String = ["l", "r"][side]
+		_wear(arms[side], meshes["arm_" + tag])
+		_wear(legs[side], meshes["leg_" + tag])
+		_wear(shins[side], meshes["shin_" + tag])
+		var poses := {}
+		for pose in ["fist", "open", "point"]:
+			var key := "forearm_%s_%s" % [pose, tag]
+			if meshes.has(key):
+				poses[pose] = _wear(forearms[side], meshes[key])
+		_fists.append(poses)
 
 
-func _build_head(look: Dictionary) -> void:
-	var kit := MeshKit.new()
-	var skin: Color = look.skin
-	var hair: Color = look.get("hair_color", Color("2a201c"))
-	kit.ball(Vector3(0, 0.24, 0), Vector3(0.235, 0.25, 0.225), skin)
-	kit.ball(Vector3(0, 0.2, -0.23), Vector3(0.035, 0.04, 0.045), skin.darkened(0.12))
-	for side in SIDES:
-		if look.hair != "kerudung":
-			kit.ball(Vector3(side * 0.235, 0.22, 0), Vector3(0.035, 0.06, 0.045), skin.darkened(0.06))
-		kit.ball(Vector3(side * 0.085, 0.27, -0.195), Vector3(0.052, 0.062, 0.03), Color.WHITE)
-		kit.ball(Vector3(side * 0.08, 0.265, -0.222), Vector3(0.023, 0.03, 0.014), Color("17130f"))
-		var tilt: float = look.get("brow", 0.0) * -side
-		kit.box(Vector3(side * 0.088, 0.36, -0.2), Vector3(0.1, 0.022, 0.03), hair.darkened(0.2), Vector3(0, 0, tilt))
-	if look.get("mustache", false):
-		kit.ball(Vector3(0, 0.155, -0.225), Vector3(0.09, 0.024, 0.025), hair)
-	if look.get("glasses", false):
-		for side in SIDES:
-			var lens := Vector3(side * 0.09, 0.27, -0.232)
-			for part in [[0, 0.06, 0.13, 0.014], [0, -0.06, 0.13, 0.014], [0.06, 0, 0.014, 0.12], [-0.06, 0, 0.014, 0.12]]:
-				kit.box(lens + Vector3(part[0], part[1], 0), Vector3(part[2], part[3], 0.014), Color("17130f"))
-	match look.hair:
-		"topi":
-			# The cap is worn backwards, so the brim shows during play.
-			kit.ball(Vector3(0, 0.27, 0.05), Vector3(0.235, 0.19, 0.205), hair)
-			kit.ball(Vector3(0, 0.34, 0.015), Vector3(0.25, 0.185, 0.235), look.trim_hat)
-			kit.ball(Vector3(0, 0.33, 0.24), Vector3(0.17, 0.028, 0.16), look.trim_hat.darkened(0.15), Vector3(0.25, 0, 0))
-			kit.ball(Vector3(0, 0.525, 0.015), Vector3(0.03, 0.02, 0.03), Color.WHITE)
-		"pendek":
-			kit.ball(Vector3(0, 0.31, 0.045), Vector3(0.25, 0.215, 0.225), hair)
-		"peci":
-			kit.ball(Vector3(0, 0.27, 0.05), Vector3(0.238, 0.19, 0.205), hair)
-			kit.tube(Vector3(0, 0.37, 0.01), Vector3(0, 0.53, 0.01), 0.228, 0.205, Color("1c1a22"))
-		"rol":
-			kit.ball(Vector3(0, 0.31, 0.045), Vector3(0.255, 0.22, 0.235), hair)
-			for spot in [[0.0, 0.5, -0.09], [0.0, 0.54, 0.05], [0.0, 0.48, 0.19]]:
-				var at := Vector3(spot[0], spot[1], spot[2])
-				kit.tube(at - Vector3(0.13, 0, 0), at + Vector3(0.13, 0, 0), 0.055, 0.055, Color("ff7eb0"))
-		"kerudung":
-			var cloth: Color = look.trim_hat
-			kit.ball(Vector3(0, 0.27, 0.055), Vector3(0.272, 0.275, 0.235), cloth)
-			kit.tube(Vector3(0, -0.13, 0.01), Vector3(0, 0.12, 0.02), 0.27, 0.2, cloth, 0.85)
-	head.add_child(kit.build())
-	mouth = _joint(head, Vector3(0, 0.115, -0.205))
-	mouth.add_child(MeshKit.new().ball(Vector3.ZERO, Vector3(0.055, 0.014, 0.02), Color("6b1f22")).build())
-
-
-func _build_arm(look: Dictionary, side: float) -> void:
-	var arm := _joint(torso, Vector3(side * 0.25, 0.4, 0))
-	var sleeve: Color = look.skin if look.top == "singlet" else look.shirt
-	var upper := MeshKit.new()
-	upper.ball(Vector3.ZERO, Vector3(0.08, 0.08, 0.08), sleeve)
-	upper.tube(Vector3.ZERO, Vector3(0, -UPPER_ARM * 0.75, 0), 0.08, 0.078, sleeve)
-	upper.tube(Vector3(0, -UPPER_ARM * 0.7, 0), Vector3(0, -UPPER_ARM, 0), 0.055, 0.052, look.skin)
-	arm.add_child(upper.build())
-	var forearm := _joint(arm, Vector3(0, -UPPER_ARM, 0))
-	var covered: bool = look.get("long_sleeves", false)
-	var lower := MeshKit.new()
-	lower.ball(Vector3.ZERO, Vector3(0.054, 0.054, 0.054), look.shirt if covered else look.skin)
-	lower.tube(Vector3.ZERO, Vector3(0, -FOREARM, 0), 0.054, 0.046, look.shirt if covered else look.skin)
-	lower.ball(Vector3(0, -FOREARM, 0), Vector3(0.062, 0.07, 0.062), look.skin)
-	forearm.add_child(lower.build())
-	arms.append(arm)
-	forearms.append(forearm)
-	hands.append(_joint(forearm, Vector3(0, -FOREARM, 0)))
-
-
-func _build_leg(look: Dictionary, side: float) -> void:
-	var leg := _joint(hips, Vector3(side * 0.1, 0, 0))
-	var long: bool = look.bottom == "panjang"
-	var upper := MeshKit.new()
-	upper.tube(Vector3.ZERO, Vector3(0, -THIGH * 0.92, 0), 0.1, 0.092, look.pants)
-	upper.ball(Vector3(0, -THIGH, 0), Vector3(0.068, 0.068, 0.068), look.pants if long else look.skin)
-	leg.add_child(upper.build())
-	var shin := _joint(leg, Vector3(0, -THIGH, 0))
-	var lower := MeshKit.new()
-	lower.tube(Vector3.ZERO, Vector3(0, -SHIN + 0.05, 0), 0.066, 0.056, look.pants if long else look.skin)
-	lower.ball(Vector3(0, -SHIN + 0.055, -0.05), Vector3(0.056, 0.042, 0.12), look.skin)
-	lower.box(Vector3(0, -SHIN + 0.012, -0.05), Vector3(0.125, 0.026, 0.27), look.feet)
-	lower.box(Vector3(0, -SHIN + 0.088, -0.08), Vector3(0.115, 0.02, 0.035), look.feet.darkened(0.25))
-	shin.add_child(lower.build())
-	legs.append(leg)
-	shins.append(shin)
-	feet.append(_joint(shin, Vector3(0, -SHIN, 0)))
+func _wear(joint: Node3D, mesh: Mesh) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	node.mesh = mesh
+	node.material_override = _material
+	joint.add_child(node)
+	return node
 
 
 func _build_prop(prop: String) -> void:
@@ -277,8 +230,8 @@ func _build_prop(prop: String) -> void:
 			kit.tube(Vector3(0, 0, -0.72), Vector3(0, 0, -0.84), 0.05, 0.09, Color("c0392b"), 0.6)
 			kit.tube(Vector3(0, 0, -0.84), Vector3(0, 0, -1.12), 0.09, 0.17, Color("e3bd6a"), 0.5)
 		"sandal":
-			kit.box(Vector3(0, 0, -0.17), Vector3(0.13, 0.035, 0.34), Color("2f7fd8"))
-			kit.box(Vector3(0, 0.035, -0.22), Vector3(0.12, 0.02, 0.04), Color.WHITE)
+			kit.ball(Vector3(0, -0.16, 0), Vector3(0.08, 0.2, 0.024), Color("2f7fd8"))
+			kit.box(Vector3(0, -0.2, -0.026), Vector3(0.12, 0.035, 0.02), Color.WHITE)
 		"panci":
 			kit.tube(Vector3(0, 0, 0.02), Vector3(0, 0, -0.24), 0.018, 0.018, Color("2b2b30"))
 			kit.tube(Vector3(0, -0.08, -0.4), Vector3(0, 0.09, -0.4), 0.17, 0.18, Color("c9ced6"))

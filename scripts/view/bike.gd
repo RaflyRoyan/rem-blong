@@ -6,9 +6,9 @@ const WHEEL_RADIUS := 0.36
 const FRONT := Vector3(0, WHEEL_RADIUS, 0)
 const REAR := Vector3(0, WHEEL_RADIUS, 1.15)
 const CRANK := Vector3(0, 0.34, 0.7)
-const SEAT := Vector3(0, 0.88, 0.88)
-const GRIP := Vector3(0.25, 1.06, 0.3)
-const CRANK_LENGTH := 0.15
+const SEAT := Vector3(0, 0.74, 0.88)
+const GRIP := Vector3(0.24, 0.97, 0.32)
+const CRANK_LENGTH := 0.12
 const PAINT := Color("e5322d")
 const METAL := Color("c9ced6")
 
@@ -31,16 +31,16 @@ func _init() -> void:
 		wheel.add_child(kit.build())
 		_wheels.append(wheel)
 
-	var neck := Vector3(0, 0.88, 0.2)
+	var neck := Vector3(0, 0.8, 0.19)
 	var frame := MeshKit.new()
-	frame.tube(FRONT, Vector3(0, 1.02, 0.26), 0.026, 0.026, PAINT)
+	frame.tube(FRONT, Vector3(0, GRIP.y - 0.03, 0.27), 0.026, 0.026, PAINT)
 	frame.tube(neck, CRANK, 0.028, 0.028, PAINT)
-	frame.tube(Vector3(0, 0.8, 0.19), Vector3(0, 0.62, 0.79), 0.022, 0.022, PAINT)
+	frame.tube(Vector3(0, 0.72, 0.17), Vector3(0, 0.56, 0.79), 0.022, 0.022, PAINT)
 	frame.tube(CRANK, SEAT - Vector3(0, 0.06, 0), 0.026, 0.026, PAINT)
 	frame.tube(CRANK, REAR, 0.02, 0.02, PAINT)
-	frame.tube(Vector3(0, 0.7, 0.81), REAR, 0.018, 0.018, PAINT)
+	frame.tube(Vector3(0, 0.6, 0.8), REAR, 0.018, 0.018, PAINT)
 	frame.ball(SEAT, Vector3(0.1, 0.045, 0.16), Color("2a2522"))
-	frame.tube(Vector3(-GRIP.x, 1.06, 0.3), GRIP, 0.018, 0.018, METAL)
+	frame.tube(Vector3(-GRIP.x, GRIP.y, GRIP.z), GRIP, 0.018, 0.018, METAL)
 	for side in [-1.0, 1.0]:
 		var grip := Vector3(side * GRIP.x, GRIP.y, GRIP.z)
 		frame.tube(grip - Vector3(side * 0.05, 0, 0), grip + Vector3(side * 0.05, 0, 0), 0.026, 0.026, Color("1d1e22"))
@@ -65,7 +65,7 @@ func _init() -> void:
 
 	# A plastic bag of fritters swinging from the handlebar.
 	_bag = Node3D.new()
-	_bag.position = Vector3(-0.17, 1.04, 0.27)
+	_bag.position = Vector3(-0.15, GRIP.y - 0.02, 0.28)
 	add_child(_bag)
 	var bag := MeshKit.new()
 	bag.tube(Vector3.ZERO, Vector3(0, -0.12, 0), 0.01, 0.05, Color("f4f4f0"))
