@@ -2,19 +2,19 @@
 
 [ext_resource type="Script" path="res://scripts/view/game.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/view/road_view.gd" id="2"]
-[ext_resource type="Script" path="res://scripts/view/player_view.gd" id="3"]
-[ext_resource type="Script" path="res://scripts/view/chaser_view.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/view/stage.gd" id="4"]
 [ext_resource type="Script" path="res://scripts/view/hud.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/view/caption.gd" id="6"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
-background_color = Color(0.53, 0.78, 0.92, 1)
+background_color = Color(0.98, 0.82, 0.62, 1)
 ambient_light_source = 2
-ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_color = Color(0.92, 0.9, 1, 1)
 ambient_light_energy = 0.5
 fog_enabled = true
 fog_mode = 1
-fog_light_color = Color(0.53, 0.78, 0.92, 1)
+fog_light_color = Color(0.98, 0.82, 0.62, 1)
 fog_depth_begin = 60.0
 fog_depth_end = 100.0
 
@@ -25,7 +25,8 @@ script = ExtResource("1")
 environment = SubResource("Environment_1")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-50, 35, 0)
+rotation_degrees = Vector3(-48, 32, 0)
+light_color = Color(1, 0.92, 0.8, 1)
 
 [node name="Camera" type="Camera3D" parent="."]
 keep_aspect = 0
@@ -35,13 +36,11 @@ current = true
 [node name="Road" type="Node3D" parent="."]
 script = ExtResource("2")
 
-[node name="Actors" type="Node3D" parent="."]
-
-[node name="Player" type="Node3D" parent="Actors"]
-script = ExtResource("3")
-
-[node name="Chasers" type="Node3D" parent="Actors"]
+[node name="Stage" type="Node3D" parent="."]
 script = ExtResource("4")
 
 [node name="Hud" type="CanvasLayer" parent="."]
 script = ExtResource("5")
+
+[node name="Caption" type="CanvasLayer" parent="."]
+script = ExtResource("6")

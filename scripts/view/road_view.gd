@@ -3,8 +3,8 @@ extends Node3D
 ## Draws the road and everything on it. Distance d is drawn at z = -d.
 
 const SLAB_LENGTH := 5.0
-const SLABS_BEHIND := 4
-const SLAB_COUNT := 24
+const SLABS_BEHIND := 8
+const SLAB_COUNT := 30
 
 ## Road height for a distance.
 var height_at: Callable = func(_distance: float) -> float: return 0.0
@@ -73,13 +73,10 @@ func _place_slabs(distance: float) -> void:
 func _make_slab(index: int) -> Node3D:
 	var slab := Node3D.new()
 	add_child(slab)
-	var length := SLAB_LENGTH + 0.1
-	GreyBox.box(slab, Vector3(6.4, 0.2, length), Color("6d7078"), Vector3(0, -0.1, 0))
-	for side in [-1, 1]:
-		GreyBox.box(slab, Vector3(8, 0.2, length), Color("9aa27f"), Vector3(side * 7.2, -0.12, 0))
-		GreyBox.box(slab, Vector3(0.1, 0.02, 2.0), Color("e9e9e9"), Vector3(side * 1.0, 0.01, 0))
-		# Blocks of varying height beside the road make the speed visible.
-		var tall := 1.5 + float((index * 7 + side * 3 + 3) % 5) * 0.8
-		var shade := Color("b9a48c") if (index + side) % 2 == 0 else Color("a48f86")
-		GreyBox.box(slab, Vector3(1.5, tall, 3.2), shade, Vector3(side * 5.0, tall / 2.0, 0))
+	var kit := MeshKit.new()
+	kit.box(Vector3(0, -0.1, 0), Vector3(6.4, 0.2, SLAB_LENGTH + 0.1), Color("85837f"))
+	for side in [-1.0, 1.0]:
+		kit.box(Vector3(side * 1.0, 0.005, 0), Vector3(0.09, 0.012, 1.8), Color("d9d4c8"))
+		Scenery.gang(kit, side, index if side > 0.0 else index + 2)
+	slab.add_child(kit.build())
 	return slab

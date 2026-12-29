@@ -34,6 +34,11 @@ class Checker extends RefCounted:
 
 
 func _initialize() -> void:
+	# Wait until the root window is in the tree, so tests can add scenes.
+	_run.call_deferred()
+
+
+func _run() -> void:
 	var catcher := ErrorCatcher.new()
 	OS.add_logger(catcher)
 	var passed := 0
