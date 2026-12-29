@@ -74,7 +74,7 @@ func test_road_reaches_the_haze_wherever_the_camera_faces(t) -> void:
 		game._draw_phase(0.0)
 		var ahead: float = -signf(game._camera.global_basis.z.z)
 		var reach := 0.0
-		for slab: Node3D in game._road._slabs:
+		for slab: Node3D in game._road._slabs.gang:
 			reach = maxf(reach, slab.position.z * ahead)
 		t.ok(reach > 100.0, "road is drawn for %d m" % reach)
 	game.free()

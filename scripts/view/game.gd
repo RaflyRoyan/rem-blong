@@ -5,8 +5,6 @@ enum Phase { READY, INTRO, RUNNING, ENDING, ENDED }
 
 const CONTROLS := "Geser kiri/kanan: pindah    Atas: lompat\nBawah: nunduk    Ketuk 2x: rem sandal\n\nKetuk untuk mulai"
 const RESTART_DELAY := 0.7
-const FILL_AHEAD := 120.0
-const KEEP_BEHIND := 15.0
 
 var phase := Phase.READY
 var run: RunState
@@ -15,7 +13,6 @@ var _gestures: GestureReader
 var _lecture := Lecture.new()
 var _line := ""
 var _intro_seen := false
-var _next_lap := 0
 var _phase_time := 0.0
 
 @onready var _road: RoadView = $Road
@@ -27,7 +24,6 @@ var _phase_time := 0.0
 
 func _ready() -> void:
 	_gestures = GestureReader.new(get_viewport().get_visible_rect().size.x)
-	_road.height_at = TestRoad.height_at
 	_reset()
 	go_to(Phase.READY)
 
@@ -53,10 +49,9 @@ func go_to(next: Phase) -> void:
 
 
 func _reset() -> void:
-	run = RunState.new()
-	_next_lap = 0
+	run = RunState.new(ChunkPicker.new(randi()))
+	_road.run = run
 	_stage.reset()
-	_fill_road()
 
 
 func _process(delta: float) -> void:
@@ -66,8 +61,7 @@ func _process(delta: float) -> void:
 			if _phase_time >= Intro.LENGTH:
 				go_to(Phase.RUNNING)
 		Phase.RUNNING:
-			_fill_road()
-			for event in run.advance(delta, TestRoad.slope_at(run.speed.distance)):
+			for event in run.advance(delta, run.slope_at(run.speed.distance)):
 				_handle(event.type)
 		Phase.ENDING:
 			if _phase_time >= Ending.LENGTH:
@@ -87,20 +81,9 @@ func _handle(type: String) -> void:
 			go_to(Phase.ENDING)
 
 
-func _fill_road() -> void:
-	while _next_lap * TestRoad.LENGTH < run.speed.distance + FILL_AHEAD:
-		run.obstacles.append_array(TestRoad.obstacles(_next_lap))
-		run.pickups.append_array(TestRoad.pickups(_next_lap))
-		_next_lap += 1
-	var limit := run.speed.distance - KEEP_BEHIND
-	var is_near := func(item: Dictionary) -> bool: return item.z > limit
-	run.obstacles = run.obstacles.filter(is_near)
-	run.pickups = run.pickups.filter(is_near)
-
-
 func _draw_phase(delta: float) -> void:
 	var distance := run.speed.distance
-	_stage.position = Vector3(0, _road.height_at.call(distance), -distance)
+	_stage.position = Vector3(0, _road.surface_at(distance), -distance)
 	_stage.rotation.x = _road.pitch_at(distance)
 	match phase:
 		Phase.READY:
@@ -120,7 +103,8 @@ func _draw_phase(delta: float) -> void:
 	# The losing scene is cut to a clear bit of road. The road comes last
 	# because it depends on where the camera faces.
 	var on_set := phase == Phase.ENDED or (phase == Phase.ENDING and _phase_time >= Ending.SURROUNDED)
-	_road.show_items([] if on_set else run.obstacles, [] if on_set else run.pickups, distance)
+	_road.show_items([] if on_set else run.obstacles, [] if on_set else run.pickups, distance,
+			run.speed.current_speed(0), delta)
 
 
 func _draw_run(delta: float) -> void:

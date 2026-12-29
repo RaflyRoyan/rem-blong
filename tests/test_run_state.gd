@@ -108,3 +108,89 @@ func test_finished_run_does_not_move(t) -> void:
 	var distance := run.speed.distance
 	t.eq(run.advance(1.0, 0), [])
 	t.near(run.speed.distance, distance, 0.0001)
+
+
+func test_the_road_never_runs_out(t) -> void:
+	for rng_seed in 3:
+		var run := RunState.new(ChunkPicker.new(rng_seed))
+		var most := 0
+		var settings := {}
+		while run.speed.distance < 5000.0:
+			run.advance(1.0 / 30.0, 0)
+			run.finished = false
+			run.chase.gap = Tuning.GAP_NORMAL
+			most = maxi(most, run.obstacles.size())
+			settings[run.setting_at(run.speed.distance)] = true
+			if run.filled_to() < run.speed.distance + 80.0:
+				t.ok(false, "road ends at %d m" % run.filled_to())
+				break
+		t.ok(most > 3 and most <= 60, "%d obstacles kept" % most)
+		t.eq(settings.size(), 2)
+
+
+func test_road_height_follows_the_slopes(t) -> void:
+	var run := RunState.new(ChunkPicker.new(4))
+	t.near(run.height_at(-30.0), 0.0)
+	var climbs := 0
+	while run.speed.distance < 2500.0:
+		var at := run.speed.distance + 20.0
+		var rise := (run.height_at(at + 0.01) - run.height_at(at)) / 0.01
+		if run.slope_at(at) == run.slope_at(at + 0.01):
+			t.near(rise, run.slope_at(at) * Tuning.SLOPE_RATE, 0.01)
+		climbs += absi(run.slope_at(at))
+		run.advance(1.0 / 20.0, 0)
+		run.finished = false
+	t.ok(climbs > 0)
+
+
+func test_obstacles_stay_until_the_crowd_has_passed(t) -> void:
+	var run := RunState.new(ChunkPicker.new(1))
+	run.obstacles = [{"kind": ObstacleRules.Kind.CAR, "lane": 1, "z": 1.0, "sudden": false}]
+	while run.speed.distance < 15.0:
+		run.advance(0.02, 0)
+	t.ok(run.obstacles.any(func(item): return item.z == 1.0))
+	while run.speed.distance < 25.0:
+		run.advance(0.02, 0)
+	t.ok(not run.obstacles.any(func(item): return item.z == 1.0))
+
+
+## Plays like a careful person: picks an open lane, jumps and ducks.
+func _steer(run: RunState) -> void:
+	var here := run.speed.distance
+	var speed := run.speed.current_speed(run.slope_at(here))
+	var ahead := run.obstacles.filter(func(item): return item.z > here)
+	if ahead.is_empty():
+		return
+	var row: Array = Fairness.rows_of(ahead)[0]
+	var time: float = (row[0].z - here) / speed
+	var beside := run.obstacles.filter(func(item): return item.z <= here and here < item.z + ObstacleRules.length_of(item.kind) + 0.3)
+	if beside.is_empty() and not ObstacleRules.is_full_width(row[0].kind) and time < 1.5 and is_equal_approx(run.motor.x, run.motor.lane * Tuning.LANE_WIDTH):
+		var best := run.motor.lane
+		var cost := INF
+		for lane: int in [-1, 0, 1]:
+			var price: float = Fairness._cost(row, lane) * 10.0 + absi(lane - run.motor.lane)
+			if price < cost:
+				cost = price
+				best = lane
+		if best != run.motor.lane:
+			run.motor.move(signi(best - run.motor.lane))
+	for item in row:
+		if item.kind == ObstacleRules.Kind.PORTAL:
+			if time < 0.2:
+				run.motor.duck()
+		elif item.kind == ObstacleRules.Kind.SPEED_BUMP or item.lane == run.motor.lane:
+			if item.kind not in [ObstacleRules.Kind.CAR, ObstacleRules.Kind.ANGKOT] and time < 0.12:
+				run.motor.jump()
+
+
+func test_a_careful_rider_can_go_on_and_on(t) -> void:
+	for rng_seed in 15:
+		var run := RunState.new(ChunkPicker.new(rng_seed))
+		var stumbles := 0
+		while run.speed.distance < 4000.0 and not run.finished:
+			_steer(run)
+			for event in run.advance(1.0 / 60.0, run.slope_at(run.speed.distance)):
+				if event.type == "stumble":
+					stumbles += 1
+		t.ok(not run.finished, "seed %d ended at %d m" % [rng_seed, run.speed.distance])
+		t.eq(stumbles, 0)

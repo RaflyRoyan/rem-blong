@@ -40,7 +40,10 @@ const EASY_UNTIL := 1500.0
 
 const LEAD_IN := 20.0
 const ROAD_AHEAD := 120.0
-const ROAD_BEHIND := 10.0
+## Long enough for the crowd to get past what the rider has passed.
+const ROAD_BEHIND := 15.0
+## Road shape is remembered this far back, for looking behind.
+const SCENERY_BEHIND := 130.0
 const SLOPE_RATE := 0.12
 
 ## A sudden pothole breaks open this many seconds before the bike arrives.

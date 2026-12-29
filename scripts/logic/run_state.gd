@@ -16,6 +16,39 @@ var pickups: Array = []
 var finished := false
 var finish_reason := ""
 
+## Parts of the road as {from, slope, setting, height}, in order. Height is
+## that of the near edge.
+var _parts: Array = []
+var _picker: ChunkPicker
+var _filled := Tuning.LEAD_IN
+
+
+## Without a picker the road stays empty and flat.
+func _init(picker: ChunkPicker = null) -> void:
+	_picker = picker
+	_parts.append({"from": -INF, "slope": 0, "setting": "gang", "height": 0.0})
+	_fill()
+
+
+func filled_to() -> float:
+	return _filled
+
+
+## 1 is uphill, -1 is downhill.
+func slope_at(distance: float) -> int:
+	return _part_at(distance).slope
+
+
+func setting_at(distance: float) -> String:
+	return _part_at(distance).setting
+
+
+func height_at(distance: float) -> float:
+	var part := _part_at(distance)
+	if part.slope == 0:
+		return part.height
+	return part.height + (distance - part.from) * part.slope * Tuning.SLOPE_RATE
+
 
 ## Moves the run forward and returns what happened as [{type, item}].
 ## Long frames are split up so nothing on the road can be skipped.
@@ -25,7 +58,49 @@ func advance(delta: float, slope: int) -> Array:
 		var step := minf(delta, MAX_STEP)
 		delta -= step
 		_step(step, slope, events)
+	_fill()
 	return events
+
+
+func _part_at(distance: float) -> Dictionary:
+	for i in range(_parts.size() - 1, 0, -1):
+		if distance >= _parts[i].from:
+			return _parts[i]
+	return _parts[0]
+
+
+## Adds road ahead and drops what is far behind.
+func _fill() -> void:
+	if _picker == null:
+		return
+	while _filled < speed.distance + Tuning.ROAD_AHEAD:
+		var next := _picker.next(_filled)
+		var chunk: Dictionary = next.chunk
+		if next.spacer > 0.0:
+			_add_part(_filled, 0, chunk.setting)
+		_add_part(next.start_z, chunk.slope, chunk.setting)
+		for item: Dictionary in chunk.obstacles:
+			obstacles.append(_moved(item, next.start_z))
+		for item: Dictionary in chunk.pickups:
+			pickups.append(_moved(item, next.start_z))
+		_filled = next.start_z + Tuning.CHUNK_LENGTH
+	var limit := speed.distance - Tuning.ROAD_BEHIND
+	var is_near := func(item: Dictionary) -> bool: return item.z > limit
+	obstacles = obstacles.filter(is_near)
+	pickups = pickups.filter(is_near)
+	while _parts.size() > 1 and _parts[1].from < speed.distance - Tuning.SCENERY_BEHIND:
+		_parts.pop_front()
+
+
+func _add_part(from: float, slope: int, setting: String) -> void:
+	_parts.append({"from": from, "slope": slope, "setting": setting, "height": height_at(from)})
+
+
+static func _moved(item: Dictionary, by: float) -> Dictionary:
+	var copy := item.duplicate()
+	copy.z += by
+	return copy
+
 
 
 func _step(delta: float, slope: int, events: Array) -> void:

@@ -81,8 +81,21 @@ void fragment() {
 		base = mix(base, vec3(0.45, 0.62, 0.25), grass);
 		base *= 0.9 + 0.2 * noise(spot.xz * 14.0);
 	}
+	SPECULAR = 0.2;
+	ROUGHNESS = 1.0;
+	if (surface == 8) {
+		// Patched asphalt.
+		base *= 0.9 + 0.2 * noise(spot.xz * 22.0) * clamp(1.5 - 14.0 * fwidth(spot.x), 0.0, 1.0);
+		base *= 0.9 + 0.18 * noise(spot.xz * vec2(1.3, 0.8));
+	} else if (surface == 9) {
+		// Muddy water that mirrors the sky.
+		float ripple = sin(length(spot.xz - vec2(0.2, -0.6)) * 26.0 - TIME * 5.0) * 0.5 + 0.5;
+		float cloud = noise(spot.xz * 2.2 + vec2(TIME * 0.12, 0.0));
+		base = mix(base, vec3(0.62, 0.8, 0.93), 0.35 + 0.45 * smoothstep(0.4, 0.75, cloud));
+		base += 0.07 * ripple;
+		ROUGHNESS = 0.15;
+		SPECULAR = 0.6;
+	}
 	base = clamp(base, 0.0, 1.0);
 	ALBEDO = OUTPUT_IS_SRGB ? base : linear(base);
-	ROUGHNESS = 1.0;
-	SPECULAR = 0.2;
 }

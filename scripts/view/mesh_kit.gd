@@ -4,7 +4,7 @@ extends RefCounted
 ## model costs the phone a single draw call.
 
 ## Surfaces drawn by assets/scenery.gdshader.
-enum { PLAIN, WALL, TILES, IRON, PAVING, BAMBOO, BRICK, EARTH }
+enum { PLAIN, WALL, TILES, IRON, PAVING, BAMBOO, BRICK, EARTH, ASPHALT, WATER }
 
 const SHADER := preload("res://assets/scenery.gdshader")
 
@@ -14,6 +14,8 @@ static var _material: ShaderMaterial
 var surface := PLAIN
 ## Rounds things off with fewer triangles, for whatever is seen from afar.
 var light := false
+## Moves and turns the shapes added from now on.
+var place := Transform3D()
 
 var _vertices := PackedVector3Array()
 var _normals := PackedVector3Array()
@@ -96,6 +98,44 @@ func roof(center: Vector3, size: Vector3, color: Color, rotation := Vector3.ZERO
 	return _add(mesh, color, Transform3D(Basis.from_euler(rotation), center))
 
 
+## A solid with the given outline, seen from the side as Vector2(z, y), and
+## softened edges. The outline must not have dents.
+func hull(outline: PackedVector2Array, center_x: float, width: float, bevel: float, color: Color) -> MeshKit:
+	var middle := Vector2.ZERO
+	for point in outline:
+		middle += point / outline.size()
+	var inside := Vector3(center_x, middle.y, middle.x)
+	var rings: Array = []
+	for step: Array in [[-0.5 * width, bevel], [-0.5 * width + bevel, 0.0], [0.5 * width - bevel, 0.0], [0.5 * width, bevel]]:
+		var ring := PackedVector3Array()
+		for point in outline:
+			var at: Vector2 = point + (middle - point).normalized() * float(step[1])
+			ring.append(Vector3(center_x + step[0], at.y, at.x))
+		rings.append(ring)
+	var count := outline.size()
+	for i in count:
+		var next := (i + 1) % count
+		for r in 3:
+			_triangle(rings[r][i], rings[r][next], rings[r + 1][next], color, inside)
+			_triangle(rings[r][i], rings[r + 1][next], rings[r + 1][i], color, inside)
+		if i > 1:
+			_triangle(rings[0][0], rings[0][i - 1], rings[0][i], color, inside)
+			_triangle(rings[3][0], rings[3][i - 1], rings[3][i], color, inside)
+	return self
+
+
+## A flat, uneven blot on the ground.
+func patch(center: Vector3, radii: Vector2, color: Color, shape_seed := 0) -> MeshKit:
+	var points := PackedVector3Array()
+	for i in 14:
+		var turn := TAU * i / 14.0
+		var reach := 0.86 + 0.14 * sin(i * 2.4 + shape_seed * 1.7) * cos(i * 1.3 + shape_seed)
+		points.append(center + Vector3(cos(turn) * radii.x, 0, sin(turn) * radii.y) * reach)
+	for i in 14:
+		_triangle(center, points[i], points[(i + 1) % 14], color, center - Vector3(0, 1, 0))
+	return self
+
+
 func build() -> MeshInstance3D:
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
@@ -115,7 +155,27 @@ func build() -> MeshInstance3D:
 	return node
 
 
+## One flat triangle that faces away from a point inside the solid.
+func _triangle(a: Vector3, b: Vector3, c: Vector3, color: Color, inside: Vector3) -> void:
+	var normal := (c - a).cross(b - a)
+	if normal.length_squared() < 1e-12:
+		return
+	if normal.dot((a + b + c) / 3.0 - inside) < 0.0:
+		var swap := b
+		b = c
+		c = swap
+		normal = -normal
+	normal = (place.basis.inverse().transposed() * normal).normalized()
+	for corner: Vector3 in [a, b, c]:
+		_indices.append(_vertices.size())
+		_vertices.append(place * corner)
+		_normals.append(normal)
+		_colors.append(color)
+		_surfaces.append(Vector2(surface, 0))
+
+
 func _add(mesh: PrimitiveMesh, color: Color, where: Transform3D) -> MeshKit:
+	where = place * where
 	var arrays := mesh.get_mesh_arrays()
 	var normal_basis := where.basis.inverse().transposed()
 	var first := _vertices.size()
