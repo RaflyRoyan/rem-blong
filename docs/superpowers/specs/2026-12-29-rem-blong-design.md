@@ -1,0 +1,177 @@
+# Rem Blong: Rancangan Game
+
+Tanggal: 29 Desember 2026
+Status: disetujui 29 Desember 2026
+
+"Rem Blong" adalah judul sementara. Bagian bertanda **[usulan]** adalah keputusan perancang yang belum dibahas dan boleh diubah.
+
+## 1. Tujuan
+
+Endless runner 3D bertema Indonesia untuk HP Android, dibuat sebagai karya portofolio.
+
+**Berhasil jika:**
+- APK terpasang dan berjalan lancar di HP Android kelas menengah.
+- Pemain baru paham cerita dan kontrol dalam 30 detik pertama.
+- Permainannya terasa sebagai sepeda tanpa rem, bukan Subway Surfers dengan gambar berbeda.
+- Cuplikan 30 detik menarik ditonton di halaman portofolio.
+
+**Dianggap gagal jika:**
+- Rintangan terasa curang atau mustahil dihindari.
+- Tawuran atau main hakim sendiri terlihat keren.
+- Nama, karakter, atau tampilannya meniru Subway Surfers.
+
+**Di luar versi ini:** iklan, pembelian, akun, papan skor online, toko kostum, lokasi kedua, rilis Play Store, iPhone, dan versi web.
+
+## 2. Cerita
+
+Seorang pemuda pulang naik sepeda, lalu belok ke gang yang ternyata sedang tawuran. Warga datang membubarkan. Semua pelaku kabur, tinggal dia yang kelihatan. "Itu satu lagi!" Dia mau berhenti untuk menjelaskan, tapi remnya blong. Makin ngebut, makin kelihatan bersalah.
+
+**Batasan nada:**
+- Tokoh utama adalah korban salah paham, bukan pelaku tawuran.
+- Tokoh utama dan pelaku tawuran adalah orang dewasa berbaju biasa, tanpa seragam sekolah.
+- Tawuran hanya muncul di intro sebagai kepulan debu kartun, tanpa darah atau senjata tajam.
+- Warga membawa sapu, sandal, dan panci.
+- Tertangkap berarti dijewer dan diceramahi Pak RT, tidak pernah dikeroyok.
+
+## 3. Alur layar
+
+1. **Judul:** pemuda di atas sepeda, rekor jarak, tulisan "Ketuk untuk mulai", tombol suara.
+2. **Intro, sekitar 10 detik:** bisa dilewati dengan ketukan. Diputar otomatis hanya saat pertama kali main. **[usulan]**
+3. **Main:** langsung menyambung dari intro. Pada permainan pertama, petunjuk geser muncul tepat sebelum rintangan yang membutuhkannya. **[usulan]**
+4. **Tamat:** Pak RT berceramah dengan satu kalimat lucu acak, disertai jarak, koin, rekor, dan tombol "Kabur lagi".
+
+Tombol jeda selalu ada saat bermain. Game juga otomatis jeda saat aplikasi ditinggalkan.
+
+```
++----------------------+
+| 1.240 m      Rp 86 ||| jarak, koin, jeda
+|                      |
+|      [ANGKOT]        |
+|  o             ~~~   | lubang, genangan
+|                      |
+|         \o/          | pemuda dan sepeda
+|        warga         | terlihat saat dekat
+| sandal: # # -        | sisa rem sandal
++----------------------+
+```
+
+## 4. Cara main
+
+Layar tegak, kamera di belakang sepeda, tiga jalur.
+
+| Gerakan | Aksi |
+|---|---|
+| Geser kiri/kanan | Pindah satu jalur |
+| Geser atas | Lompat |
+| Geser bawah | Nunduk |
+| Ketuk dua kali | Rem sandal |
+
+Angka di bawah adalah nilai awal **[usulan]**, disimpan di satu tempat agar mudah disetel setelah dicoba.
+
+### Kecepatan
+- Mulai 10 m/detik, naik bertahap sampai 22 m/detik pada jarak 1.500 m.
+- Turunan menambah kecepatan 25%. Tanjakan menguranginya 25%.
+- Pemain tidak pernah bisa berhenti.
+
+### Rem sandal
+- Mengurangi kecepatan 40% selama 1,5 detik.
+- Mulai dengan 3 kali pakai, maksimal 3. Mengambil sandal di jalan menambah 1.
+- Jika habis, ketuk dua kali hanya memunculkan animasi kaki kepanasan.
+
+### Jarak warga
+- Jarak normal 12 m. Setelah mendekat, jaraknya pulih 1 m/detik.
+- Setiap senggolan mengurangi jarak 8 m. Jika menjadi 0 atau kurang, pemain tertangkap.
+- Artinya, senggolan kedua dalam sekitar 4 detik berakhir tertangkap.
+- Tanjakan dan rem sandal mengurangi jarak 1 m/detik, paling dekat sampai 9 m. Di bawah 9 m, keduanya hanya menghentikan pemulihan. Jadi keduanya tidak pernah membuat pemain tertangkap secara langsung.
+- Warga terlihat dan terdengar makin jelas saat mendekat.
+
+### Skor
+Skor adalah jarak dalam meter. Koin rupiah dihitung terpisah dan hanya menjadi angka di versi ini. Rekor jarak tersimpan di HP.
+
+## 5. Rintangan
+
+| Rintangan | Ukuran | Cara lolos | Jika kena |
+|---|---|---|---|
+| Lubang | 1 jalur | Pindah atau lompat | Senggolan |
+| Genangan | 1 jalur | Pindah atau lompat | Aman, hanya cipratan. Jika ada ranting tertancap, ada lubang di dalamnya: senggolan |
+| Polisi tidur | 3 jalur | Lompat, atau lewati sambil rem sandal | Senggolan |
+| Angkot ngetem | 1 jalur | Pindah | Dari depan: tamat. Dari samping: senggolan, sepeda kembali ke jalur asal |
+| Portal | 3 jalur | Nunduk | Tamat |
+
+Kemacetan di jalan raya memakai aturan angkot, dengan beberapa mobil dan angkot diam berjajar dan menyisakan celah.
+
+**Aturan adil:**
+- Lubang boleh muncul tiba-tiba, tetapi tandanya (retakan atau ranting) terlihat minimal 1,2 detik sebelum sepeda tiba, pada kecepatan saat itu.
+- Selalu ada minimal satu jalan lolos yang bisa dicapai dari jalur mana pun.
+- Rem sandal tidak pernah menjadi satu-satunya jalan lolos.
+- Rintangan 3 jalur berjarak minimal 1,5 detik dari rintangan lain.
+
+## 6. Jalan
+
+- Permainan dimulai di gang kampung: tembok bata, jemuran, warung, motor parkir, tiang listrik.
+- Setelah sekitar 600 m, gang tembus ke jalan raya macet: angkot, ruko, spanduk, pembatas jalan. **[usulan]**
+- Setelah itu kedua suasana bergantian tiap 600 m, tanpa akhir.
+- Jalan tersusun dari potongan sepanjang 40 m yang dirancang tangan dan dipilih acak sesuai tingkat kesulitan. Ini menjaga aturan adil lebih mudah daripada menaruh rintangan sepenuhnya acak.
+- Target awal: 8 potongan gang dan 8 potongan jalan raya. **[usulan]**
+
+## 7. Tampilan dan suara
+
+- Low-poly kartun, warna cerah, suasana sore hari. **[usulan]**
+- Bentuk dibuat dari kode dan bentuk dasar, atau memakai aset gratis berlisensi CC0. Sumber dan lisensi setiap aset dicatat di `CREDITS.md`.
+- Tidak memakai merek asli pada warung, spanduk, atau kendaraan.
+- HP bergetar saat senggolan. Kamera sedikit melebar saat ngebut.
+- Suara: rantai sepeda, teriakan warga, klakson, cipratan, serta satu musik latar bernuansa dangdut atau koplo berlisensi bebas. Jika musik yang cocok tidak ditemukan, game tetap selesai dengan efek suara saja.
+
+## 8. Pendekatan yang dipertimbangkan
+
+| Pilihan | Kelebihan | Kekurangan |
+|---|---|---|
+| **Godot 4 (dipilih)** | APK native, gratis, scene dan kode berupa teks | Kurang dikenal studio dibanding Unity |
+| Unity | APK native, paling dikenal studio | Lebih banyak langkah manual di editor |
+| Three.js + Capacitor | Satu kode untuk web dan APK | Berjalan di WebView, berisiko patah-patah |
+
+Godot 4 dipilih karena targetnya APK dan game ini bergantung pada rasa ngebut yang lancar.
+
+## 9. Teknis
+
+- Godot 4 versi stabil terbaru, bahasa GDScript.
+- Renderer **Compatibility**, supaya jalan di lebih banyak HP murah. **[usulan]**
+- Sepeda memakai gerak dan deteksi tabrakan sederhana, bukan simulasi fisika penuh, agar kontrolnya konsisten.
+- Potongan jalan dan rintangan dipakai ulang, tidak terus dibuat dan dihapus.
+- Target 60 fps di HP kelas menengah dan APK di bawah 100 MB. **[usulan]**
+- Tidak meminta izin internet. Satu-satunya izin adalah getar.
+
+**Bagian utama:**
+
+| Bagian | Tugas |
+|---|---|
+| Alur game | Pindah antara judul, intro, main, dan tamat |
+| Pemain | Membaca gesekan, pindah jalur, lompat, nunduk |
+| Kecepatan | Kecepatan dasar, kemiringan, rem sandal |
+| Warga | Menghitung jarak kejaran dan tertangkap |
+| Jalan | Memilih dan mendaur ulang potongan jalan |
+| Rintangan | Menentukan aman, senggolan, atau tamat |
+| Simpanan | Rekor, status intro, dan pengaturan suara |
+
+Jika file simpanan rusak atau hilang, game mulai dengan nilai awal dan tidak berhenti.
+
+**Kondisi laptop saat diperiksa:** Git, Java, dan `adb` tersedia, dengan SDK Android diarahkan ke `C:\Android`. Godot tidak ditemukan di PATH. Kecocokan versi Java dan kelengkapan SDK untuk ekspor Godot belum diperiksa.
+
+## 10. Pengujian
+
+- **Otomatis:** perhitungan kecepatan, jarak warga, hasil tiap rintangan, simpanan, dan aturan adil pada semua potongan jalan serta sambungannya.
+- **Di HP asli:** gesekan, getar, fps, jeda saat aplikasi ditinggalkan, dan pemasangan APK dari nol.
+- **Ke orang lain:** minta 3 orang mencoba tanpa penjelasan. Catat apakah mereka paham kontrol dan kenapa mereka kalah.
+
+## 11. Urutan pengerjaan
+
+1. **Rasa bermain:** balok polos, tiga jalur, kecepatan, rem sandal, dan jarak warga, langsung sebagai APK di HP.
+2. **Permainan lengkap:** lima rintangan, potongan jalan, skor, dan layar tamat.
+3. **Tampilan:** gang, jalan raya, karakter, intro, dan suara.
+4. **Portofolio:** penyetelan, APK bertanda tangan, dan rekaman gameplay 30 detik.
+
+Tahap 1 harus sudah seru dengan balok polos sebelum lanjut ke tampilan.
+
+## 12. Diserahkan ke pembuat
+
+Bentuk detail model, isi tiap potongan jalan, kalimat ceramah Pak RT, tata letak rinci, dan penyetelan angka, selama batasan nada dan aturan adil tetap dipenuhi.
