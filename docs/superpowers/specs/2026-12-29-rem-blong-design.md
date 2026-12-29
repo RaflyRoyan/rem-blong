@@ -85,6 +85,22 @@ Angka di bawah adalah nilai awal **[usulan]**, disimpan di satu tempat agar muda
 - Tanjakan dan rem sandal mengurangi jarak 1 m/detik, paling dekat sampai 9 m. Di bawah 9 m, keduanya hanya menghentikan pemulihan. Jadi keduanya tidak pernah membuat pemain tertangkap secara langsung.
 - Warga terlihat dan terdengar makin jelas saat mendekat.
 
+### Item
+
+Ditambahkan 29 Desember 2026 atas permintaan pemilik. Sandal tetap disimpan dan dipakai dengan ketuk dua kali. Item lain langsung bekerja saat diambil.
+
+| Item | Efek | Lama |
+|---|---|---|
+| Helm | Menahan satu senggolan atau tabrakan, lalu terpental | Sampai terpakai |
+| Magnet | Mengambil koin dari ketiga jalur | 8 detik |
+| Gorengan | Warga kembali ke jarak normal, dan senggolan tidak membuat mereka mendekat | 6 detik |
+| Jamu kuat | Kecepatan 1,5 kali dan kebal. Mobil dan portal yang ditabrak terpental | 4 detik |
+
+- Satu item acak muncul kira-kira tiap 200 m, tidak pernah sama dua kali berturut-turut, dan tidak muncul di tutorial.
+- Setelah jamu habis atau helm terpental, pemain kebal 1 detik dan Bejo berkedip.
+- Mengambil item yang masih bekerja mengisi penuh waktunya, tidak menumpuk.
+- Koin memercik saat diambil, terbang ke angka "Rp", dan bunyinya naik jika diambil beruntun.
+
 ### Skor
 Skor adalah jarak dalam meter. Koin rupiah dihitung terpisah dan hanya menjadi angka di versi ini. Rekor jarak tersimpan di HP.
 

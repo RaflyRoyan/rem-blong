@@ -66,8 +66,74 @@ static func build(model: String) -> Node3D:
 			_coin(kit)
 		"sandal":
 			_sandals(kit)
+		"helm", "magnet", "gorengan", "jamu":
+			kit.ring(Vector3(0, 0.95, 0), 0.66, 0.05, Color("ffd84a"))
+			kit.place = Transform3D(Basis().scaled(Vector3.ONE * 1.35), Vector3(0, 0.95, 0))
+			_power_up(kit, model)
 	node.add_child(kit.build())
 	return node
+
+
+## An item without its place on the road, for Bejo to carry.
+static func worn(kind: String) -> Node3D:
+	var kit := MeshKit.new()
+	_power_up(kit, kind)
+	return kit.build()
+
+
+static func _power_up(kit: MeshKit, kind: String) -> void:
+	match kind:
+		"helm":
+			_helmet(kit)
+		"magnet":
+			_magnet(kit)
+		"gorengan":
+			_snacks(kit)
+		"jamu":
+			_bottle(kit)
+
+
+static func _helmet(kit: MeshKit) -> void:
+	var red := Color("e2463a")
+	kit.dome(Vector3(0, -0.12, 0.03), Vector3(0.38, 0.42, 0.4), red)
+	kit.dome(Vector3(0, -0.12, 0.03), Vector3(0.07, 0.435, 0.415), Color("fff6e4"))
+	kit.tube(Vector3(0, -0.15, 0.03), Vector3(0, -0.1, 0.03), 0.39, 0.4, Color("a82c24"))
+	kit.box(Vector3(0, -0.1, -0.42), Vector3(0.44, 0.04, 0.2), Color("a82c24"), Vector3(-0.2, 0, 0))
+
+
+static func _magnet(kit: MeshKit) -> void:
+	var red := Color("e2463a")
+	var last := Vector3(-0.2, 0.02, 0)
+	for i in range(1, 9):
+		var turn := PI * i / 8.0
+		var next := Vector3(-cos(turn) * 0.2, 0.02 + sin(turn) * 0.2, 0)
+		kit.tube(last, next, 0.08, 0.08, red)
+		last = next
+	for side: float in [-0.2, 0.2]:
+		kit.tube(Vector3(side, 0.03, 0), Vector3(side, -0.15, 0), 0.08, 0.08, red)
+		kit.tube(Vector3(side, -0.15, 0), Vector3(side, -0.28, 0), 0.08, 0.08, Color("e8ecf0"))
+
+
+## Fried snacks in a paper cone.
+static func _snacks(kit: MeshKit) -> void:
+	kit.tube(Vector3(0, -0.34, 0), Vector3(0, 0.02, 0), 0.05, 0.25, Color("f4ead2"))
+	kit.tube(Vector3(0, -0.12, 0), Vector3(0, -0.05, 0), 0.175, 0.21, Color("d0392f"))
+	for i in 7:
+		var turn := TAU * i / 6.0
+		var out := 0.0 if i == 6 else 0.14
+		kit.ball(Vector3(cos(turn) * out, 0.07 + (0.12 if i == 6 else 0.0), sin(turn) * out), Vector3(0.12, 0.1, 0.11),
+				[Color("e09a35"), Color("c97a22"), Color("eeb04e")][i % 3], Vector3(0, turn, 0.4))
+	kit.tube(Vector3(0.05, 0.1, 0.05), Vector3(0.12, 0.34, 0.08), 0.025, 0.01, Color("4f9440"))
+
+
+static func _bottle(kit: MeshKit) -> void:
+	kit.tube(Vector3(0, -0.34, 0), Vector3(0, 0.08, 0), 0.16, 0.16, Color("8fb83a"))
+	kit.tube(Vector3(0, 0.08, 0), Vector3(0, 0.2, 0), 0.16, 0.06, Color("8fb83a"))
+	kit.tube(Vector3(0, 0.2, 0), Vector3(0, 0.32, 0), 0.06, 0.06, Color("8fb83a"))
+	kit.tube(Vector3(0, 0.3, 0), Vector3(0, 0.38, 0), 0.075, 0.075, Color("d0392f"))
+	kit.tube(Vector3(0, -0.25, 0), Vector3(0, 0.0, 0), 0.168, 0.168, Color("fff6e4"))
+	for turn: float in [0.0, PI]:
+		kit.text(Vector3(0, -0.125, 0.18).rotated(Vector3.UP, turn), "JAMU", 0.12, Color("2f7a3a"), Vector3(0, turn, 0))
 
 
 ## Time is in seconds until the bike arrives.

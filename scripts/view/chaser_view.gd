@@ -7,6 +7,7 @@ extends Node3D
 const DRAWN_GAP := 0.4
 ## How fast they close in on screen, in meters of gap per second.
 const CLOSING_SPEED := 16.0
+const BOOST_LEAD := 10.0
 const SPREAD := [Vector2(-1.5, 0.3), Vector2(-0.6, 1.0), Vector2(0.7, 0.8), Vector2(1.6, 0.0)]
 
 var people: Array[Person] = []
@@ -39,7 +40,9 @@ static func spot(index: int, gap: float) -> Vector3:
 
 func sync(run: RunState, delta: float) -> void:
 	_time += delta
-	_gap = move_toward(_gap, run.chase.gap, CLOSING_SPEED * delta)
+	# Jamu leaves them behind for a moment.
+	var lead := BOOST_LEAD * (run.powers.boost() - 1.0) / (PowerUps.JAMU_SPEED - 1.0)
+	_gap = move_toward(_gap, run.chase.gap + lead, CLOSING_SPEED * delta)
 	var speed := run.speed.current_speed(0)
 	var spots := _spots()
 	var before := _path.xs.duplicate()

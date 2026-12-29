@@ -4,6 +4,10 @@ extends Node3D
 enum Phase { TITLE, INTRO, RUNNING, ENDING, ENDED, PAUSED }
 
 const RESTART_DELAY := 0.7
+## Coins picked up quickly after each other sound higher and higher, up
+## these steps in semitones.
+const COIN_STEPS := [0, 2, 4, 5, 7, 9, 11, 12]
+const COIN_STREAK_TIME := 0.6
 
 var phase := Phase.TITLE
 var run: RunState
@@ -19,6 +23,8 @@ var _is_record := false
 ## Seconds until the run goes on after a pause.
 var _resume_in := 0.0
 var _fov := GameCamera.FOV
+var _coin_streak := 0
+var _last_coin := -INF
 
 @onready var _road: RoadView = $Road
 @onready var _stage: Stage = $Stage
@@ -77,6 +83,9 @@ func _reset() -> void:
 	_is_record = false
 	_resume_in = 0.0
 	_fov = GameCamera.FOV
+	_coin_streak = 0
+	_last_coin = -INF
+	_road.clear_thrown()
 	_road.run = run
 	_stage.reset()
 
@@ -116,7 +125,7 @@ func _ride(delta: float) -> float:
 		_hud.show_hint(_tutorial.hint(run))
 		delta *= _tutorial.time_scale(run)
 	for event in run.advance(delta, run.slope_at(run.speed.distance)):
-		_handle(event.type)
+		_handle(event)
 	if _tutorial and _tutorial.is_over(run):
 		_tutorial = null
 		_hud.show_hint(GestureReader.Gesture.NONE)
@@ -149,10 +158,19 @@ func _mix(delta: float) -> void:
 	_audio.advance(delta)
 
 
-func _handle(type: String) -> void:
-	if type in Audio.EFFECTS:
-		_audio.play(type)
-	match type:
+func _handle(event: Dictionary) -> void:
+	if event.type in Audio.EFFECTS and event.type != "coin":
+		_audio.play(event.type)
+	match event.type:
+		"coin":
+			_take_coin()
+		"smash":
+			_road.throw(event.item)
+			Input.vibrate_handheld(40)
+		"helm_off":
+			_stage.player.stumble()
+			_stage.player.extras.drop_helmet()
+			Input.vibrate_handheld(80)
 		"stumble":
 			_stage.player.stumble()
 			Input.vibrate_handheld(80)
@@ -161,6 +179,14 @@ func _handle(type: String) -> void:
 			go_to(Phase.ENDING)
 		"caught":
 			go_to(Phase.ENDING)
+
+
+func _take_coin() -> void:
+	_coin_streak = mini(_coin_streak + 1, COIN_STEPS.size() - 1) if _phase_time - _last_coin < COIN_STREAK_TIME else 0
+	_last_coin = _phase_time
+	_audio.play("coin", 2.0 ** (COIN_STEPS[_coin_streak] / 12.0))
+	_stage.player.extras.sparkle()
+	_hud.fly_coin(_camera.unproject_position(_stage.player.global_position + Vector3.UP))
 
 
 func _draw_phase(delta: float) -> void:
@@ -193,12 +219,12 @@ func _draw_run(delta: float) -> void:
 	_stage.chasers.visible = true
 	_stage.player.sync(run, delta)
 	_stage.chasers.sync(run, delta)
-	_fov = move_toward(_fov, GameCamera.fov_for(run.speed.current_speed(run.slope_at(run.speed.distance))), GameCamera.FOV_CHANGE * delta)
+	_fov = move_toward(_fov, GameCamera.fov_for(run.speed.current_speed(run.slope_at(run.speed.distance)) / run.powers.boost(), run.powers.boost()), GameCamera.FOV_CHANGE * delta)
 	_camera.fov = _fov
 	_camera.position = _stage.position + GameCamera.OFFSET
 	_camera.position.x = run.motor.x * GameCamera.FOLLOW
 	_camera.look_at(_camera.position + GameCamera.DIRECTION)
-	_hud.sync(run)
+	_hud.sync(run, delta)
 
 
 func _notification(what: int) -> void:

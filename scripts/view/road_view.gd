@@ -10,6 +10,9 @@ const SLABS_BEHIND_FACING_BACK := 24
 
 ## Spins per second of whatever can be picked up.
 const PICKUP_SPIN := 2.2
+## Coins start moving to the magnet this many meters ahead.
+const MAGNET_REACH := 14.0
+const THROWN_TIME := 0.9
 
 ## Where the road shape comes from.
 var run: RunState
@@ -19,6 +22,8 @@ var _slabs := {}
 var _time := 0.0
 var _pools := {}
 var _used := {}
+## Things knocked off the road, as {item, time}.
+var _thrown: Array = []
 
 
 func _ready() -> void:
@@ -28,6 +33,14 @@ func _ready() -> void:
 			var slab := (Scenery.gang(i) if setting == "gang" else Highway.slab(i)).build()
 			add_child(slab)
 			_slabs[setting].append(slab)
+
+
+func throw(item: Dictionary) -> void:
+	_thrown.append({"item": item, "time": 0.0})
+
+
+func clear_thrown() -> void:
+	_thrown.clear()
 
 
 func show_items(obstacles: Array, pickups: Array, distance: float, speed: float, delta: float) -> void:
@@ -46,6 +59,10 @@ func show_items(obstacles: Array, pickups: Array, distance: float, speed: float,
 			var node := _borrow(item.kind)
 			_place(node, item)
 			node.rotation.y = _time * PICKUP_SPIN + item.z * 0.3
+			if item.kind == "coin" and run.powers.is_active("magnet"):
+				var near := clampf(1.0 - (item.z - distance) / MAGNET_REACH, 0.0, 1.0)
+				node.position.x = lerpf(node.position.x, run.motor.x, near * near)
+	_show_thrown(speed, delta)
 	for kind in _pools:
 		for i in range(_used.get(kind, 0), _pools[kind].size()):
 			_pools[kind][i].visible = false
@@ -68,7 +85,22 @@ func _place(node: Node3D, item: Dictionary) -> void:
 	if item.kind is String or not ObstacleRules.is_full_width(item.kind):
 		x = item.lane * Tuning.LANE_WIDTH
 	node.position = Vector3(x, surface_at(item.z), -item.z)
-	node.rotation.x = pitch_at(item.z)
+	node.rotation = Vector3(pitch_at(item.z), 0, 0)
+
+
+## Up, to the side and away, tumbling.
+func _show_thrown(speed: float, delta: float) -> void:
+	for piece: Dictionary in _thrown:
+		piece.time += delta
+	_thrown = _thrown.filter(func(piece: Dictionary) -> bool: return piece.time < THROWN_TIME)
+	for piece: Dictionary in _thrown:
+		var item: Dictionary = piece.item
+		var time: float = piece.time
+		var node := _borrow(ObstacleModels.name_of(item))
+		_place(node, item)
+		var side: float = item.lane if item.lane != 0 else (1.0 if int(item.z) % 2 else -1.0)
+		node.position += Vector3(side * 9.0 * time, 11.0 * time - 9.0 * time * time, -(speed * 1.1 + 4.0) * time)
+		node.rotation += Vector3(3.5 * time, side * 4.0 * time, side * -5.0 * time)
 
 
 ## Reuses a model of this kind, or makes one when all are in use.

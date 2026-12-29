@@ -184,13 +184,24 @@ func _steer(run: RunState) -> void:
 
 
 func test_a_careful_rider_can_go_on_and_on(t) -> void:
-	for rng_seed in 15:
+	_ride_carefully(t, 15, false)
+
+
+## Mostly checks that the way back from jamu speed is fair.
+func test_a_careful_rider_can_go_on_with_items(t) -> void:
+	_ride_carefully(t, 10, true)
+
+
+func _ride_carefully(t, rides: int, with_items: bool) -> void:
+	for rng_seed in rides:
 		var run := RunState.new(ChunkPicker.new(rng_seed))
 		var stumbles := 0
 		while run.speed.distance < 4000.0 and not run.finished:
+			if not with_items:
+				run.pickups = run.pickups.filter(func(item): return item.kind not in PowerUps.KINDS)
 			_steer(run)
 			for event in run.advance(1.0 / 60.0, run.slope_at(run.speed.distance)):
-				if event.type == "stumble":
+				if event.type in ["stumble", "helm_off"]:
 					stumbles += 1
 		t.ok(not run.finished, "seed %d ended at %d m" % [rng_seed, run.speed.distance])
 		t.eq(stumbles, 0)

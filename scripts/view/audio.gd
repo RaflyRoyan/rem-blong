@@ -8,6 +8,8 @@ signal played(sound: String)
 const EFFECTS := {
 	"coin": -13.0, "sandal": -5.0, "brake": -9.0, "splash": -7.0,
 	"stumble": -4.0, "crash": -2.0, "horn": -14.0,
+	"helm": -8.0, "magnet": -11.0, "gorengan": -6.0, "jamu": -9.0,
+	"helm_off": -5.0, "smash": -4.0,
 }
 const LOOPS := {"music": -9.0, "crowd": -5.0, "chain": -13.0}
 
@@ -16,6 +18,10 @@ const FAR_CROWD := 0.15
 ## How fast a loop gets louder or softer, in full volumes per second.
 const FADE := 4.0
 
+## Players for each effect, so quick repeats can overlap at their own pitch.
+const COPIES := 4
+
+var _effects := {}
 var _players := {}
 var _levels := {}
 var _goals := {}
@@ -23,7 +29,9 @@ var _goals := {}
 
 func _ready() -> void:
 	for sound: String in EFFECTS:
-		_add(sound, EFFECTS[sound]).max_polyphony = 4
+		_effects[sound] = []
+		for i in COPIES:
+			_effects[sound].append(_add(sound, EFFECTS[sound]))
 	for sound: String in LOOPS:
 		var player := _add(sound, LOOPS[sound])
 		player.stream.loop = true
@@ -37,8 +45,11 @@ static func crowd_level(gap: float) -> float:
 	return clampf(remap(gap, Tuning.GAP_NORMAL, Tuning.GAP_NORMAL - Tuning.STUMBLE_COST, FAR_CROWD, 1.0), FAR_CROWD, 1.0)
 
 
-func play(sound: String) -> void:
-	_players[sound].play()
+func play(sound: String, pitch := 1.0) -> void:
+	var player: AudioStreamPlayer = _effects[sound].pop_front()
+	_effects[sound].append(player)
+	player.pitch_scale = pitch
+	player.play()
 	played.emit(sound)
 
 
@@ -51,7 +62,7 @@ func set_level(sound: String, level: float) -> void:
 func set_wheel_speed(speed: float) -> void:
 	set_level("chain", 1.0 if speed > 0.0 else 0.0)
 	if speed > 0.0:
-		_players.chain.pitch_scale = speed / Tuning.START_SPEED
+		_players.chain.pitch_scale = minf(speed / Tuning.START_SPEED, 3.0)
 
 
 func set_enabled(on: bool) -> void:
@@ -59,8 +70,8 @@ func set_enabled(on: bool) -> void:
 
 
 func set_paused(paused: bool) -> void:
-	for sound: String in _players:
-		_players[sound].stream_paused = paused
+	for player: AudioStreamPlayer in get_children():
+		player.stream_paused = paused
 
 
 func is_paused() -> bool:

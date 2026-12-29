@@ -139,3 +139,39 @@ func test_camera_widens_smoothly_with_speed(t) -> void:
 	game.go_to(game.Phase.RUNNING)
 	t.near(game._camera.fov, GameCamera.FOV)
 	game.free()
+
+
+func test_a_row_of_coins_rises_flies_up_and_is_counted_on_arrival(t) -> void:
+	var game := _open_running()
+	for i in 4:
+		game.run.pickups.append({"kind": "coin", "lane": 0, "z": 1.0 + i * 2.0})
+	game.run.obstacles = []
+	var pitches := []
+	game._audio.played.connect(func(_sound: String) -> void: pitches.append(game._audio._effects.coin[-1].pitch_scale))
+	_wait(game, 0.15)
+	t.eq(game.run.coins, 1)
+	t.eq(game._hud._coins.text, "Rp 0")
+	_wait(game, 1.4)
+	t.eq(game._hud._coins.text, "Rp 4")
+	t.eq(pitches.size(), 4)
+	for i in range(1, pitches.size()):
+		t.ok(pitches[i] > pitches[i - 1])
+	game.free()
+
+
+func test_items_show_on_bejo_and_are_gone_in_the_next_run(t) -> void:
+	var game := _open_running()
+	var extras: PowerUpView = game._stage.player.extras
+	for kind: String in PowerUps.KINDS:
+		game.run.powers.take(kind)
+	game.run.obstacles = [_item(Kind.PORTAL, 4.0)]
+	_wait(game, 0.2)
+	t.ok(extras._helmet.visible and extras._magnet.visible and extras._trail.visible)
+	_wait(game, 0.4)
+	t.eq(game._road._thrown.size(), 1)
+	t.eq(game.phase, game.Phase.RUNNING)
+	game.go_to(game.Phase.TITLE)
+	t.ok(not (extras._helmet.visible or extras._magnet.visible or extras._trail.visible))
+	t.eq(game._road._thrown.size(), 0)
+	t.ok(game._stage.player._tilt.visible)
+	game.free()

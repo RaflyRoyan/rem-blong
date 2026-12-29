@@ -9,9 +9,11 @@ const FOLLOW := 0.6
 ## comes into view at the normal gap on tall phones.
 const FOV := 44.0
 const FAST_FOV := 50.0
+const BOOST_FOV := 5.0
 ## Degrees per second, so braking and slopes do not make it jump.
 const FOV_CHANGE := 6.0
 
 
-static func fov_for(speed: float) -> float:
-	return clampf(remap(speed, Tuning.START_SPEED, Tuning.TOP_SPEED, FOV, FAST_FOV), FOV, FAST_FOV)
+## Boost is how many times faster than usual the jamu makes the bike.
+static func fov_for(speed: float, boost := 1.0) -> float:
+	return BOOST_FOV * (boost - 1.0) / (PowerUps.JAMU_SPEED - 1.0) + clampf(remap(speed, Tuning.START_SPEED, Tuning.TOP_SPEED, FOV, FAST_FOV), FOV, FAST_FOV)

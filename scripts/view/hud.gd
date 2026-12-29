@@ -11,6 +11,10 @@ var _sandals: Label
 var _gap: Label
 var _count: Label
 var _hint: Hint
+var _powers: PowerUpPanel
+var _flights: CoinFlights
+## 1 when a coin has just arrived, then down to 0.
+var _pulse := 0.0
 
 
 func _ready() -> void:
@@ -23,6 +27,11 @@ func _ready() -> void:
 	_coins.modulate = Color("ffd95c")
 	_sandals = _label(_numbers, Control.PRESET_BOTTOM_WIDE, -190, 56, HORIZONTAL_ALIGNMENT_LEFT)
 	_gap = _label(_numbers, Control.PRESET_BOTTOM_WIDE, -190, 56, HORIZONTAL_ALIGNMENT_RIGHT)
+	_powers = PowerUpPanel.new()
+	_powers.position = Vector2(50, 100)
+	_numbers.add_child(_powers)
+	_flights = CoinFlights.new()
+	add_child(_flights)
 	pause_button = _make_pause_button()
 	_numbers.add_child(pause_button)
 	_count = _label(self, Control.PRESET_CENTER, -420, 300)
@@ -49,16 +58,29 @@ func keep_clear(edges: Vector2) -> void:
 	_numbers.offset_bottom = -edges.y
 
 
-func sync(run: RunState) -> void:
+## A coin leaves this spot on the screen for the number at the top.
+func fly_coin(from: Vector2) -> void:
+	_flights.start(from)
+
+
+func sync(run: RunState, delta := 0.0) -> void:
 	_distance.text = "%d m" % int(run.speed.distance)
-	_coins.text = "Rp %d" % run.coins
+	_pulse = maxf(_pulse - delta * 5.0, 1.0 if _flights.advance(delta) > 0 else 0.0)
+	_flights.draw_towards(_coins.get_global_rect().get_center())
+	_coins.text = "Rp %d" % (run.coins - _flights.count())
+	_coins.pivot_offset = _coins.size / 2.0
+	_coins.scale = Vector2.ONE * (1.0 + 0.35 * _pulse)
+	_powers.sync(run.powers)
 	_sandals.text = "Sandal: %d" % run.speed.sandals
-	_gap.text = "Warga: %d m" % roundi(run.chase.gap)
+	_gap.text = "Warga: jajan dulu" if run.powers.is_active("gorengan") else "Warga: %d m" % roundi(run.chase.gap)
 	_gap.modulate = Color("ff6a5c") if run.chase.gap < Tuning.STUMBLE_COST else Color.WHITE
 
 
 func show_numbers(shown: bool) -> void:
 	_numbers.visible = shown
+	if not shown:
+		_flights.clear()
+		_pulse = 0.0
 
 
 func show_hint(gesture: GestureReader.Gesture) -> void:

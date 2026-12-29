@@ -10,6 +10,7 @@ const MAX_STEP := 1.0 / 60.0
 var speed := SpeedModel.new()
 var chase := ChaseModel.new()
 var motor := LaneMotor.new()
+var powers := PowerUps.new()
 var coins := 0
 var obstacles: Array = []
 var pickups: Array = []
@@ -72,9 +73,7 @@ func _part_at(distance: float) -> Dictionary:
 
 ## Adds road ahead and drops what is far behind.
 func _fill() -> void:
-	if _picker == null:
-		return
-	while _filled < speed.distance + Tuning.ROAD_AHEAD:
+	while _picker != null and _filled < speed.distance + Tuning.ROAD_AHEAD:
 		var next := _picker.next(_filled)
 		var chunk: Dictionary = next.chunk
 		if next.spacer > 0.0:
@@ -86,7 +85,7 @@ func _fill() -> void:
 			pickups.append(_moved(item, next.start_z))
 		_filled = next.start_z + Tuning.CHUNK_LENGTH
 	var limit := speed.distance - Tuning.ROAD_BEHIND
-	var is_near := func(item: Dictionary) -> bool: return item.z > limit
+	var is_near := func(item: Dictionary) -> bool: return item.z > limit and not item.has("thrown")
 	obstacles = obstacles.filter(is_near)
 	pickups = pickups.filter(is_near)
 	while _parts.size() > 1 and _parts[1].from < speed.distance - Tuning.SCENERY_BEHIND:
@@ -105,6 +104,9 @@ static func _moved(item: Dictionary, by: float) -> Dictionary:
 
 func _step(delta: float, slope: int, events: Array) -> void:
 	var from := speed.distance
+	powers.advance(delta)
+	speed.boost = powers.boost()
+	chase.distracted = powers.is_active("gorengan")
 	motor.advance(delta)
 	chase.advance(delta, slope == 1 or speed.is_braking())
 	speed.advance(delta, slope)
@@ -129,13 +131,16 @@ func _honk(slope: int, events: Array) -> void:
 
 func _collect(from: float, events: Array) -> void:
 	for item: Dictionary in pickups:
-		if item.has("taken") or item.lane != motor.occupied_lane():
+		var pulled: bool = item.kind == "coin" and powers.is_active("magnet")
+		if item.has("taken") or (item.lane != motor.occupied_lane() and not pulled):
 			continue
 		if item.z <= from or item.z > speed.distance:
 			continue
 		item.taken = true
 		if item.kind == "coin":
 			coins += 1
+		elif item.kind in PowerUps.KINDS:
+			powers.take(item.kind)
 		else:
 			speed.add_sandal()
 		events.append({"type": item.kind, "item": item})
@@ -162,6 +167,17 @@ func _meet_obstacles(from: float, events: Array) -> void:
 
 
 func _apply(outcome: ObstacleRules.Outcome, item: Dictionary, events: Array) -> void:
+	if outcome in [ObstacleRules.Outcome.STUMBLE, ObstacleRules.Outcome.CRASH]:
+		if powers.is_safe():
+			_throw(item, events)
+			return
+		if powers.use_helmet():
+			events.append({"type": "helm_off", "item": item})
+			if outcome == ObstacleRules.Outcome.CRASH:
+				_throw(item, events)
+			elif item.kind in [ObstacleRules.Kind.ANGKOT, ObstacleRules.Kind.CAR]:
+				motor.bounce_back()
+			return
 	match outcome:
 		ObstacleRules.Outcome.SPLASH:
 			events.append({"type": "splash", "item": item})
@@ -173,6 +189,13 @@ func _apply(outcome: ObstacleRules.Outcome, item: Dictionary, events: Array) -> 
 				_finish("caught", item, events)
 		ObstacleRules.Outcome.CRASH:
 			_finish("crash", item, events)
+
+
+## Knocks something off the road. Holes and bumps are just ridden over.
+func _throw(item: Dictionary, events: Array) -> void:
+	if item.kind in [ObstacleRules.Kind.ANGKOT, ObstacleRules.Kind.CAR, ObstacleRules.Kind.PORTAL]:
+		item.thrown = true
+		events.append({"type": "smash", "item": item})
 
 
 func _finish(reason: String, item: Dictionary, events: Array) -> void:

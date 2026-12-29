@@ -32,6 +32,7 @@ const SETTING_LENGTH := 600.0
 const REACT_TIME := 0.25
 const FULL_WIDTH_GAP := 1.5
 const SANDAL_EVERY := 300.0
+const POWER_UP_EVERY := 200.0
 
 ## Distances where harder road pieces join in.
 const MEDIUM_FROM := 300.0

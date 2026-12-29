@@ -39,6 +39,17 @@ func ball(center: Vector3, radii: Vector3, color: Color, rotation := Vector3.ZER
 	return _add(mesh, color, Transform3D(Basis.from_euler(rotation) * Basis.from_scale(radii), center))
 
 
+## The upper half of a ball, open underneath.
+func dome(center: Vector3, radii: Vector3, color: Color, rotation := Vector3.ZERO) -> MeshKit:
+	var mesh := SphereMesh.new()
+	mesh.radius = 1.0
+	mesh.height = 1.0
+	mesh.is_hemisphere = true
+	mesh.radial_segments = 18
+	mesh.rings = 6
+	return _add(mesh, color, Transform3D(Basis.from_euler(rotation) * Basis.from_scale(radii), center))
+
+
 ## A round bar between two points. Squash flattens it front to back.
 func tube(from: Vector3, to: Vector3, from_radius: float, to_radius: float, color: Color, squash := 1.0) -> MeshKit:
 	var mesh := CylinderMesh.new()

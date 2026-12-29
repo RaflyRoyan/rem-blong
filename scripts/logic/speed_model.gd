@@ -4,6 +4,8 @@ extends RefCounted
 
 var distance := 0.0
 var sandals := Tuning.MAX_SANDALS
+## How many times faster than usual, set by the jamu.
+var boost := 1.0
 
 var _brake_left := 0.0
 
@@ -11,7 +13,7 @@ var _brake_left := 0.0
 func current_speed(slope: int) -> float:
 	var progress := clampf(distance / Tuning.TOP_SPEED_AT, 0.0, 1.0)
 	var speed := lerpf(Tuning.START_SPEED, Tuning.TOP_SPEED, progress)
-	speed *= 1.0 - Tuning.SLOPE_FACTOR * slope
+	speed *= (1.0 - Tuning.SLOPE_FACTOR * slope) * boost
 	if is_braking():
 		speed *= 1.0 - Tuning.BRAKE_FACTOR
 	return speed

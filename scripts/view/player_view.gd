@@ -8,6 +8,7 @@ const RIDER_SEAT := Vector3(0, Bike.SEAT.y - Person.HIP_HEIGHT + 0.09, Bike.SEAT
 
 var bike: Bike
 var bejo: Person
+var extras: PowerUpView
 
 var _tilt: Node3D
 var _shadow: MeshInstance3D
@@ -27,6 +28,13 @@ func _ready() -> void:
 	bejo = Cast.bejo()
 	_tilt.add_child(bejo)
 	bejo.shadow.visible = false
+	extras = PowerUpView.new(self, _tilt)
+	add_child(extras)
+
+
+## Used for blinking.
+func show_body(shown: bool) -> void:
+	_tilt.visible = shown
 
 
 ## Lets the ending place Bejo and his bike separately.
@@ -47,6 +55,7 @@ func hot_foot() -> void:
 
 
 func reset() -> void:
+	extras.reset()
 	_wobble = 0.0
 	_hot_foot = 0.0
 	_crouch = 0.0
@@ -78,6 +87,7 @@ func sync(run: RunState, delta: float) -> void:
 		_tilt.rotation.x = 0.0
 	if _wobble > 0.0:
 		bejo.gasp()
+	extras.sync(run.powers, delta)
 
 
 ## Seats Bejo on the bike. Crouch and brake go from 0 to 1.

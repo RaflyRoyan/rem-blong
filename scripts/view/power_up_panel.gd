@@ -1,0 +1,75 @@
+class_name PowerUpPanel
+extends Control
+## The working items with the time they have left.
+
+const NAMES := {"helm": "Helm", "magnet": "Magnet", "gorengan": "Gorengan", "jamu": "Jamu kuat"}
+const COLORS := {"helm": Color("e2463a"), "magnet": Color("e2463a"), "gorengan": Color("eba13a"), "jamu": Color("8fd14a")}
+const INK := Color("20242c")
+const ICON := 92.0
+const ROW := 116.0
+const BAR := 170.0
+## It blinks when less than this many seconds are left.
+const BLINK := 1.5
+
+var _powers: PowerUps
+
+
+func _init() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func sync(powers: PowerUps) -> void:
+	_powers = powers
+	queue_redraw()
+
+
+## Whether an item is drawn right now, for blinking.
+static func is_lit(seconds: float) -> bool:
+	return seconds > BLINK or fmod(seconds, 0.3) > 0.12
+
+
+func _draw() -> void:
+	if _powers == null:
+		return
+	var y := 0.0
+	for kind: String in PowerUps.KINDS:
+		if not _powers.is_active(kind):
+			continue
+		if is_lit(_powers.seconds_left(kind)):
+			_row(kind, y)
+		y += ROW
+
+
+func _row(kind: String, y: float) -> void:
+	draw_circle(Vector2(ICON / 2.0, y + ICON / 2.0), ICON / 2.0, Color(INK, 0.6))
+	_icon(kind, Vector2(ICON / 2.0, y + ICON / 2.0))
+	var font := get_theme_default_font()
+	var at := Vector2(ICON + 14.0, y + 44.0)
+	draw_string_outline(font, at, NAMES[kind], HORIZONTAL_ALIGNMENT_LEFT, -1, 38, 14, INK)
+	draw_string(font, at, NAMES[kind], HORIZONTAL_ALIGNMENT_LEFT, -1, 38, Color.WHITE)
+	if PowerUps.TIMES.has(kind):
+		draw_rect(Rect2(ICON + 14.0, y + 60.0, BAR, 20.0), Color(INK, 0.75))
+		draw_rect(Rect2(ICON + 18.0, y + 64.0, (BAR - 8.0) * _powers.left(kind), 12.0), COLORS[kind])
+
+
+func _icon(kind: String, c: Vector2) -> void:
+	match kind:
+		"helm":
+			var dome := PackedVector2Array()
+			for i in 17:
+				dome.append(c + Vector2(-cos(PI * i / 16.0) * 28.0, 10.0 - sin(PI * i / 16.0) * 32.0))
+			draw_colored_polygon(dome, COLORS.helm)
+			draw_line(c + Vector2(-8, 13), c + Vector2(38, 13), Color.WHITE, 9.0)
+		"magnet":
+			draw_arc(c + Vector2(0, -4), 21.0, PI, TAU, 20, COLORS.magnet, 14.0)
+			for side: float in [-21.0, 21.0]:
+				draw_line(c + Vector2(side, -5), c + Vector2(side, 14), COLORS.magnet, 14.0)
+				draw_line(c + Vector2(side, 14), c + Vector2(side, 26), Color.WHITE, 14.0)
+		"gorengan":
+			for spot: Vector2 in [Vector2(-13, 8), Vector2(13, 8), Vector2(0, -12)]:
+				draw_circle(c + spot, 17.0, Color("a8641c"))
+				draw_circle(c + spot + Vector2(-2, -3), 13.0, COLORS.gorengan)
+		"jamu":
+			draw_rect(Rect2(c + Vector2(-7, -34), Vector2(14, 20)), Color("fff6e4"))
+			draw_rect(Rect2(c + Vector2(-17, -16), Vector2(34, 46)), COLORS.jamu)
+			draw_rect(Rect2(c + Vector2(-17, -4), Vector2(34, 18)), Color("fff6e4"))

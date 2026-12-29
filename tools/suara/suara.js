@@ -121,6 +121,59 @@ function horn() {
   return to;
 }
 
+function helm() {
+  const to = silence(0.45);
+  thud(to, 0, 0.9, 520, 260, 0.03);
+  hiss(to, 0, 0.05, 1.6, 1500, 1, t => Math.exp(-t / 0.008));
+  ring(to, 0.12, 0.3, [[2900, 1], [4700, 0.5]], 0.03);
+  return to;
+}
+function helm_off() {
+  const to = silence(0.9);
+  thud(to, 0, 1, 380, 130, 0.05);
+  hiss(to, 0, 0.1, 2.2, 1100, 0.8, t => Math.exp(-t / 0.018));
+  // It bounces on the road.
+  [0.28, 0.46, 0.58, 0.66].forEach((at, i) => thud(to, at, 0.55 * 0.65 ** i, 620, 330, 0.02));
+  return to;
+}
+/** Notes one after the other, each with a soft ring. */
+function chime(to, notes, gap, volume) {
+  notes.forEach((note, i) => ring(to, i * gap, volume, [[pitch(note), 1], [pitch(note) * 2, 0.4], [pitch(note) * 3, 0.15]], 0.09));
+}
+function magnet() {
+  const to = silence(0.8);
+  let phase = 0;
+  add(to, 0, 0.6, 0.4, t => { phase += TAU * mix(180, 720, t / 0.6) * (1 + 0.05 * Math.sin(TAU * 18 * t)) / RATE; return (Math.sin(phase) + 0.3 * Math.sin(phase * 3)) * step(0, 0.04, t) * step(0.6, 0.45, t); });
+  chime(to, [81, 88], 0.12, 0.25);
+  return to;
+}
+function gorengan() {
+  const to = silence(0.6);
+  // Two crunchy bites.
+  for (const at of [0, 0.24]) for (let i = 0; i < 14; i++) hiss(to, at + random() * 0.13, 0.03, between(1, 2.6), between(1800, 5200), 1.6, t => Math.exp(-t / 0.005));
+  return to;
+}
+function jamu() {
+  const to = silence(1.1);
+  for (const at of [0, 0.15, 0.3]) {
+    let phase = 0;
+    add(to, at, 0.1, 0.8, t => { phase += TAU * mix(210, 480, t / 0.1) / RATE; return Math.sin(phase) * step(0, 0.01, t) * step(0.1, 0.05, t); });
+  }
+  const high = silence(1.1);
+  chime(high, [69, 72, 76, 81], 0.07, 0.4);
+  const late = Math.round(0.42 * RATE);
+  for (let i = late; i < to.length; i++) to[i] += high[i - late];
+  return to;
+}
+function smash() {
+  const to = silence(1);
+  thud(to, 0, 1, 240, 60, 0.09);
+  hiss(to, 0, 0.35, 2.4, 1000, 0.6, t => Math.exp(-t / 0.05));
+  ring(to, 0, 0.3, [[620, 1], [1010, 0.7], [1730, 0.5]], 0.09);
+  hiss(to, 0.05, 0.6, 0.9, t => mix(900, 2600, t / 0.6), 1.2, t => step(0, 0.15, t) * step(0.6, 0.2, t));
+  return to;
+}
+
 // ---- The crowd -----------------------------------------------------------
 
 const VOWELS = { w: [300, 650, 2300], o: [520, 900, 2500], i: [320, 2150, 2900], e: [520, 1750, 2500], a: [800, 1300, 2600], u: [350, 750, 2400] };
@@ -275,7 +328,7 @@ function save(name, sides, quality) {
   console.log(`${name}: ${(sides[0].length / RATE).toFixed(2)} s`);
 }
 
-const SOUNDS = { chain, coin, sandal, brake, splash, stumble, crash, horn, crowd, music };
+const SOUNDS = { chain, coin, sandal, brake, splash, stumble, crash, horn, helm, helm_off, magnet, gorengan, jamu, smash, crowd, music };
 const wanted = process.argv.slice(2);
 for (const [name, make] of Object.entries(SOUNDS)) {
   if (wanted.length && !wanted.includes(name)) continue;
