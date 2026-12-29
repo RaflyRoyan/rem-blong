@@ -16,3 +16,13 @@ const GAP_RECOVERY := 1.0
 const STUMBLE_COST := 8.0
 const GAP_DRAG := 1.0
 const GAP_DRAG_FLOOR := 9.0
+
+const LANE_WIDTH := 2.0
+const LANE_TIME := 0.25
+const JUMP_TIME := 0.6
+const JUMP_HEIGHT := 1.2
+const DUCK_TIME := 0.6
+
+## A swipe is a movement of at least this fraction of the screen width.
+const SWIPE_FRACTION := 0.05
+const DOUBLE_TAP_TIME := 0.3
