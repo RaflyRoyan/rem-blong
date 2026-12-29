@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/view/game.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/view/road_view.gd" id="2"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/view/hud.gd" id="5"]
 [ext_resource type="Script" path="res://scripts/view/caption.gd" id="6"]
 [ext_resource type="Script" path="res://scripts/view/screens.gd" id="9"]
+[ext_resource type="Script" path="res://scripts/view/audio.gd" id="10"]
 
 [ext_resource type="Shader" path="res://assets/sky/langit.gdshader" id="7"]
 [ext_resource type="Texture2D" path="res://assets/sky/langit.png" id="8"]
@@ -61,3 +62,6 @@ script = ExtResource("6")
 
 [node name="Screens" type="CanvasLayer" parent="."]
 script = ExtResource("9")
+
+[node name="Audio" type="Node" parent="."]
+script = ExtResource("10")

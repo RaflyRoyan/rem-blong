@@ -65,6 +65,11 @@ static func show(stage: Stage, camera: Camera3D, caption: Caption, time: float, 
 		stage.aim(camera, Vector3(0.3, 1.55, -2.7), Vector3(0.12, 1.0, 2.0), 32)
 
 
+## How loud the crowd is, from 0 to 1. They hush when Pak RT comes.
+static func crowd_level(time: float) -> float:
+	return 1.0 - 0.6 * smoothstep(SURROUNDED, EAR_PULLED, time) - 0.35 * smoothstep(LECTURED - 0.3, LECTURED + 0.6, time)
+
+
 static func _show_crowd(stage: Stage, time: float) -> void:
 	var people := stage.chasers.people
 	var arrival := smoothstep(SURROUNDED, SURROUNDED + 0.8, time)

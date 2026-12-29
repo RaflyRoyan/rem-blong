@@ -21,6 +21,7 @@ var finish_reason := ""
 var _parts: Array = []
 var _picker: ChunkPicker
 var _filled := Tuning.LEAD_IN
+var _last_horn := -INF
 
 
 ## Without a picker the road stays empty and flat.
@@ -108,7 +109,22 @@ func _step(delta: float, slope: int, events: Array) -> void:
 	chase.advance(delta, slope == 1 or speed.is_braking())
 	speed.advance(delta, slope)
 	_collect(from, events)
+	_honk(slope, events)
 	_meet_obstacles(from, events)
+
+
+## A car the rider is heading for warns them once.
+func _honk(slope: int, events: Array) -> void:
+	if speed.distance < _last_horn + Tuning.HORN_EVERY:
+		return
+	var reach := speed.distance + speed.current_speed(slope) * Tuning.HORN_TIME
+	for item: Dictionary in obstacles:
+		if item.kind not in [ObstacleRules.Kind.ANGKOT, ObstacleRules.Kind.CAR]:
+			continue
+		if item.lane == motor.occupied_lane() and item.z > speed.distance and item.z <= reach:
+			_last_horn = speed.distance
+			events.append({"type": "horn", "item": item})
+			return
 
 
 func _collect(from: float, events: Array) -> void:

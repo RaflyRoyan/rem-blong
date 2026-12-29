@@ -1,0 +1,285 @@
+// Makes every sound in assets/audio, music included. Needs ffmpeg on PATH.
+// Usage: node tools/suara/suara.js [name ...]
+const path = require('path'), { spawnSync } = require('child_process');
+const RATE = 44100, TAU = Math.PI * 2;
+const out = path.join(__dirname, '../../assets/audio');
+
+let seed = 1;
+const random = () => { seed = Math.imul(seed ^ seed >>> 15, 0x2c1b3c6d) + 0x9e3779b9 | 0; let n = Math.imul(seed ^ seed >>> 13, 0x297a2d39); return ((n ^ n >>> 16) >>> 0) / 4294967296; };
+const noise = () => random() * 2 - 1;
+const between = (a, b) => a + (b - a) * random();
+const mix = (a, b, t) => a + (b - a) * t;
+const step = (a, b, x) => { x = Math.min(Math.max((x - a) / (b - a), 0), 1); return x * x * (3 - 2 * x); };
+const pitch = midi => 440 * 2 ** ((midi - 69) / 12);
+
+const silence = seconds => new Float32Array(Math.round(seconds * RATE));
+/** Adds a sound of some length. Past the end it goes on at the start, so loops have no seam. */
+function add(to, at, seconds, volume, wave) {
+  const from = Math.round(at * RATE), count = Math.round(seconds * RATE);
+  for (let i = 0; i < count; i++) to[(from + i) % to.length] += wave(i / RATE) * volume;
+}
+/** A filter that lets one band through. Frequency and width may change over time. */
+function band() {
+  let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+  return (x, frequency, q) => {
+    const w = TAU * Math.min(frequency, RATE * 0.45) / RATE, a = Math.sin(w) / (2 * q);
+    const y = (a * (x - x2) + 2 * Math.cos(w) * y1 - (1 - a) * y2) / (1 + a);
+    x2 = x1; x1 = x; y2 = y1; y1 = y;
+    return y;
+  };
+}
+function low() { let y = 0; return (x, frequency) => y += (x - y) * (1 - Math.exp(-TAU * frequency / RATE)); }
+
+/** A few ringing tones, as from struck metal. */
+function ring(to, at, volume, tones, fade) {
+  for (const [frequency, size] of tones) add(to, at, fade * 5, volume * size, t => Math.sin(TAU * frequency * t) * Math.exp(-t / fade * (0.7 + frequency / 6000)) * step(0, 0.001, t));
+}
+function thud(to, at, volume, from, down, fade) {
+  let phase = 0;
+  add(to, at, fade * 6, volume, t => { phase += TAU * mix(down, from, Math.exp(-t / 0.03)) / RATE; return Math.sin(phase) * Math.exp(-t / fade) * step(0, 0.002, t); });
+}
+function hiss(to, at, seconds, volume, frequency, q, shape) {
+  const filter = band();
+  add(to, at, seconds, volume, t => filter(noise(), typeof frequency === 'function' ? frequency(t) : frequency, q) * shape(t));
+}
+
+// ---- Effects -------------------------------------------------------------
+
+function chain() {
+  const to = silence(1);
+  for (let i = 0; i < 22; i++) {
+    const at = i / 22, loud = i % 2 ? 0.7 : 1;
+    hiss(to, at, 0.02, 1.6 * loud, between(3300, 3900), 3, t => Math.exp(-t / 0.003));
+    ring(to, at, 0.12 * loud, [[2450, 1], [4120, 0.6]], 0.006);
+  }
+  return to;
+}
+function coin() {
+  const to = silence(0.5);
+  ring(to, 0, 0.4, [[1318.5, 1], [2637, 0.35], [5300, 0.2]], 0.05);
+  ring(to, 0.06, 0.5, [[1975.5, 1], [3951, 0.35], [7100, 0.15]], 0.11);
+  return to;
+}
+function sandal() {
+  const to = silence(0.4);
+  for (const [at, loud] of [[0, 0.8], [0.12, 1]]) {
+    hiss(to, at, 0.08, 3 * loud, 1300, 1.2, t => Math.exp(-t / 0.012));
+    thud(to, at, 0.5 * loud, 420, 210, 0.025);
+  }
+  return to;
+}
+function brake() {
+  const to = silence(1.5), rough = low();
+  const shape = t => step(0, 0.06, t) * step(1.5, 0.9, t) * (0.75 + 0.25 * Math.sin(TAU * 31 * t));
+  hiss(to, 0, 1.5, 1.5, t => mix(1500, 800, t / 1.5), 1.4, shape);
+  add(to, 0, 1.5, 1.6, t => rough(noise(), 260) * shape(t));
+  return to;
+}
+function splash() {
+  const to = silence(0.9);
+  hiss(to, 0, 0.8, 1.6, t => mix(700, 3600, Math.min(t / 0.25, 1)), 0.7, t => step(0, 0.03, t) * Math.exp(-t / 0.14));
+  thud(to, 0, 0.4, 260, 90, 0.05);
+  for (let i = 0; i < 16; i++) {
+    const at = 0.08 + random() * 0.55, base = between(700, 1900);
+    let phase = 0;
+    add(to, at, 0.06, 0.2 * (1 - at), t => { phase += TAU * base * (1 + t * 12) / RATE; return Math.sin(phase) * Math.exp(-t / 0.014) * step(0, 0.002, t); });
+  }
+  return to;
+}
+function rattle(to, at, count, volume) {
+  for (let i = 0; i < count; i++) ring(to, at + i * 0.055 + random() * 0.02, volume * 0.8 ** i, [[between(1500, 1900), 1], [between(2700, 3300), 0.7], [between(4600, 5400), 0.4]], 0.03);
+}
+function stumble() {
+  const to = silence(0.7);
+  thud(to, 0, 1, 210, 70, 0.07);
+  hiss(to, 0, 0.1, 1.5, 900, 0.8, t => Math.exp(-t / 0.02));
+  rattle(to, 0.03, 8, 0.28);
+  return to;
+}
+function crash() {
+  const to = silence(1.8);
+  thud(to, 0, 1, 170, 45, 0.14);
+  hiss(to, 0, 0.5, 3, 650, 0.6, t => Math.exp(-t / 0.07));
+  ring(to, 0, 0.35, [[311, 1], [497, 0.9], [823, 0.7], [1370, 0.5], [2210, 0.4]], 0.16);
+  rattle(to, 0.12, 14, 0.4);
+  thud(to, 0.34, 0.6, 190, 80, 0.06);
+  rattle(to, 0.36, 9, 0.25);
+  // A bell that cannot stop.
+  ring(to, 0.5, 0.18, [[2093, 1], [4310, 0.5]], 0.3);
+  return to;
+}
+function horn() {
+  const to = silence(0.62);
+  for (const [at, long] of [[0, 0.16], [0.24, 0.34]]) {
+    const soft = low();
+    add(to, at, long, 0.5, t => {
+      let sum = 0;
+      for (const base of [415, 523]) for (let k = 1; k < 9; k++) sum += Math.sin(TAU * base * k * t + k) / k ** 0.7;
+      return soft(Math.tanh(sum * 0.6), 3200) * step(0, 0.012, t) * step(long, long - 0.03, t);
+    });
+  }
+  return to;
+}
+
+// ---- The crowd -----------------------------------------------------------
+
+const VOWELS = { w: [300, 650, 2300], o: [520, 900, 2500], i: [320, 2150, 2900], e: [520, 1750, 2500], a: [800, 1300, 2600], u: [350, 750, 2400] };
+/** One shouted word: sounds is a list of [vowel, seconds]; "-" is a short stop. */
+function shout(to, at, volume, base, sounds) {
+  const total = sounds.reduce((sum, s) => sum + s[1], 0), filters = [band(), band(), band()], breath = band();
+  let phase = random(), wobble = 0, last = VOWELS[sounds[0][0]] || VOWELS.a, now = [...last], open = 1;
+  add(to, at, total, volume, t => {
+    let left = t, i = 0;
+    while (i < sounds.length - 1 && left >= sounds[i][1]) left -= sounds[i++][1];
+    const goal = VOWELS[sounds[i][0]];
+    if (goal) now = now.map((f, k) => f + (goal[k] - f) * 0.0009);
+    open += ((goal ? 1 : 0) - open) * 0.004;
+    wobble += (noise() * 0.05 - wobble) * 0.004;
+    const rise = 1 + 0.28 * Math.sin(Math.PI * Math.min(t / total * 1.25, 1)) - 0.12 * t / total;
+    phase += base * rise * (1 + wobble * 2 + 0.008 * Math.sin(TAU * 27 * t)) / RATE;
+    const p = phase % 1, pulse = (p < 0.6 ? Math.sin(p / 0.6 * Math.PI) ** 2 : 0) - 0.3 + noise() * 0.07;
+    const voice = filters[0](pulse, now[0], 4) + 0.9 * filters[1](pulse, now[1], 7) + 0.5 * filters[2](pulse, now[2], 8) + 0.25 * breath(noise(), 2600, 1);
+    return Math.tanh(voice * 3) * open * step(0, 0.03, t) * step(total, total - 0.09, t);
+  });
+}
+const WORDS = [
+  [['w', 0.06], ['o', 0.22], ['i', 0.22]],
+  [['w', 0.06], ['o', 0.14], ['i', 0.12]],
+  [['e', 0.16], ['i', 0.16]],
+  [['e', 0.1], ['-', 0.05], ['a', 0.38]],
+  [['a', 0.16], ['-', 0.05], ['a', 0.1], ['-', 0.04], ['a', 0.24]],
+  [['u', 0.12], ['-', 0.05], ['a', 0.32]],
+];
+function crowd() {
+  const long = 8, dry = silence(long);
+  // Eight people, each with their own voice, men and women.
+  [150, 172, 195, 214, 238, 290, 325, 362].forEach((base, person) => {
+    for (let at = random(); at < long + 0.2;) {
+      const word = WORDS[Math.floor(random() * WORDS.length)];
+      shout(dry, at, between(0.35, 0.8), base * between(0.95, 1.2), word);
+      at += word.reduce((sum, s) => sum + s[1], 0) + between(0.15, person < 3 ? 0.6 : 1.1);
+    }
+  });
+  // Sandals slapping on the road.
+  for (let i = 0; i < 56; i++) {
+    const at = i / 7 + between(0, 0.05);
+    hiss(dry, at, 0.05, between(0.6, 1.3), between(800, 1700), 1.3, t => Math.exp(-t / 0.01));
+  }
+  // The walls of the alley throw it back.
+  const to = Float32Array.from(dry);
+  for (const [late, loud] of [[0.031, 0.4], [0.053, 0.3], [0.089, 0.22], [0.137, 0.14]]) {
+    const shift = Math.round(late * RATE);
+    for (let i = 0; i < to.length; i++) to[(i + shift) % to.length] += dry[i] * loud;
+  }
+  return to;
+}
+
+// ---- Music: a koplo tune written for this game ---------------------------
+
+const BEAT = 60 / 138, BAR = BEAT * 4;
+const CHORDS = { Am: [45, 57, 60, 64], G: [43, 55, 59, 62], F: [41, 57, 60, 65], E: [40, 56, 59, 64], Dm: [38, 57, 62, 65] };
+const VERSE = ['Am', 'Am', 'G', 'G', 'F', 'F', 'E', 'E'], CHORUS = ['Dm', 'Am', 'E', 'Am', 'Dm', 'Am', 'E', 'Am'];
+// [note, length in eighths], 0 is a rest.
+const VERSE_TUNE = [
+  [69, 2], [72, 1], [71, 1], [69, 2], [76, 2], [74, 1], [72, 1], [71, 1], [72, 1], [69, 4],
+  [67, 2], [71, 1], [69, 1], [67, 2], [74, 2], [72, 1], [71, 1], [69, 1], [71, 1], [67, 4],
+  [65, 2], [69, 1], [72, 1], [77, 2], [76, 1], [74, 1], [72, 2], [74, 1], [72, 1], [69, 4],
+  [68, 2], [71, 2], [76, 2], [74, 1], [72, 1], [71, 3], [68, 1], [76, 2], [0, 2]];
+const CHORUS_TUNE = [
+  [74, 1], [77, 1], [76, 1], [74, 1], [81, 3], [79, 1], [76, 2], [72, 1], [74, 1], [76, 4],
+  [74, 1], [72, 1], [71, 1], [68, 1], [71, 2], [74, 2], [72, 1], [71, 1], [69, 2], [76, 1], [76, 1], [76, 2],
+  [77, 2], [76, 1], [77, 1], [74, 2], [81, 2], [79, 1], [76, 1], [72, 1], [74, 1], [72, 1], [71, 1], [69, 2],
+  [71, 1], [72, 1], [74, 1], [76, 1], [77, 1], [76, 1], [74, 1], [68, 1], [69, 4], [0, 4]];
+// Sixteenths of a bar. D: low drum that bends up, t: sharp slap, k: soft tap.
+const DRUMS = ['t.tD.tD.t.tD.DD.', 't.tD.tD.t.tD.DkD', 't.tD.tD.t.tDkDD.'], FILL = 'D.DDt.ttD.DDtttt';
+
+function kendang(to, at, kind) {
+  if (kind === 'D') {
+    let phase = 0;
+    add(to, at, 0.34, 0.95, t => { phase += TAU * (72 + 62 * step(0.015, 0.16, t)) / RATE; return (Math.sin(phase) + 0.25 * Math.sin(phase * 2)) * Math.exp(-t / 0.1) * step(0, 0.003, t); });
+    hiss(to, at, 0.03, 0.5, 700, 1, t => Math.exp(-t / 0.006));
+  } else {
+    const loud = kind === 't' ? 1 : 0.45;
+    ring(to, at, 0.3 * loud, [[415, 1], [690, 0.8], [1090, 0.5]], 0.022);
+    hiss(to, at, 0.06, 1.5 * loud, 1900, 1, t => Math.exp(-t / 0.011));
+  }
+}
+function flute(to, at, seconds, note, before) {
+  const breath = band();
+  let phase = 0;
+  add(to, at, seconds, 0.3, t => {
+    // Slides in from the note before, and only long notes tremble.
+    const bend = (before ? Math.max(Math.min(before - note, 3), -3) : -1) * Math.exp(-t / 0.022);
+    const tremble = 0.32 * step(0.16, 0.36, t) * Math.sin(TAU * 6.1 * t);
+    const f = pitch(note + 12 + bend + tremble);
+    phase += TAU * f / RATE;
+    const tone = Math.sin(phase) + 0.22 * Math.sin(phase * 2) + 0.1 * Math.sin(phase * 3) + 1.1 * breath(noise(), f, 6);
+    return tone * step(0, 0.025, t) * step(seconds, seconds - 0.035, t);
+  });
+}
+function organ(to, at, seconds, note, volume) {
+  const f = pitch(note);
+  add(to, at, seconds, volume, t => {
+    let sum = 0;
+    for (const [k, size] of [[1, 1], [2, 0.7], [3, 0.5], [4, 0.35], [6, 0.2], [8, 0.12]]) sum += Math.sin(TAU * f * k * t + 0.7 * Math.sin(TAU * 6.4 * t) * 0.12 * k) * size;
+    return sum * step(0, 0.008, t) * step(seconds, seconds - 0.03, t);
+  });
+}
+function bass(to, at, seconds, note) {
+  const soft = low(), f = pitch(note);
+  add(to, at, seconds, 0.75, t => soft(2 * ((f * t) % 1) - 1, 260 + 900 * Math.exp(-t / 0.05)) * step(0, 0.004, t) * step(seconds, seconds - 0.03, t));
+}
+function guitar(to, at, note, volume) {
+  const wire = Float32Array.from({ length: Math.round(RATE / pitch(note)) }, noise);
+  let i = 0;
+  add(to, at, 0.13, volume, t => { const n = i % wire.length, y = wire[n]; wire[n] = (y + wire[(n + 1) % wire.length]) * 0.497; i++; return y * step(0.13, 0.08, t); });
+}
+function tune(to, from, notes, play) {
+  let at = from, before = 0;
+  for (const [note, eighths] of notes) {
+    const long = eighths * BEAT / 2;
+    if (note) play(to, at, long * 0.96, note, before);
+    before = note; at += long;
+  }
+}
+function music() {
+  const parts = [VERSE, VERSE, CHORUS, CHORUS], bars = parts.flat(), long = bars.length * BAR;
+  const [middle, left, right] = [silence(long), silence(long), silence(long)];
+  bars.forEach((name, bar) => {
+    const at = bar * BAR, chord = CHORDS[name], pattern = bar % 8 === 7 ? FILL : DRUMS[bar % 3];
+    [...pattern].forEach((kind, i) => { if (kind !== '.') kendang(middle, at + i * BEAT / 4, kind); });
+    for (let i = 0; i < 16; i++) hiss(right, at + i * BEAT / 4, 0.05, i % 4 === 2 ? 0.8 : 0.3, 7800, 1.2, t => Math.exp(-t / 0.012));
+    const fifth = chord[0] + 7;
+    [[0, 3, chord[0]], [3, 1, chord[0]], [4, 2, fifth], [6, 2, chord[0] + 12]].forEach(([when, size, note]) => bass(middle, at + when * BEAT / 2, size * BEAT / 2 * 0.9, note));
+    for (let i = 1; i < 8; i += 2) chord.slice(1).forEach(note => guitar(left, at + i * BEAT / 2, note + 12, 0.28));
+    chord.slice(1).forEach(note => organ(right, at, BAR * 0.97, note, 0.028));
+  });
+  const keys = (to, at, seconds, note) => organ(to, at, seconds, note, 0.13);
+  tune(left, 0, VERSE_TUNE, keys);
+  tune(middle, 8 * BAR, VERSE_TUNE, flute);
+  tune(middle, 16 * BAR, CHORUS_TUNE, flute);
+  tune(middle, 24 * BAR, CHORUS_TUNE, flute);
+  tune(left, 24 * BAR, CHORUS_TUNE.map(([note, size]) => [note && note - 12, size]), keys);
+  return [0, 1].map(side => middle.map((v, i) => v + left[i] * (side ? 0.55 : 1) + right[i] * (side ? 1 : 0.55)));
+}
+
+// ---- Files ---------------------------------------------------------------
+
+function save(name, sides, quality) {
+  let peak = 0;
+  for (const side of sides) for (const v of side) peak = Math.max(peak, Math.abs(v));
+  const data = Buffer.alloc(sides[0].length * sides.length * 2);
+  sides[0].forEach((_, i) => sides.forEach((side, k) => data.writeInt16LE(Math.round(Math.tanh(side[i] / peak * 1.3) / Math.tanh(1.3) * 29000), (i * sides.length + k) * 2)));
+  const made = spawnSync('ffmpeg', ['-y', '-v', 'error', '-f', 's16le', '-ar', RATE, '-ac', sides.length, '-i', '-', '-c:a', 'libvorbis', '-q:a', quality, '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact', path.join(out, name + '.ogg')], { input: data, maxBuffer: 1 << 28 });
+  if (made.status !== 0) throw new Error(`${name}: ${made.stderr || made.error}`);
+  console.log(`${name}: ${(sides[0].length / RATE).toFixed(2)} s`);
+}
+
+const SOUNDS = { chain, coin, sandal, brake, splash, stumble, crash, horn, crowd, music };
+const wanted = process.argv.slice(2);
+for (const [name, make] of Object.entries(SOUNDS)) {
+  if (wanted.length && !wanted.includes(name)) continue;
+  seed = 7;
+  const made = make();
+  save(name, name === 'music' ? made : [made], name === 'music' ? 4 : 3);
+}

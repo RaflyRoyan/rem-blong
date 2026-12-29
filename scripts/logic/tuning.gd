@@ -56,5 +56,10 @@ const RESUME_TIME := 1.8
 ## Longer frames, such as after leaving the app, count as this.
 const LONGEST_FRAME := 0.1
 
+## A car in the rider's lane honks this many seconds ahead, but not more
+## often than once in this many meters.
+const HORN_TIME := 1.1
+const HORN_EVERY := 60.0
+
 ## A sudden pothole breaks open this many seconds before the bike arrives.
 const HOLE_OPENS_AT := 0.8

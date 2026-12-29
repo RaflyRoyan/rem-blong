@@ -18,6 +18,7 @@ var _tutorial: Tutorial
 var _is_record := false
 ## Seconds until the run goes on after a pause.
 var _resume_in := 0.0
+var _fov := GameCamera.FOV
 
 @onready var _road: RoadView = $Road
 @onready var _stage: Stage = $Stage
@@ -25,12 +26,13 @@ var _resume_in := 0.0
 @onready var _hud: Hud = $Hud
 @onready var _caption: Caption = $Caption
 @onready var _screens: Screens = $Screens
+@onready var _audio: Audio = $Audio
 
 
 func _ready() -> void:
 	_gestures = GestureReader.new(get_viewport().get_visible_rect().size.x)
 	save.load_data()
-	AudioServer.set_bus_mute(0, not save.sound_on)
+	_audio.set_enabled(save.sound_on)
 	_hud.pause_button.pressed.connect(_pause)
 	_screens.pressed.connect(_on_button)
 	go_to(Phase.TITLE)
@@ -45,6 +47,7 @@ func go_to(next: Phase) -> void:
 	_hud.show_hint(GestureReader.Gesture.NONE)
 	_hud.show_count("")
 	_screens.hide_all()
+	_audio.set_paused(phase == Phase.PAUSED)
 	if before == Phase.INTRO and phase == Phase.RUNNING:
 		save.intro_seen = true
 		save.save_data()
@@ -73,6 +76,7 @@ func _reset() -> void:
 	run = RunState.new(ChunkPicker.new(randi(), ChunkLibrary.tutorial() if _tutorial else []))
 	_is_record = false
 	_resume_in = 0.0
+	_fov = GameCamera.FOV
 	_road.run = run
 	_stage.reset()
 
@@ -89,6 +93,7 @@ func _process(delta: float) -> void:
 		return
 	delta = minf(delta, Tuning.LONGEST_FRAME)
 	_phase_time += delta
+	_mix(delta)
 	match phase:
 		Phase.INTRO:
 			if _phase_time >= Intro.LENGTH:
@@ -120,7 +125,33 @@ func _ride(delta: float) -> float:
 	return delta
 
 
+## Sets how loud the music, the crowd and the wheels are.
+func _mix(delta: float) -> void:
+	var music := 1.0
+	var crowd := 0.0
+	var wheels := 0.0
+	match phase:
+		Phase.INTRO:
+			music = 0.6
+			crowd = Intro.crowd_level(_phase_time)
+		Phase.RUNNING:
+			crowd = Audio.crowd_level(run.chase.gap)
+			if _resume_in <= 0.0:
+				wheels = run.speed.current_speed(run.slope_at(run.speed.distance))
+		Phase.ENDING:
+			music = 0.35
+			crowd = Ending.crowd_level(_phase_time)
+		Phase.ENDED:
+			music = 0.6
+	_audio.set_level("music", music)
+	_audio.set_level("crowd", crowd)
+	_audio.set_wheel_speed(wheels)
+	_audio.advance(delta)
+
+
 func _handle(type: String) -> void:
+	if type in Audio.EFFECTS:
+		_audio.play(type)
 	match type:
 		"stumble":
 			_stage.player.stumble()
@@ -162,7 +193,8 @@ func _draw_run(delta: float) -> void:
 	_stage.chasers.visible = true
 	_stage.player.sync(run, delta)
 	_stage.chasers.sync(run, delta)
-	_camera.fov = GameCamera.FOV
+	_fov = move_toward(_fov, GameCamera.fov_for(run.speed.current_speed(run.slope_at(run.speed.distance))), GameCamera.FOV_CHANGE * delta)
+	_camera.fov = _fov
 	_camera.position = _stage.position + GameCamera.OFFSET
 	_camera.position.x = run.motor.x * GameCamera.FOLLOW
 	_camera.look_at(_camera.position + GameCamera.DIRECTION)
@@ -198,7 +230,7 @@ func _on_button(action: String) -> void:
 		"sound":
 			save.sound_on = not save.sound_on
 			save.save_data()
-			AudioServer.set_bus_mute(0, not save.sound_on)
+			_audio.set_enabled(save.sound_on)
 			_screens.show_title(save)
 		"story":
 			go_to(Phase.INTRO)
@@ -276,5 +308,7 @@ func _steer(gesture: GestureReader.Gesture) -> void:
 		GestureReader.Gesture.DOWN:
 			run.motor.duck()
 		GestureReader.Gesture.DOUBLE_TAP:
-			if not run.speed.try_brake() and run.speed.sandals == 0 and not run.speed.is_braking():
+			if run.speed.try_brake():
+				_audio.play("brake")
+			elif run.speed.sandals == 0 and not run.speed.is_braking():
 				_stage.player.hot_foot()

@@ -54,6 +54,11 @@ static func show(stage: Stage, camera: Camera3D, caption: Caption, time: float) 
 		stage.aim(camera, from, from + GameCamera.DIRECTION * 10.0, GameCamera.FOV)
 
 
+## How loud the crowd is, from 0 to 1.
+static func crowd_level(time: float) -> float:
+	return 0.9 * smoothstep(CROWD_COMES - 0.4, CROWD_COMES + 0.3, time) * (1.0 - 0.6 * smoothstep(BLAMED + 0.8, TRIES_BRAKE, time) * (1.0 - smoothstep(BRAKE_FAILS, ESCAPES, time)))
+
+
 static func _show_brawl(stage: Stage, time: float) -> void:
 	stage.show_dust(time, 1.0 - smoothstep(CROWD_COMES, CROWD_COMES + 1.0, time))
 	for i in stage.brawlers.size():
