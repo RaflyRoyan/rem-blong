@@ -138,6 +138,19 @@ func test_items_appear_regularly_and_never_twice_in_a_row(t) -> void:
 	t.eq(seen.size(), PowerUps.KINDS.size())
 
 
+func test_the_helmet_presses_the_hair_flat(t) -> void:
+	var player := PlayerView.new()
+	Engine.get_main_loop().root.add_child(player)
+	var powers := PowerUps.new()
+	powers.take("helm")
+	player.extras.sync(powers, 0.1)
+	t.ok(player.bejo._scalp.visible and not player.bejo._hair.visible)
+	powers.use_helmet()
+	player.extras.sync(powers, 0.1)
+	t.ok(player.bejo._hair.visible and not player.bejo._scalp.visible)
+	player.free()
+
+
 func test_the_tutorial_has_no_items(t) -> void:
 	var lesson := ChunkLibrary.tutorial()
 	for rng_seed in 10:

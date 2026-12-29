@@ -4,9 +4,10 @@ extends Node
 
 const SPARKLES := 5
 const FALL_TIME := 0.9
-const HELMET_SPOT := Vector3(0, 0.51, 0.03)
-## Roomy enough for all that hair.
-const HELMET_SIZE := Vector3(1.16, 1.5, 1.18)
+const HELMET_SPOT := Vector3(0, 1.77 - Person.HIP_HEIGHT - Person.NECK, 0.03)
+const HELMET_SIZE := Vector3(0.9, 0.78, 0.88)
+## Tipped back a little to keep the eyes free.
+const HELMET_TILT := 0.16
 
 var _player: PlayerView
 var _helmet: Node3D
@@ -24,7 +25,9 @@ func _init(player: PlayerView, on_bike: Node3D) -> void:
 	_helmet = _model("helm", player.bejo.head)
 	_helmet.position = HELMET_SPOT
 	_helmet.scale = HELMET_SIZE
+	_helmet.rotation.x = HELMET_TILT
 	_lost_helmet = _model("helm", player)
+	_lost_helmet.scale = HELMET_SIZE
 	_magnet = _model("magnet", on_bike)
 	_trail = _particles(Color("8fd14a"), 26, 0.5)
 	_trail.one_shot = false
@@ -42,7 +45,7 @@ func _init(player: PlayerView, on_bike: Node3D) -> void:
 
 func reset() -> void:
 	_falling = 0.0
-	_helmet.visible = false
+	_wear_helmet(false)
 	_lost_helmet.visible = false
 	_magnet.visible = false
 	_trail.emitting = false
@@ -67,7 +70,7 @@ func drop_helmet() -> void:
 
 func sync(powers: PowerUps, delta: float) -> void:
 	_time += delta
-	_helmet.visible = powers.is_active("helm")
+	_wear_helmet(powers.is_active("helm"))
 	_magnet.visible = powers.is_active("magnet")
 	_magnet.position = Vector3(0, 2.15 + sin(_time * 6.0) * 0.05, 0.1)
 	_magnet.rotation.y = _time * 3.0
@@ -81,6 +84,11 @@ func sync(powers: PowerUps, delta: float) -> void:
 	var time := FALL_TIME - _falling
 	_lost_helmet.position = Vector3(_player.position.x + time * 2.2, 1.6 + time * 4.0 - time * time * 6.0, time * 3.0)
 	_lost_helmet.rotation = Vector3(time * 9.0, 0, time * -7.0)
+
+
+func _wear_helmet(on: bool) -> void:
+	_helmet.visible = on
+	_player.bejo.flatten_hair(on)
 
 
 func _model(kind: String, parent: Node3D) -> Node3D:

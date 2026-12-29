@@ -36,6 +36,8 @@ var _sulking := false
 var _fists: Array[Dictionary] = []
 var _arm_spread := 0.15
 var _stride := 1.0
+var _hair: MeshInstance3D
+var _scalp: MeshInstance3D
 
 
 ## Look keys: model, and optionally size, width, prop, skirt, tint.
@@ -44,7 +46,7 @@ func _init(look: Dictionary) -> void:
 	var width: float = look.get("width", 1.0)
 	scale = Vector3.ONE * look.get("size", 1.0)
 	_arm_spread = 0.15 * width * width
-	_stride = 0.55 if look.get("skirt", false) else 1.0
+	_stride = 0.42 if look.get("skirt", false) else 1.0
 	if look.has("tint"):
 		_material = MATERIAL.duplicate()
 		_material.set_shader_parameter("tint", look.tint)
@@ -85,7 +87,7 @@ func run(time: float, angry := false) -> void:
 	for i in 2:
 		var phase := swing * SIDES[i]
 		legs[i].rotation.x = 0.15 + phase * 0.85 * _stride
-		shins[i].rotation.x = (-0.5 - maxf(-phase, 0.0) * 0.9) * _stride
+		shins[i].rotation.x = (-0.5 - maxf(-phase, 0.0) * 0.9 * _stride) * _stride
 		arms[i].rotation = Vector3(-phase * 0.8, 0, SIDES[i] * _arm_spread)
 		forearms[i].rotation.x = 1.2
 	skirt.rotation.x = swing * 0.1
@@ -97,6 +99,7 @@ func run(time: float, angry := false) -> void:
 ## Bends a running person down low. Amount goes from 0 to 1. Call after run().
 func crouch(amount: float) -> void:
 	hips.position.y = HIP_HEIGHT - 0.13 * amount
+	skirt.rotation.x += 0.45 * amount
 	torso.rotation.x = lerpf(torso.rotation.x, -1.2, amount)
 	head.rotation.x = lerpf(head.rotation.x, 0.85, amount)
 	for i in 2:
@@ -175,6 +178,12 @@ func _bend(target: Vector3, first: float, second: float) -> Vector3:
 	return Vector3(direction, spread, PI - inside)
 
 
+## Presses the hair flat so that it fits under a helmet.
+func flatten_hair(flat: bool) -> void:
+	_hair.visible = not flat
+	_scalp.visible = flat
+
+
 func _raise_right_arm(time: float) -> void:
 	arms[1].rotation = Vector3(2.5 + sin(time * 14.0) * 0.35, 0, 0.35)
 	forearms[1].rotation.x = 0.4
@@ -218,7 +227,10 @@ func _dress(model: String) -> void:
 	source.free()
 	_wear(torso, meshes.torso)
 	_wear(skirt, meshes.skirt)
-	_wear(head, meshes.head_top)
+	_hair = _wear(head, meshes.head_top)
+	if meshes.has("scalp"):
+		_scalp = _wear(head, meshes.scalp)
+		_scalp.visible = false
 	_calm = _wear(head, meshes.head_calm)
 	_shout = _wear(head, meshes.head_shout)
 	if meshes.has("head_sad"):

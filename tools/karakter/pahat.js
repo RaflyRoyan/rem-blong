@@ -66,7 +66,7 @@ function person(who) {
       d = join(d, max(ball(m, eyeAt, grow(0.011)), lidLine(m, wide) - m[1]), 0.012);
       d = join(d, max(ball(m, eyeAt, grow(0.008)), m[1] - 1.481 - 1.6 * (m[0] - 0.116) ** 2), 0.012);
       const ear = cut(ball(m, [0.312, 1.475, -0.02], [0.05, 0.092, 0.066]), -ball(m, [0.338, 1.48, 0.022], [0.03, 0.06, 0.04]), 0.02);
-      return cut(join(d, ear, 0.03), -max(mouth(p), -(b + 0.045)), 0.008);
+      return cut(who.hair === 'kerudung' ? d : join(d, ear, 0.03), -max(mouth(p), -(b + 0.045)), 0.008);
     };
     const tone = p => {
       const m = mirror(p);
@@ -97,7 +97,7 @@ function person(who) {
   const cap = 'head_top', neck = [0, NECK, 0], strands = rgb(who.hairColor);
   if (who.tash) {
     const t = who.tash, r = 0.0085 * (0.35 + t * 0.85);
-    add(cap, neck, p => { const m = mirror(p); return join(cone(m, [0.012, 1.42, 0.296], [0.06, 1.412, 0.282], r, r), cone(m, [0.06, 1.412, 0.282], [0.07 + 0.034 * t, 1.402 - 0.012 * t, 0.262 - 0.022 * t], r, 0.003), 0.008); }, flat(who.tashColor || '#2a1711'), [[-0.18, 1.33, 0.17], [0.18, 1.46, 0.34]], 0.006, 300, 0.8);
+    for (const group of who.hair === 'jabrik' ? [cap, 'scalp'] : [cap]) add(group, neck, p => { const m = mirror(p); return join(cone(m, [0.012, 1.42, 0.296], [0.06, 1.412, 0.282], r, r), cone(m, [0.06, 1.412, 0.282], [0.07 + 0.034 * t, 1.402 - 0.012 * t, 0.262 - 0.022 * t], r, 0.003), 0.008); }, flat(who.tashColor || '#2a1711'), [[-0.18, 1.33, 0.17], [0.18, 1.46, 0.34]], 0.006, 300, 0.8);
   }
   if (who.glasses) {
     const rim = p => { const m = mirror(p); const r = hypot(m[0] - 0.116, m[1] - 1.548) - 0.103; const lens = hypot(r, m[2] - 0.292 + 0.25 * (m[0] - 0.1) ** 2 * 4) - 0.0085; const arm = cone(m, [0.216, 1.56, 0.28], [0.318, 1.545, 0.0], 0.0075, 0.0075); const bridge = cone(p, [-0.02, 1.565, 0.295], [0.02, 1.565, 0.295], 0.008, 0.008); return min(lens, arm, bridge); };
@@ -127,6 +127,8 @@ function person(who) {
     });
     const hair = p => { let d = scalp(p, 1.84); for (const [a, b, c, r] of locks) d = join(d, join(cone(p, a, b, r, r * 0.78), cone(p, b, c, r * 0.78, 0.004), 0.02), 0.014); return d; };
     add(cap, neck, hair, strandColor, [[-0.5, 1.36, -0.45], [0.66, 2.3, 0.46]], 0.0115, spiky ? 4200 : 2600, 0.62, HAIR);
+    // Pressed flat, to wear under a helmet.
+    if (spiky) add('scalp', neck, p => scalp(p, 1.84), strandColor, [[-0.36, 1.36, -0.36], [0.36, 1.92, 0.3]], 0.013, 700, 0.62, HAIR);
   } else if (who.hair === 'rol') {
     add(cap, neck, p => { let d = scalp(p, 1.79); d = join(d, ball(p, [0, 1.62, -0.28], [0.13, 0.13, 0.1]), 0.04); return join(d, cone(mirror(p), [0.27, 1.66, 0.02], [0.3, 1.45, -0.02], 0.05, 0.035), 0.05); }, strandColor, [[-0.4, 1.36, -0.42], [0.4, 1.92, 0.3]], 0.012, 1500, 0.6, HAIR);
     const rolls = [[[-0.1, 1.86, 0.13], [0.1, 1.86, 0.13]], [[-0.11, 1.905, -0.01], [0.11, 1.905, -0.01]], [[-0.1, 1.86, -0.15], [0.1, 1.86, -0.15]], [[0.25, 1.74, 0.1], [0.27, 1.75, -0.09]], [[-0.25, 1.74, 0.1], [-0.27, 1.75, -0.09]]];
@@ -139,7 +141,7 @@ function person(who) {
     const veil = p => {
       let d = ball(p, [0, 1.55, -0.035], [0.35, 0.345, 0.325]);
       const t = clamp((1.34 - p[1]) / 0.32), ripple = 0.012 * sin(Math.atan2(p[0], p[2]) * 9) * t;
-      d = join(d, column(p, 1.0 + 0.1 * abs(p[0]), 1.4, mix(0.23, 0.335, t) + ripple, mix(0.21, 0.265, t) + ripple, 0.03), 0.09);
+      d = join(d, column(p, 1.0 + 0.1 * abs(p[0]), 1.4, mix(0.23, 0.365, t) + ripple, mix(0.21, 0.29, t) + ripple, 0.03), 0.09);
       d = cut(d, -ball(p, [0, 1.515, 0.3], [0.232, 0.262, 0.25]), 0.025);
       return cut(d, -column(p, 0.9, 1.22, 0.215, 0.165, 0.04), 0.02);
     };
@@ -181,8 +183,9 @@ function person(who) {
 
   // ---------------------------------------------------------------- hips
   if (who.bottom === 'rok') {
-    const skirt = p => { const t = clamp((0.72 - p[1]) / 0.52), a = Math.atan2(p[0], p[2]), fold = 0.013 * sin(a * 9) * t * t; return column(p, 0.17, 0.74, (mix(0.2, 0.275, t) + belly * 0.4 * (1 - t)) * girth + fold, (mix(0.16, 0.245, t) + belly * 0.7 * (1 - t)) * girth + fold, 0.025); };
-    add('skirt', hip, skirt, flat(who.pants), [[-0.38, 0.13, -0.34], [0.38, 0.78, 0.36]], 0.013, 1300, 0.9, who.pantsPattern);
+    // The waist is narrow so that it stays inside the shirt when the body leans.
+    const skirt = p => { const t = clamp((0.72 - p[1]) / 0.52), a = Math.atan2(p[0], p[2]), fold = 0.013 * sin(a * 9) * t * t - 0.06 * step(0.64, 0.72, p[1]); return column(p, 0.15, 0.74, (mix(0.2, 0.285, t) + belly * 0.4 * (1 - t)) * girth + fold, (mix(0.16, 0.3, Math.sqrt(t)) + belly * 0.7 * (1 - t)) * girth + fold, 0.025); };
+    add('skirt', hip, skirt, flat(who.pants), [[-0.4, 0.11, -0.4], [0.4, 0.78, 0.42]], 0.013, 1300, 0.9, who.pantsPattern);
   } else {
     add('skirt', hip, p => ball(p, [0, 0.655, 0.01 + belly * 0.3], [0.2 * girth, 0.12, 0.158 * girth + belly * 0.5]), flat(who.pants), [[-0.28, 0.5, -0.24], [0.28, 0.8, 0.3]], 0.015, 500, 0.9);
   }
@@ -300,7 +303,7 @@ function make(name) {
   }
   writeGlb(path.join(__dirname, '../../assets/characters', `${name}.glb`), groups);
   const count = k => groups[k] ? groups[k].index.length / 3 : 0;
-  const shown = Object.keys(groups).filter(k => !/shout|sad|open|point/.test(k)).reduce((n, k) => n + count(k), 0);
+  const shown = Object.keys(groups).filter(k => !/shout|sad|open|point|scalp/.test(k)).reduce((n, k) => n + count(k), 0);
   console.log(`${name}: ${shown} triangles shown at once`);
 }
 
