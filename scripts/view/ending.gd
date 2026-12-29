@@ -3,12 +3,9 @@ class_name Ending
 ## Every moment is worked out from the time alone.
 
 const SURROUNDED := 0.7
-const EAR_PULLED := 2.6
-const LECTURED := 4.4
-const LENGTH := 7.4
-
-## What is shouted when.
-const CUES := {SURROUNDED + 0.1: "marah"}
+const EAR_PULLED := 4.0
+const LECTURED := 6.0
+const LENGTH := 10.0
 
 const BEJO_SPOT := Vector3(0, 0, 2.2)
 const CROWD := [Vector3(-0.72, 0, 2.15), Vector3(-1.05, 0, 3.6), Vector3(0.45, 0, 3.7), Vector3(1.3, 0, 3.3)]
@@ -66,6 +63,15 @@ static func show(stage: Stage, camera: Camera3D, caption: Caption, time: float, 
 			pak_rt.forearms[0].rotation = Vector3(0.6, 0, 1.3)
 			pak_rt.head.rotation.z = sin(time * 4.5) * 0.07
 		stage.aim(camera, Vector3(0.3, 1.55, -2.7), Vector3(0.12, 1.0, 2.0), 32)
+
+
+## What is said when, in order, as {time: sound}. Lecture is the number of
+## Pak RT's line.
+static func cues(lecture: int) -> Dictionary:
+	return {
+		SURROUNDED + 0.1: "marah", SURROUNDED + 0.35: "bejo_ampun",
+		EAR_PULLED: "bejo_aduh", LECTURED + 0.45: "pak_rt_%d" % lecture,
+	}
 
 
 ## How loud the chasing crowd is, from 0 to 1. The chase is over here.

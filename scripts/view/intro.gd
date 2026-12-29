@@ -2,16 +2,19 @@ class_name Intro
 ## The opening scene. Every moment is worked out from the time alone, so it
 ## can be skipped or inspected anywhere.
 
-const NOTICES := 2.2
+const NOTICES := 2.7
 const CROWD_COMES := 4.4
 const BLAMED := 6.4
 const TRIES_BRAKE := 8.0
-const BRAKE_FAILS := 9.1
-const ESCAPES := 10.0
-const LENGTH := 11.0
+const BRAKE_FAILS := 10.2
+const ESCAPES := 11.7
+const LENGTH := 12.7
 
-## What is shouted when.
-const CUES := {CROWD_COMES - 0.3: "bubar", BLAMED: "satu_lagi"}
+## What is said when, in order.
+const CUES := {
+	0.15: "bejo_pulang", NOTICES + 0.05: "bejo_lho", CROWD_COMES - 0.2: "bubar", BLAMED: "satu_lagi",
+	TRIES_BRAKE + 0.05: "bejo_bukan", BRAKE_FAILS: "bejo_rem_blong",
+}
 
 ## Bejo's place on the road at each of the moments above.
 const PATH := [

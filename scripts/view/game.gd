@@ -73,6 +73,7 @@ func go_to(next: Phase) -> void:
 			_keep_record()
 			_line = _lecture.next()
 		Phase.ENDED:
+			_audio.stop_voices()
 			_screens.show_end(int(run.speed.distance), run.coins, save.best_distance, _is_record)
 	_draw_phase(0.0)
 
@@ -157,7 +158,7 @@ func _mix(delta: float) -> void:
 	if phase == Phase.INTRO:
 		_audio.play_cues(Intro.CUES, before, _phase_time)
 	elif phase == Phase.ENDING:
-		_audio.play_cues(Ending.CUES, before, _phase_time)
+		_audio.play_cues(Ending.cues(Lecture.LINES.find(_line)), before, _phase_time)
 	_audio.set_level("music", music)
 	_audio.set_level("crowd", crowd)
 	_audio.set_wheel_speed(wheels)

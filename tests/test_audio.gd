@@ -189,8 +189,25 @@ func test_the_neighbours_shout_their_lines_in_both_scenes(t) -> void:
 	_wait(game, 1.0)
 	t.eq(game.phase, game.Phase.ENDING)
 	_wait(game, Ending.LENGTH - 1.2)
-	t.eq(sounds, ["stumble", "stumble", "kena"] + Ending.CUES.values())
+	t.eq(sounds, ["stumble", "stumble", "kena"] + Ending.cues(Lecture.LINES.find(game._line)).values())
 	game.free()
+
+
+func test_no_line_is_cut_off_or_talked_over(t) -> void:
+	var audio := Audio.new()
+	Engine.get_main_loop().root.add_child(audio)
+	t.eq(Audio.VOICES.keys().filter(func(sound): return sound.begins_with("pak_rt_")).size(), Lecture.LINES.size())
+	var scenes := [[Intro.CUES, Intro.LENGTH]]
+	for i in Lecture.LINES.size():
+		scenes.append([Ending.cues(i), Ending.LENGTH])
+	for scene in scenes:
+		var solo: Array = scene[0].keys().filter(func(time): return scene[0][time].begins_with("bejo") or scene[0][time].begins_with("pak"))
+		for i in solo.size():
+			var sound: String = scene[0][solo[i]]
+			var next: float = solo[i + 1] if i + 1 < solo.size() else scene[1]
+			var end: float = solo[i] + audio.stream_of(sound).get_length()
+			t.ok(end <= next + 0.05, "%s ends at %.2f, next at %.2f" % [sound, end, next])
+	audio.free()
 
 
 func test_skipping_a_scene_cuts_the_shouting(t) -> void:
