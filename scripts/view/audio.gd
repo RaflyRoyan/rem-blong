@@ -11,6 +11,8 @@ const EFFECTS := {
 	"helm": -8.0, "magnet": -11.0, "gorengan": -6.0, "jamu": -9.0,
 	"helm_off": -5.0, "smash": -4.0,
 }
+## Spoken lines. They stop when their scene is left.
+const VOICES := {"bubar": -4.0, "satu_lagi": -4.0, "kena": -4.0, "marah": -8.0}
 const LOOPS := {"music": -9.0, "crowd": -5.0, "chain": -13.0}
 
 ## The crowd can always be heard, so the chase never seems over.
@@ -32,6 +34,8 @@ func _ready() -> void:
 		_effects[sound] = []
 		for i in COPIES:
 			_effects[sound].append(_add(sound, EFFECTS[sound]))
+	for sound: String in VOICES:
+		_effects[sound] = [_add(sound, VOICES[sound])]
 	for sound: String in LOOPS:
 		var player := _add(sound, LOOPS[sound])
 		player.stream.loop = true
@@ -51,6 +55,18 @@ func play(sound: String, pitch := 1.0) -> void:
 	player.pitch_scale = pitch
 	player.play()
 	played.emit(sound)
+
+
+## Plays the lines whose moment lies between two times. Cues are {time: sound}.
+func play_cues(cues: Dictionary, from: float, to: float) -> void:
+	for time: float in cues:
+		if time > from and time <= to:
+			play(cues[time])
+
+
+func stop_voices() -> void:
+	for sound: String in VOICES:
+		_effects[sound][0].stop()
 
 
 ## Level goes from 0 to 1. The loop fades there by itself.

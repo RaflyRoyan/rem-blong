@@ -85,6 +85,7 @@ func _reset() -> void:
 	_fov = GameCamera.FOV
 	_coin_streak = 0
 	_last_coin = -INF
+	_audio.stop_voices()
 	_road.clear_thrown()
 	_road.run = run
 	_stage.reset()
@@ -152,6 +153,11 @@ func _mix(delta: float) -> void:
 			crowd = Ending.crowd_level(_phase_time)
 		Phase.ENDED:
 			music = 0.6
+	var before := _phase_time - delta
+	if phase == Phase.INTRO:
+		_audio.play_cues(Intro.CUES, before, _phase_time)
+	elif phase == Phase.ENDING:
+		_audio.play_cues(Ending.CUES, before, _phase_time)
 	_audio.set_level("music", music)
 	_audio.set_level("crowd", crowd)
 	_audio.set_wheel_speed(wheels)
@@ -178,6 +184,7 @@ func _handle(event: Dictionary) -> void:
 			Input.vibrate_handheld(200)
 			go_to(Phase.ENDING)
 		"caught":
+			_audio.play("kena")
 			go_to(Phase.ENDING)
 
 

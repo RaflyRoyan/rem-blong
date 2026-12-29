@@ -1,4 +1,5 @@
-// Makes every sound in assets/audio, music included. Needs ffmpeg on PATH.
+// Makes every sound in assets/audio, music included. Only the voices are
+// recordings. Needs ffmpeg on PATH.
 // Usage: node tools/suara/suara.js [name ...]
 const path = require('path'), { spawnSync } = require('child_process');
 const RATE = 44100, TAU = Math.PI * 2;
@@ -174,57 +175,77 @@ function smash() {
   return to;
 }
 
-// ---- The crowd -----------------------------------------------------------
+// ---- The neighbours: recordings in tools/suara/warga, made with ElevenLabs ---
 
-const VOWELS = { w: [300, 650, 2300], o: [520, 900, 2500], i: [320, 2150, 2900], e: [520, 1750, 2500], a: [800, 1300, 2600], u: [350, 750, 2400] };
-/** One shouted word: sounds is a list of [vowel, seconds]; "-" is a short stop. */
-function shout(to, at, volume, base, sounds) {
-  const total = sounds.reduce((sum, s) => sum + s[1], 0), filters = [band(), band(), band()], breath = band();
-  let phase = random(), wobble = 0, last = VOWELS[sounds[0][0]] || VOWELS.a, now = [...last], open = 1;
-  add(to, at, total, volume, t => {
-    let left = t, i = 0;
-    while (i < sounds.length - 1 && left >= sounds[i][1]) left -= sounds[i++][1];
-    const goal = VOWELS[sounds[i][0]];
-    if (goal) now = now.map((f, k) => f + (goal[k] - f) * 0.0009);
-    open += ((goal ? 1 : 0) - open) * 0.004;
-    wobble += (noise() * 0.05 - wobble) * 0.004;
-    const rise = 1 + 0.28 * Math.sin(Math.PI * Math.min(t / total * 1.25, 1)) - 0.12 * t / total;
-    phase += base * rise * (1 + wobble * 2 + 0.008 * Math.sin(TAU * 27 * t)) / RATE;
-    const p = phase % 1, pulse = (p < 0.6 ? Math.sin(p / 0.6 * Math.PI) ** 2 : 0) - 0.3 + noise() * 0.07;
-    const voice = filters[0](pulse, now[0], 4) + 0.9 * filters[1](pulse, now[1], 7) + 0.5 * filters[2](pulse, now[2], 8) + 0.25 * breath(noise(), 2600, 1);
-    return Math.tanh(voice * 3) * open * step(0, 0.03, t) * step(total, total - 0.09, t);
+/** Where each line starts and ends in its recording, in seconds. */
+const LINES = {
+  'sekar-1': { bubar: [0, 1.99], satu_lagi: [3.65, 5.24], lari: [6.93, 8.63], berhenti: [10.14, 11.8], awas: [13.3, 14.52] },
+  'sekar-2': { bubar: [0, 2.9], satu_lagi: [3.36, 5.48], lari: [5.88, 7.97], berhenti: [8.3, 10.7], awas: [11.09, 12.43] },
+  'agus-1': { bubar: [0, 1.95], satu_lagi: [3.18, 4.75], kabur: [6.07, 7.49], tangkap: [8.73, 9.47], kena: [10.56, 11.46] },
+  'agus-2': { bubar: [0, 2.55], satu_lagi: [3.09, 5.1], kabur: [5.81, 7.56], tangkap: [8.05, 9.15], kena: [9.61, 10.84] },
+  'bowo-1': { bubar: [0, 2.29], kejar: [3.7, 5.25], berhenti: [6.52, 8.06], lari: [9.33, 10.27], kena: [11.57, 12.51] },
+  'bowo-2': { bubar: [0, 3.58], kejar: [4.53, 7.09], berhenti: [7.99, 10.31], lari: [10.96, 12.6], kena: [13.25, 14.75] },
+  'wulan-1': { bubar: [0, 2.15], satu_lagi: [3.59, 5.27], ke_mana: [6.77, 8.52], kabur: [9.75, 10.78], sini: [11.98, 12.84] },
+  'wulan-2': { bubar: [0, 2.72], satu_lagi: [3.17, 5.44], ke_mana: [5.98, 8.12], kabur: [8.51, 9.88], sini: [10.17, 11.46] },
+};
+const tapes = {};
+/** One line as sound, always equally loud. */
+function line(tape, name) {
+  if (!tapes[tape]) {
+    const read = spawnSync('ffmpeg', ['-v', 'error', '-i', path.join(__dirname, 'warga', tape + '.mp3'), '-f', 'f32le', '-ac', 1, '-ar', RATE, '-'], { maxBuffer: 1 << 28 });
+    if (read.status !== 0) throw new Error(`${tape}: ${read.stderr || read.error}`);
+    tapes[tape] = new Float32Array(read.stdout.buffer.slice(read.stdout.byteOffset, read.stdout.byteOffset + read.stdout.length));
+  }
+  const [from, end] = LINES[tape][name].map(at => Math.round(at * RATE));
+  const cut = tapes[tape].slice(from, end), fade = 0.015 * RATE;
+  const loud = [...cut].filter(v => Math.abs(v) > 0.02);
+  const size = Math.sqrt(loud.reduce((sum, v) => sum + v * v, 0) / loud.length) || 1;
+  return cut.map((v, i) => v * 0.2 / size * Math.min(1, i / fade, (cut.length - i) / fade));
+}
+/** Pitch above 1 is a higher and quicker voice, for a few more people. */
+function say(to, at, volume, tape, name, voice = 1) {
+  const words = line(tape, name);
+  add(to, at, words.length / RATE / voice, volume, t => {
+    const i = t * RATE * voice, n = Math.floor(i);
+    return mix(words[n] || 0, words[n + 1] || 0, i - n);
   });
 }
-const WORDS = [
-  [['w', 0.06], ['o', 0.22], ['i', 0.22]],
-  [['w', 0.06], ['o', 0.14], ['i', 0.12]],
-  [['e', 0.16], ['i', 0.16]],
-  [['e', 0.1], ['-', 0.05], ['a', 0.38]],
-  [['a', 0.16], ['-', 0.05], ['a', 0.1], ['-', 0.04], ['a', 0.24]],
-  [['u', 0.12], ['-', 0.05], ['a', 0.32]],
-];
-function crowd() {
-  const long = 8, dry = silence(long);
-  // Eight people, each with their own voice, men and women.
-  [150, 172, 195, 214, 238, 290, 325, 362].forEach((base, person) => {
-    for (let at = random(); at < long + 0.2;) {
-      const word = WORDS[Math.floor(random() * WORDS.length)];
-      shout(dry, at, between(0.35, 0.8), base * between(0.95, 1.2), word);
-      at += word.reduce((sum, s) => sum + s[1], 0) + between(0.15, person < 3 ? 0.6 : 1.1);
-    }
-  });
-  // Sandals slapping on the road.
-  for (let i = 0; i < 56; i++) {
-    const at = i / 7 + between(0, 0.05);
-    hiss(dry, at, 0.05, between(0.6, 1.3), between(800, 1700), 1.3, t => Math.exp(-t / 0.01));
-  }
-  // The walls of the alley throw it back.
+/** The walls of the alley throw it back. */
+function echo(dry) {
   const to = Float32Array.from(dry);
-  for (const [late, loud] of [[0.031, 0.4], [0.053, 0.3], [0.089, 0.22], [0.137, 0.14]]) {
+  for (const [late, loud] of [[0.031, 0.22], [0.053, 0.16], [0.089, 0.12], [0.137, 0.08]]) {
     const shift = Math.round(late * RATE);
     for (let i = 0; i < to.length; i++) to[(i + shift) % to.length] += dry[i] * loud;
   }
   return to;
+}
+/** Everyone shouts the same line. The first one leads. */
+function together(seconds, voices) {
+  const to = silence(seconds);
+  voices.forEach(([tape, name, at], i) => say(to, at, i ? 0.6 : 1, tape, name));
+  return echo(to);
+}
+const bubar = () => together(2.7, [['sekar-1', 'bubar', 0], ['agus-1', 'bubar', 0.14], ['wulan-1', 'bubar', 0.25], ['bowo-1', 'bubar', 0.1]]);
+const satu_lagi = () => together(2.1, [['sekar-1', 'satu_lagi', 0], ['agus-1', 'satu_lagi', 0.12], ['wulan-1', 'satu_lagi', 0.2], ['bowo-1', 'kejar', 0.35]]);
+const kena = () => together(1.6, [['agus-1', 'kena', 0], ['bowo-1', 'kena', 0.12]]);
+const marah = () => together(3.4, [['wulan-1', 'sini', 0], ['sekar-1', 'awas', 0.7], ['bowo-1', 'kena', 1.5]]);
+
+function crowd() {
+  const long = 18, dry = silence(long);
+  const lines = [
+    ['agus-1', 'kabur'], ['sekar-1', 'lari'], ['bowo-1', 'berhenti'], ['wulan-1', 'ke_mana'], ['agus-2', 'tangkap'], ['sekar-2', 'berhenti'],
+    ['bowo-1', 'kejar'], ['wulan-2', 'kabur'], ['agus-1', 'tangkap'], ['sekar-2', 'lari'], ['bowo-2', 'lari'], ['wulan-2', 'ke_mana'],
+    ['agus-2', 'kabur'], ['sekar-1', 'berhenti'], ['bowo-2', 'berhenti'], ['wulan-1', 'kabur'],
+  ];
+  // One clear voice after the other, with more people further back.
+  lines.forEach(([tape, name], i) => say(dry, i * long / lines.length + between(0, 0.2), 1, tape, name));
+  for (let i = 0; i < 26; i++) {
+    const [tape, name] = lines[(i * 7 + 3) % lines.length];
+    say(dry, i * long / 26 + between(0, 0.4), between(0.2, 0.38), tape, name, i % 2 ? between(0.86, 0.94) : between(1.07, 1.16));
+  }
+  // Sandals slapping on the road.
+  for (let i = 0; i < long * 7; i++) hiss(dry, i / 7 + between(0, 0.05), 0.05, between(0.3, 0.7), between(800, 1700), 1.3, t => Math.exp(-t / 0.01));
+  return echo(dry);
 }
 
 // ---- Music: a koplo tune written for this game ---------------------------
@@ -328,7 +349,7 @@ function save(name, sides, quality) {
   console.log(`${name}: ${(sides[0].length / RATE).toFixed(2)} s`);
 }
 
-const SOUNDS = { chain, coin, sandal, brake, splash, stumble, crash, horn, helm, helm_off, magnet, gorengan, jamu, smash, crowd, music };
+const SOUNDS = { chain, coin, sandal, brake, splash, stumble, crash, horn, helm, helm_off, magnet, gorengan, jamu, smash, crowd, bubar, satu_lagi, kena, marah, music };
 const wanted = process.argv.slice(2);
 for (const [name, make] of Object.entries(SOUNDS)) {
   if (wanted.length && !wanted.includes(name)) continue;

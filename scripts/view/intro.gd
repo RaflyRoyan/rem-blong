@@ -10,6 +10,9 @@ const BRAKE_FAILS := 9.1
 const ESCAPES := 10.0
 const LENGTH := 11.0
 
+## What is shouted when.
+const CUES := {CROWD_COMES - 0.3: "bubar", BLAMED: "satu_lagi"}
+
 ## Bejo's place on the road at each of the moments above.
 const PATH := [
 	Vector2(0.0, 18.0), Vector2(NOTICES, 11.0), Vector2(CROWD_COMES, 6.0), Vector2(BLAMED, 3.0),
@@ -54,9 +57,9 @@ static func show(stage: Stage, camera: Camera3D, caption: Caption, time: float) 
 		stage.aim(camera, from, from + GameCamera.DIRECTION * 10.0, GameCamera.FOV)
 
 
-## How loud the crowd is, from 0 to 1.
+## How loud the chasing crowd is, from 0 to 1.
 static func crowd_level(time: float) -> float:
-	return 0.9 * smoothstep(CROWD_COMES - 0.4, CROWD_COMES + 0.3, time) * (1.0 - 0.6 * smoothstep(BLAMED + 0.8, TRIES_BRAKE, time) * (1.0 - smoothstep(BRAKE_FAILS, ESCAPES, time)))
+	return 0.2 * smoothstep(TRIES_BRAKE - 0.2, TRIES_BRAKE + 0.2, time) + 0.7 * smoothstep(ESCAPES - 0.2, ESCAPES + 0.2, time)
 
 
 static func _show_brawl(stage: Stage, time: float) -> void:

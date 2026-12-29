@@ -39,7 +39,7 @@ func _item(kind: Kind, z: float, lane := 0) -> Dictionary:
 func test_every_sound_is_there_and_loops_only_where_needed(t) -> void:
 	var audio := Audio.new()
 	Engine.get_main_loop().root.add_child(audio)
-	for sound: String in Audio.EFFECTS:
+	for sound: String in Audio.EFFECTS.keys() + Audio.VOICES.keys():
 		t.ok(audio.stream_of(sound).get_length() > 0.1, sound)
 		t.ok(not audio.stream_of(sound).loop, sound)
 	for sound: String in Audio.LOOPS:
@@ -174,4 +174,30 @@ func test_items_show_on_bejo_and_are_gone_in_the_next_run(t) -> void:
 	t.ok(not (extras._helmet.visible or extras._magnet.visible or extras._trail.visible))
 	t.eq(game._road._thrown.size(), 0)
 	t.ok(game._stage.player._tilt.visible)
+	game.free()
+
+
+func test_the_neighbours_shout_their_lines_in_both_scenes(t) -> void:
+	var game := _open_running()
+	var sounds := _heard(game)
+	game.go_to(game.Phase.INTRO)
+	_wait(game, Intro.LENGTH - 0.5)
+	t.eq(sounds, Intro.CUES.values())
+	sounds.clear()
+	_wait(game, 1.0)
+	game.run.obstacles = [_item(Kind.POTHOLE, game.run.speed.distance + 1.0), _item(Kind.POTHOLE, game.run.speed.distance + 4.0)]
+	_wait(game, 1.0)
+	t.eq(game.phase, game.Phase.ENDING)
+	_wait(game, Ending.LENGTH - 1.2)
+	t.eq(sounds, ["stumble", "stumble", "kena"] + Ending.CUES.values())
+	game.free()
+
+
+func test_skipping_a_scene_cuts_the_shouting(t) -> void:
+	var game := _open_running()
+	game.go_to(game.Phase.INTRO)
+	_wait(game, Intro.CROWD_COMES)
+	t.ok(game._audio._effects.bubar[0].playing)
+	game.go_to(game.Phase.RUNNING)
+	t.ok(not game._audio._effects.bubar[0].playing)
 	game.free()
