@@ -26,3 +26,22 @@ const DUCK_TIME := 0.6
 ## A swipe is a movement of at least this fraction of the screen width.
 const SWIPE_FRACTION := 0.05
 const DOUBLE_TAP_TIME := 0.3
+
+const CHUNK_LENGTH := 40.0
+const SETTING_LENGTH := 600.0
+const REACT_TIME := 0.25
+const FULL_WIDTH_GAP := 1.5
+const SANDAL_EVERY := 300.0
+
+## Distances where harder road pieces join in.
+const MEDIUM_FROM := 300.0
+const HARD_FROM := 900.0
+const EASY_UNTIL := 1500.0
+
+const LEAD_IN := 20.0
+const ROAD_AHEAD := 120.0
+const ROAD_BEHIND := 10.0
+const SLOPE_RATE := 0.12
+
+## A sudden pothole breaks open this many seconds before the bike arrives.
+const HOLE_OPENS_AT := 0.8
