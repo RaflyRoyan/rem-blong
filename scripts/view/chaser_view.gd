@@ -27,6 +27,9 @@ func _ready() -> void:
 func reset() -> void:
 	_gap = Tuning.GAP_NORMAL
 	_path = CrowdPath.new(_spots())
+	# The intro hides them until they arrive, and it can be skipped before that.
+	for person in people:
+		person.visible = true
 
 
 ## Where one neighbour runs for a gap in meters.

@@ -78,3 +78,22 @@ func test_road_reaches_the_haze_wherever_the_camera_faces(t) -> void:
 			reach = maxf(reach, slab.position.z * ahead)
 		t.ok(reach > 100.0, "road is drawn for %d m" % reach)
 	game.free()
+
+
+func test_skipping_the_intro_at_any_moment_leaves_the_right_people(t) -> void:
+	for moment in [0.0, 1.0, 3.0, 4.2, 5.0, 7.0, 9.5, 10.8]:
+		var game := _open()
+		game._act(G.TAP)
+		_wait(game, moment)
+		game._act(G.TAP)
+		t.eq(game.phase, game.Phase.RUNNING)
+		_wait(game, 0.1)
+		for person: Person in game._stage.chasers.people:
+			t.ok(person.is_visible_in_tree(), "neighbour hidden after a skip at %.1f s" % moment)
+		for brawler: Person in game._stage.brawlers:
+			t.ok(not brawler.visible, "brawler left after a skip at %.1f s" % moment)
+		_crash(game)
+		_wait(game, Ending.LENGTH - 0.6)
+		for person: Person in game._stage.chasers.people + [game._stage.pak_rt]:
+			t.ok(person.is_visible_in_tree(), "missing from the ending after a skip at %.1f s" % moment)
+		game.free()
