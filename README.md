@@ -1,0 +1,122 @@
+# Rem Blong
+
+Endless runner 3D untuk Android, berlatar kampung Indonesia. Bejo naik sepeda, dikejar warga karena salah paham, dan remnya blong.
+
+*A 3D endless runner for Android set in an Indonesian neighbourhood. Bejo is mistaken for a street brawler, and his bike has no brakes. Built with Godot 4 and GDScript.*
+
+<p align="center">
+  <img src="docs/readme/main.gif" width="270" alt="Bejo minum jamu kuat, menabrak angkot sampai terpental, lalu akhirnya menabrak mobil dan tertangkap warga">
+</p>
+
+## Cerita
+
+Bejo sedang pulang membawa gorengan. Ia belok ke gang yang ternyata sedang tawuran. Warga datang membubarkan, para pelaku kabur, dan tinggal Bejo yang kelihatan. "Itu satu lagi!" Bejo mau berhenti untuk menjelaskan, tetapi remnya blong. Makin ngebut, makin kelihatan bersalah.
+
+Kalau tertangkap, ia dijewer lalu diceramahi Pak RT.
+
+<table>
+  <tr>
+    <td><img src="docs/readme/judul.jpg" alt="Layar judul"></td>
+    <td><img src="docs/readme/salah-paham.jpg" alt="Warga menunjuk Bejo: Itu satu lagi! Kejar!"></td>
+    <td><img src="docs/readme/gang.jpg" alt="Bersepeda di gang kampung"></td>
+    <td><img src="docs/readme/jalan-raya.jpg" alt="Melaju di jalan raya yang macet"></td>
+    <td><img src="docs/readme/pak-rt.jpg" alt="Pak RT menceramahi Bejo"></td>
+  </tr>
+  <tr align="center">
+    <td>Judul</td>
+    <td>Salah paham</td>
+    <td>Gang kampung</td>
+    <td>Jalan raya</td>
+    <td>Ceramah Pak RT</td>
+  </tr>
+</table>
+
+## Cara main
+
+| Aksi | HP | PC |
+|---|---|---|
+| Pindah jalur | Geser kiri atau kanan | Panah kiri atau kanan |
+| Lompat | Geser ke atas | Panah atas |
+| Nunduk | Geser ke bawah | Panah bawah |
+| Rem sandal | Ketuk dua kali | Spasi |
+
+Sepeda tidak pernah bisa berhenti. Rem sandal hanya memperlambat sebentar, dan sandalnya terbatas.
+
+Menabrak mobil atau portal langsung mengakhiri permainan. Lubang, polisi tidur, dan senggolan dari samping membuat warga mendekat 8 meter. Dua kali berdekatan berarti tertangkap.
+
+| Item | Efek |
+|---|---|
+| Sandal | Menambah satu rem sandal |
+| Helm | Menahan satu benturan |
+| Magnet | Menarik koin dari semua jalur selama 8 detik |
+| Gorengan | Warga sibuk jajan selama 6 detik |
+| Jamu kuat | Melaju 1,5 kali lebih cepat dan kebal selama 4 detik; mobil yang ditabrak terpental |
+
+## Yang menarik di balik layar
+
+**Jalan acak yang selalu bisa dilewati.** Jalan disusun acak dari 16 potongan buatan tangan. [`fairness.gd`](scripts/logic/fairness.gd) memeriksa bahwa selalu ada jalur lolos dan cukup waktu untuk mencapainya, tanpa mengandalkan rem sandal. Uji otomatis menjalankan pemeriksaan ini pada 200 jalan acak, masing-masing 3 km.
+
+**Aturan main terpisah dari tampilan.** Kecepatan, tabrakan, item, dan jarak warga ada di [`scripts/logic`](scripts/logic) dan berjalan tanpa grafis. Satu permainan penuh bisa disimulasikan di dalam uji.
+
+**Semua model 3D dibuat dari kode.** Tujuh tokoh dipahat dengan *signed distance field* di [`tools/karakter`](tools/karakter), lalu disimpan sebagai GLB. Rumah, toko, dan kendaraan dirakit dari bentuk sederhana saat game berjalan.
+
+**Adegan cerita dihitung dari waktu.** Adegan pembuka dan penutup adalah fungsi dari satu angka: detik ke berapa. Karena itu setiap adegan bisa dilewati atau diperiksa di titik mana pun.
+
+**Musik dan efek suara juga dari kode.** Semuanya disintesis oleh [`suara.js`](tools/suara/suara.js). Suara tokoh dibuat dengan ElevenLabs.
+
+**Warga ikut menghindar.** Para pengejar mengitari mobil, melompati lubang, dan menunduk di bawah portal.
+
+<p align="center">
+  <img src="docs/readme/tokoh.jpg" width="850" alt="Bejo, empat warga, dan Pak RT">
+</p>
+
+## Teknologi
+
+- Godot 4.8 dan GDScript, dengan renderer Compatibility agar bisa berjalan di lebih banyak HP
+- Node.js untuk membuat tokoh, langit, dan suara
+- 129 uji otomatis
+- Bermain tanpa internet; satu-satunya izin yang diminta adalah getar
+
+## Menjalankan
+
+Pasang [Godot 4.8](https://godotengine.org/download), lalu:
+
+```bash
+git clone https://github.com/RaflyRoyan/rem-blong.git
+cd rem-blong
+godot --headless --path . --import   # cukup sekali
+godot --path .
+```
+
+Menjalankan semua uji (di Windows, pakai Git Bash):
+
+```bash
+bash run_tests.sh
+```
+
+Kalau `godot` tidak ada di PATH, isi variabel `GODOT` dengan lokasi programnya.
+
+Membuat APK membutuhkan Android SDK, JDK, dan *export template* Godot yang sudah diatur di editor:
+
+```bash
+mkdir -p build
+godot --headless --path . --export-debug "Android" build/rem-blong-debug.apk
+```
+
+## Isi proyek
+
+| Folder | Isi |
+|---|---|
+| `scripts/logic` | Aturan main, tanpa grafis |
+| `scripts/view` | Tokoh, jalan, kamera, layar, dan suara |
+| `tests` | Uji otomatis |
+| `tools` | Pembuat tokoh, langit, suara, dan ikon |
+| `docs/superpowers` | Rancangan game dan rencana pengerjaan |
+
+## Status
+
+Game sudah bisa dimainkan dari awal sampai tamat. Judul "Rem Blong" masih sementara, dan APK rilis belum tersedia.
+
+## Kredit
+
+Font Lilita One oleh Juan Montoreano (SIL OFL 1.1). Suara tokoh dibuat dengan [ElevenLabs](https://elevenlabs.io) dan hanya boleh dipakai untuk keperluan nonkomersial. Rinciannya ada di [CREDITS.md](CREDITS.md).
