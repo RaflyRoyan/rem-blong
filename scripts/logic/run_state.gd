@@ -3,6 +3,7 @@ extends RefCounted
 ## One run from start to finish, without any graphics.
 ##
 ## Obstacles are {kind, lane, z, sudden}, pickups are {kind, lane, z}.
+## Those with "air" can only be reached under the kite.
 ## z is the distance from the start of the run to the item's near edge.
 
 const MAX_STEP := 1.0 / 60.0
@@ -11,6 +12,7 @@ var speed := SpeedModel.new()
 var chase := ChaseModel.new()
 var motor := LaneMotor.new()
 var powers := PowerUps.new()
+var flight := Flight.new()
 var coins := 0
 var obstacles: Array = []
 var pickups: Array = []
@@ -80,7 +82,9 @@ func _fill() -> void:
 			_add_part(_filled, 0, chunk.setting)
 		_add_part(next.start_z, chunk.slope, chunk.setting)
 		for item: Dictionary in chunk.obstacles:
-			obstacles.append(_moved(item, next.start_z))
+			var placed := _moved(item, next.start_z)
+			if not _blocks_landing(placed):
+				obstacles.append(placed)
 		for item: Dictionary in chunk.pickups:
 			pickups.append(_moved(item, next.start_z))
 		_filled = next.start_z + Tuning.CHUNK_LENGTH
@@ -96,6 +100,11 @@ func _add_part(from: float, slope: int, setting: String) -> void:
 	_parts.append({"from": from, "slope": slope, "setting": setting, "height": height_at(from)})
 
 
+func _blocks_landing(item: Dictionary) -> bool:
+	var strip := flight.landing_strip()
+	return item.z < strip.y and item.z + ObstacleRules.length_of(item.kind) > strip.x
+
+
 static func _moved(item: Dictionary, by: float) -> Dictionary:
 	var copy := item.duplicate()
 	copy.z += by
@@ -104,13 +113,19 @@ static func _moved(item: Dictionary, by: float) -> Dictionary:
 
 func _step(delta: float, slope: int, events: Array) -> void:
 	var from := speed.distance
+	var flying := flight.is_on()
+	powers.paused = flying
 	powers.advance(delta)
 	speed.boost = powers.boost()
-	chase.distracted = powers.is_active("gorengan")
+	chase.distracted = flying or powers.is_active("gorengan")
 	motor.advance(delta)
 	chase.advance(delta, slope == 1)
 	speed.advance(delta, slope)
+	flight.move_to(speed.distance)
+	motor.flying = flight.is_on()
 	_collect(from, events)
+	if flight.is_on():
+		return
 	_honk(slope, events)
 	_meet_obstacles(from, events)
 
@@ -130,7 +145,10 @@ func _honk(slope: int, events: Array) -> void:
 
 
 func _collect(from: float, events: Array) -> void:
+	var flying := flight.is_on()
 	for item: Dictionary in pickups:
+		if item.has("air") != flying:
+			continue
 		var pulled: bool = item.kind == "coin" and powers.is_active("magnet")
 		if item.has("taken") or (item.lane != motor.occupied_lane() and not pulled):
 			continue
@@ -139,9 +157,20 @@ func _collect(from: float, events: Array) -> void:
 		item.taken = true
 		if item.kind == "coin":
 			coins += 1
+		elif item.kind == Flight.KIND:
+			_take_off()
+			events.append({"type": item.kind, "item": item})
+			return
 		else:
 			powers.take(item.kind)
 		events.append({"type": item.kind, "item": item})
+
+
+func _take_off() -> void:
+	flight.start(speed.distance, speed.current_speed(0) / speed.boost)
+	motor.flying = true
+	pickups.append_array(flight.coins(motor.lane))
+	obstacles = obstacles.filter(func(item: Dictionary) -> bool: return not _blocks_landing(item))
 
 
 func _meet_obstacles(from: float, events: Array) -> void:

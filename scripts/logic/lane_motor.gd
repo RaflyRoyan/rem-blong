@@ -11,6 +11,8 @@ var lane := 0
 var x := 0.0
 var pose := Pose.RIDING
 var height := 0.0
+## Under the kite there is nothing to jump off or duck behind.
+var flying := false
 
 var _lane_left := 0
 var _pose_left := 0.0
@@ -21,12 +23,14 @@ func move(dir: int) -> void:
 
 
 func jump() -> void:
-	if pose != Pose.JUMPING:
+	if pose != Pose.JUMPING and not flying:
 		pose = Pose.JUMPING
 		_pose_left = Tuning.JUMP_TIME
 
 
 func duck() -> void:
+	if flying:
+		return
 	pose = Pose.DUCKING
 	_pose_left = Tuning.DUCK_TIME
 	height = 0.0

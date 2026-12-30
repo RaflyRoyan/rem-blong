@@ -68,8 +68,13 @@ func sync(run: RunState, delta := 0.0) -> void:
 	_coins.text = "Rp %d" % (run.coins - _flights.count())
 	_coins.pivot_offset = _coins.size / 2.0
 	_coins.scale = Vector2.ONE * (1.0 + 0.35 * _pulse)
-	_powers.sync(run.powers)
-	_gap.text = "Warga: jajan dulu" if run.powers.is_active("gorengan") else "Warga: %d m" % roundi(run.chase.gap)
+	_powers.sync(run.powers, run.flight)
+	if run.flight.is_on():
+		_gap.text = "Warga: melongo"
+	elif run.powers.is_active("gorengan"):
+		_gap.text = "Warga: jajan dulu"
+	else:
+		_gap.text = "Warga: %d m" % roundi(run.chase.gap)
 	_gap.modulate = Color("ff6a5c") if run.chase.gap < Tuning.STUMBLE_COST else Color.WHITE
 
 

@@ -129,8 +129,9 @@ func _placed_items(rng_seed: int, first := []) -> Array:
 func test_items_appear_regularly_and_never_twice_in_a_row(t) -> void:
 	var seen := {}
 	for rng_seed in 20:
+		t.ok(absf(_placed_items(rng_seed)[1].z - _placed_items(rng_seed)[0].z - Tuning.POWER_UP_EVERY) < 150.0)
 		var items := _placed_items(rng_seed)
-		t.ok(items.size() >= 16 and items.size() <= 20, "seed %d: %d items" % [rng_seed, items.size()])
+		t.ok(items.size() >= 7 and items.size() <= 8, "seed %d: %d items" % [rng_seed, items.size()])
 		for i in items.size():
 			seen[items[i].kind] = true
 			t.ok(i == 0 or items[i].kind != items[i - 1].kind)

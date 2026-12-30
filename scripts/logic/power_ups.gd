@@ -13,6 +13,9 @@ const SLOWING_DOWN := 0.6
 ## Nothing can hurt the rider for this long after jamu or a lost helmet.
 const GRACE := 1.0
 
+## Set while the kite carries the rider: the time of all items stands still.
+var paused := false
+
 var _left := {}
 var _grace := 0.0
 var _boost := 0.0
@@ -24,6 +27,9 @@ func take(kind: String) -> void:
 
 func advance(delta: float) -> void:
 	_grace = maxf(_grace - delta, 0.0)
+	if paused:
+		_boost = maxf(_boost - delta / SLOWING_DOWN, 0.0)
+		return
 	for kind: String in _left.keys():
 		_left[kind] -= delta
 		if _left[kind] <= 0.0:

@@ -3,6 +3,8 @@ class_name GameCamera
 
 const OFFSET := Vector3(0, 4.4, 7.6)
 const DIRECTION := Vector3(0, -0.2924, -0.9563)
+## Looks further down while Bejo flies, so the bike stays in view.
+const SKY_DIRECTION := Vector3(0, -0.5, -0.866)
 const FOLLOW := 0.6
 ## Measured across the screen, so all lanes fit on every phone. From top to
 ## bottom this is 71 to 79 degrees on a 9:16 screen. Any wider and the crowd

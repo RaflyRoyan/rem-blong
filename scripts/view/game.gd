@@ -153,7 +153,7 @@ func _mix(delta: float) -> void:
 		Phase.RUNNING:
 			crowd = Audio.crowd_level(run.chase.gap)
 			if _resume_in <= 0.0:
-				wheels = run.speed.current_speed(run.slope_at(run.speed.distance))
+				wheels = run.speed.current_speed(run.slope_at(run.speed.distance)) * (1.0 - 0.7 * run.flight.height() / Flight.HEIGHT)
 		Phase.ENDING:
 			music = 0.35
 			crowd = Ending.crowd_level(_phase_time)
@@ -200,7 +200,7 @@ func _take_coin() -> void:
 	_last_coin = _phase_time
 	_audio.play("coin", 2.0 ** (COIN_STEPS[_coin_streak] / 12.0))
 	_stage.player.extras.sparkle()
-	_hud.fly_coin(_camera.unproject_position(_stage.player.global_position + Vector3.UP))
+	_hud.fly_coin(_camera.unproject_position(_stage.player.heart()))
 
 
 func _draw_phase(delta: float) -> void:
@@ -241,7 +241,9 @@ func _draw_run(delta: float) -> void:
 	_camera.fov = _fov
 	_camera.position = _stage.position + GameCamera.OFFSET
 	_camera.position.x = run.motor.x * GameCamera.FOLLOW
-	_camera.look_at(_camera.position + GameCamera.DIRECTION)
+	var flown := run.flight.height() / Flight.HEIGHT
+	_camera.position.y += run.flight.height()
+	_camera.look_at(_camera.position + GameCamera.DIRECTION.slerp(GameCamera.SKY_DIRECTION, flown))
 	_hud.sync(run, delta)
 
 

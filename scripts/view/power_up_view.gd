@@ -59,7 +59,7 @@ func reset() -> void:
 func sparkle() -> void:
 	var sparks := _sparkles[_next_sparkle]
 	_next_sparkle = (_next_sparkle + 1) % SPARKLES
-	sparks.position = Vector3(_player.position.x, 1.0, 0.0)
+	sparks.global_position = _player.heart()
 	sparks.visible = true
 	sparks.restart()
 
@@ -72,17 +72,18 @@ func sync(powers: PowerUps, delta: float) -> void:
 	_time += delta
 	_wear_helmet(powers.is_active("helm"))
 	_magnet.visible = powers.is_active("magnet")
-	_magnet.position = Vector3(0, 2.15 + sin(_time * 6.0) * 0.05, 0.1)
+	# Beside him under the kite, where his arms are in the way.
+	var aside := 0.75 if powers.paused else 0.0
+	_magnet.position = _player.bejo.position - PlayerView.RIDER_SEAT + Vector3(aside, 2.15 - aside + sin(_time * 6.0) * 0.05, 0.1)
 	_magnet.rotation.y = _time * 3.0
-	_trail.visible = powers.is_active("jamu")
+	_trail.visible = powers.is_active("jamu") and not powers.paused
 	_trail.emitting = _trail.visible
-	_trail.position.x = _player.position.x
 	# Blinking means that the protection is about to end.
 	_player.show_body(not powers.is_safety_ending() or fmod(_time, 0.16) < 0.09)
 	_falling = maxf(_falling - delta, 0.0)
 	_lost_helmet.visible = _falling > 0.0
 	var time := FALL_TIME - _falling
-	_lost_helmet.position = Vector3(_player.position.x + time * 2.2, 1.6 + time * 4.0 - time * time * 6.0, time * 3.0)
+	_lost_helmet.position = Vector3(time * 2.2, 1.6 + time * 4.0 - time * time * 6.0, time * 3.0)
 	_lost_helmet.rotation = Vector3(time * 9.0, 0, time * -7.0)
 
 

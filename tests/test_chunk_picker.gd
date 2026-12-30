@@ -64,4 +64,4 @@ func test_only_coins_and_power_ups_lie_on_the_road(t) -> void:
 	for rng_seed in 20:
 		for part in _road(rng_seed, 3000.0):
 			for pickup in part.chunk.pickups:
-				t.ok(pickup.kind == "coin" or pickup.kind in PowerUps.KINDS, pickup.kind)
+				t.ok(pickup.kind in ["coin", Flight.KIND] or pickup.kind in PowerUps.KINDS, pickup.kind)

@@ -47,6 +47,7 @@ Menabrak mobil atau portal langsung mengakhiri permainan. Lubang, polisi tidur, 
 |---|---|
 | Helm | Menahan satu benturan |
 | Magnet | Menarik koin dari semua jalur selama 8 detik |
+| Layang-layang | Mengangkat Bejo ke atas atap selama 6,5 detik: tanpa rintangan, isinya koin semua. Sepedanya tetap meluncur sendiri di bawah |
 | Gorengan | Warga sibuk jajan selama 6 detik |
 | Jamu kuat | Melaju 1,5 kali lebih cepat dan kebal selama 4 detik; mobil yang ditabrak terpental |
 
@@ -72,7 +73,7 @@ Menabrak mobil atau portal langsung mengakhiri permainan. Lubang, polisi tidur, 
 
 - Godot 4.8 dan GDScript, dengan renderer Compatibility agar bisa berjalan di lebih banyak HP
 - Node.js untuk membuat tokoh dan suara
-- 136 uji otomatis
+- 148 uji otomatis
 - Bermain tanpa internet; satu-satunya izin yang diminta adalah getar
 
 ## Menjalankan

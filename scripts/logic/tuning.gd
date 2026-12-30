@@ -26,7 +26,10 @@ const CHUNK_LENGTH := 40.0
 const SETTING_LENGTH := 600.0
 const REACT_TIME := 0.25
 const FULL_WIDTH_GAP := 1.5
-const POWER_UP_EVERY := 200.0
+## Items lie halfway between the kites, so none is wasted during a flight.
+const POWER_UP_FROM := 250.0
+const POWER_UP_EVERY := 500.0
+const KITE_EVERY := 1000.0
 
 ## Distances where harder road pieces join in.
 const MEDIUM_FROM := 300.0

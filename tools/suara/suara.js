@@ -151,6 +151,13 @@ function jamu() {
   for (let i = late; i < to.length; i++) to[i] += high[i - late];
   return to;
 }
+/** Wind that lifts, then a bright run of notes. */
+function layangan() {
+  const to = silence(1.5);
+  hiss(to, 0, 1.1, 1.6, t => mix(500, 3200, t / 1.1), 1.4, t => step(0, 0.35, t) * step(1.1, 0.5, t));
+  chime(to, [72, 76, 79, 84, 88], 0.09, 0.3);
+  return to;
+}
 function smash() {
   const to = silence(1);
   thud(to, 0, 1, 240, 60, 0.09);
@@ -351,7 +358,7 @@ function save(name, sides, quality) {
   console.log(`${name}: ${(sides[0].length / RATE).toFixed(2)} s`);
 }
 
-const SOUNDS = { rain, chain, coin, splash, stumble, crash, horn, helm, helm_off, magnet, gorengan, jamu, smash, crowd, bubar, satu_lagi, kena, marah, ...alone, music };
+const SOUNDS = { rain, chain, coin, splash, stumble, crash, horn, helm, helm_off, magnet, gorengan, jamu, layangan, smash, crowd, bubar, satu_lagi, kena, marah, ...alone, music };
 const wanted = process.argv.slice(2);
 for (const [name, make] of Object.entries(SOUNDS)) {
   if (wanted.length && !wanted.includes(name)) continue;

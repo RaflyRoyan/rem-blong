@@ -8,7 +8,7 @@ signal played(sound: String)
 const EFFECTS := {
 	"coin": -13.0, "splash": -7.0,
 	"stumble": -4.0, "crash": -6.0, "horn": -14.0,
-	"helm": -8.0, "magnet": -11.0, "gorengan": -6.0, "jamu": -9.0,
+	"helm": -8.0, "magnet": -11.0, "gorengan": -6.0, "jamu": -9.0, "layangan": -8.0,
 	"helm_off": -5.0, "smash": -4.0,
 }
 ## Spoken lines. They stop when their scene is left.

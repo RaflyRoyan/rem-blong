@@ -190,7 +190,7 @@ func _ride_carefully(t, rides: int, with_items: bool) -> void:
 		var stumbles := 0
 		while run.speed.distance < 4000.0 and not run.finished:
 			if not with_items:
-				run.pickups = run.pickups.filter(func(item): return item.kind not in PowerUps.KINDS)
+				run.pickups = run.pickups.filter(func(item): return item.kind == "coin")
 			_steer(run)
 			for event in run.advance(1.0 / 60.0, run.slope_at(run.speed.distance)):
 				if event.type in ["stumble", "helm_off"]:

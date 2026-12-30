@@ -81,6 +81,8 @@ func show_items(obstacles: Array, pickups: Array, distance: float, speed: float,
 		if item.z < far and not item.has("taken"):
 			var node := _borrow(item.kind)
 			_place(node, item)
+			if item.has("air"):
+				node.position.y += Flight.HEIGHT
 			node.rotation.y = _time * PICKUP_SPIN + item.z * 0.3
 			if item.kind == "coin" and run.powers.is_active("magnet"):
 				var near := clampf(1.0 - (item.z - distance) / MAGNET_REACH, 0.0, 1.0)

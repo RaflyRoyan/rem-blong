@@ -10,6 +10,12 @@ const CLOSING_SPEED := 16.0
 const BOOST_LEAD := 10.0
 const SPREAD := [Vector2(-1.5, 0.3), Vector2(-0.6, 1.0), Vector2(0.7, 0.8), Vector2(1.6, 0.0)]
 
+## While Bejo flies they run after his bike, just in view below him.
+const UNDER_KITE := -3.5
+## They drop back this many seconds before he lands, to be behind the
+## camera again when it comes down.
+const DROP_BACK := 1.9
+
 var people: Array[Person] = []
 
 var _time := 0.0
@@ -42,7 +48,8 @@ func sync(run: RunState, delta: float) -> void:
 	_time += delta
 	# Jamu leaves them behind for a moment.
 	var lead := BOOST_LEAD * (run.powers.boost() - 1.0) / (PowerUps.JAMU_SPEED - 1.0)
-	_gap = move_toward(_gap, run.chase.gap + lead, CLOSING_SPEED * delta)
+	var chases_bike := run.flight.height() > Flight.HEIGHT / 2.0 and run.flight.seconds_left() > DROP_BACK
+	_gap = move_toward(_gap, UNDER_KITE if chases_bike else run.chase.gap + lead, CLOSING_SPEED * delta)
 	var speed := run.speed.current_speed(0)
 	var spots := _spots()
 	var before := _path.xs.duplicate()
@@ -54,6 +61,7 @@ func sync(run: RunState, delta: float) -> void:
 		person.run(_time + i * 0.17, true)
 		person.crouch(CrowdPath.duck(run.obstacles, place, speed))
 		person.leap(CrowdPath.hop(run.obstacles, place, _path.xs[i], speed))
+		person.head.rotation.x += 0.7 * run.flight.height() / Flight.HEIGHT
 		# They turn towards where they swerve.
 		var sideways: float = (_path.xs[i] - before[i]) / maxf(delta, 0.001)
 		person.rotation.y = lerpf(person.rotation.y, sideways * -0.09, minf(delta * 12.0, 1.0))

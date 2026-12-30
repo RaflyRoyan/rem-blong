@@ -90,7 +90,12 @@ Ditambahkan 29 Desember 2026 atas permintaan pemilik. Semua item langsung bekerj
 | Gorengan | Warga kembali ke jarak normal, dan senggolan tidak membuat mereka mendekat | 6 detik |
 | Jamu kuat | Kecepatan 1,5 kali dan kebal. Mobil dan portal yang ditabrak terpental | 4 detik |
 
-- Satu item acak muncul kira-kira tiap 200 m, tidak pernah sama dua kali berturut-turut, dan tidak muncul di tutorial.
+- Satu item acak (selain layang-layang) muncul kira-kira tiap 500 m mulai dari 250 m, tidak pernah sama dua kali berturut-turut, dan tidak muncul di tutorial.
+- Layang-layang (ditambahkan 30 Desember 2026) muncul kira-kira tiap 1.000 m, di tengah jeda dua item biasa.
+  - Bejo terangkat 9 m selama 6,5 detik. Tidak ada rintangan, hanya koin yang berkelok antarjalur. Geser atas dan bawah tidak berfungsi.
+  - Sepeda kosong tetap meluncur dan menghindar sendiri, dan warga mengejarnya.
+  - Waktu item lain berhenti selama terbang. Magnet tetap menarik koin di udara.
+  - Layang-layang berkedip sebelum turun, dan jalan dikosongkan sampai 2 detik setelah mendarat.
 - Setelah jamu habis atau helm terpental, pemain kebal 1 detik dan Bejo berkedip.
 - Mengambil item yang masih bekerja mengisi penuh waktunya, tidak menumpuk.
 - Koin memercik saat diambil, terbang ke angka "Rp", dan bunyinya naik jika diambil beruntun.

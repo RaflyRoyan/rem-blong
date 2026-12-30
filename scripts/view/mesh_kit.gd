@@ -170,6 +170,14 @@ func hull(outline: PackedVector2Array, center_x: float, width: float, bevel: flo
 	return self
 
 
+## A thin triangle, seen from both sides.
+func pane(a: Vector3, b: Vector3, c: Vector3, thickness: float, color: Color) -> MeshKit:
+	var out := (b - a).cross(c - a).normalized() * thickness / 2.0
+	for side: float in [-1.0, 1.0]:
+		_triangle(a + out * side, b + out * side, c + out * side, color, (a + b + c) / 3.0)
+	return self
+
+
 ## A flat, uneven blot on the ground.
 func patch(center: Vector3, radii: Vector2, color: Color, shape_seed := 0) -> MeshKit:
 	var points := PackedVector3Array()

@@ -120,6 +120,20 @@ func leap(height: float) -> void:
 		shins[i].rotation.x = lerpf(shins[i].rotation.x, -0.9 * _stride, stretch)
 
 
+## Holds on to something overhead, with the legs dangling. Amount goes from
+## 0 to 1, starting from the pose the person is in.
+func hang(time: float, amount: float) -> void:
+	torso.rotation.x = lerpf(torso.rotation.x, -0.08, amount)
+	head.rotation.x = lerpf(head.rotation.x, 0.12, amount)
+	for i in 2:
+		var kick := sin(time * 5.0 + i * PI)
+		arms[i].rotation = arms[i].rotation.lerp(Vector3(2.95, 0, SIDES[i] * -0.18), amount)
+		forearms[i].rotation = forearms[i].rotation.lerp(Vector3(0.12, 0, 0), amount)
+		legs[i].rotation = legs[i].rotation.lerp(Vector3(-0.1 + kick * 0.4, 0, SIDES[i] * 0.08), amount)
+		shins[i].rotation = shins[i].rotation.lerp(Vector3(-0.55 + kick * 0.25, 0, 0), amount)
+	gasp()
+
+
 ## Standing still, shaking whatever is in the right hand.
 func scold(time: float) -> void:
 	stand(time)

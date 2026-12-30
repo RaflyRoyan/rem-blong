@@ -4,13 +4,19 @@ extends RefCounted
 
 const PICKUP_SPOTS := [36.0, 20.0, 12.0, 4.0]
 const PICKUP_CLEARANCE := 6.0
+## A kite needs this much empty road to lift the rider.
+const TAKE_OFF_ROOM := 19.0
+## No other item lies this close behind a kite, for the rider to fly over.
+const FLOWN_OVER := 195.0
 
 var _rng := RandomNumberGenerator.new()
 var _first: Array
 var _last_id := ""
 var _last_row: Array = []
 var _last_end := -INF
-var _next_power_up := Tuning.POWER_UP_EVERY
+var _next_power_up := Tuning.POWER_UP_FROM
+var _next_kite := Tuning.KITE_EVERY
+var _flown_to := -INF
 var _last_power_up := ""
 
 
@@ -27,7 +33,11 @@ func next(at_distance: float) -> Dictionary:
 	var chunk := _pick(at_distance)
 	var spacer := _spacer_for(chunk, at_distance)
 	var start := at_distance + spacer
-	if not is_lesson and start + Tuning.CHUNK_LENGTH > _next_power_up:
+	if not is_lesson and start + Tuning.CHUNK_LENGTH > _next_kite:
+		if _add_pickup(chunk, Flight.KIND, TAKE_OFF_ROOM):
+			_next_kite += Tuning.KITE_EVERY
+			_flown_to = start + FLOWN_OVER
+	elif not is_lesson and start + Tuning.CHUNK_LENGTH > _next_power_up and start > _flown_to:
 		var others := PowerUps.KINDS.filter(func(kind: String) -> bool: return kind != _last_power_up)
 		var power_up: String = others[_rng.randi_range(0, others.size() - 1)]
 		if _add_pickup(chunk, power_up):
@@ -69,11 +79,12 @@ func _spacer_for(chunk: Dictionary, at_distance: float) -> float:
 	return maxf(needed - available, 0.0)
 
 
-func _add_pickup(chunk: Dictionary, kind: String) -> bool:
+## Room is how much empty road the item needs behind it.
+func _add_pickup(chunk: Dictionary, kind: String, room := PICKUP_CLEARANCE) -> bool:
 	var spots: Array = []
 	for z in PICKUP_SPOTS:
 		for lane in Fairness.LANES:
-			if _is_clear(chunk, lane, z):
+			if z + room <= Tuning.CHUNK_LENGTH + PICKUP_CLEARANCE and _is_clear(chunk, lane, z, room):
 				spots.append({"kind": kind, "lane": lane, "z": z})
 	if spots.is_empty():
 		return false
@@ -81,10 +92,10 @@ func _add_pickup(chunk: Dictionary, kind: String) -> bool:
 	return true
 
 
-func _is_clear(chunk: Dictionary, lane: int, z: float) -> bool:
+func _is_clear(chunk: Dictionary, lane: int, z: float, room: float) -> bool:
 	for item in chunk.obstacles:
 		if item.lane == lane or ObstacleRules.is_full_width(item.kind):
 			var end: float = item.z + ObstacleRules.length_of(item.kind)
-			if z > item.z - PICKUP_CLEARANCE and z < end + PICKUP_CLEARANCE:
+			if z > item.z - room and z < end + PICKUP_CLEARANCE:
 				return false
 	return chunk.pickups.all(func(coin): return coin.lane != lane or absf(coin.z - z) > 2.0)

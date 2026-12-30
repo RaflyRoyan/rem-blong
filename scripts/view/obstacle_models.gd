@@ -65,7 +65,7 @@ static func build(model: String) -> Node3D:
 		"coin":
 			kit.glow = 0.5
 			_coin(kit)
-		"helm", "magnet", "gorengan", "jamu":
+		"helm", "magnet", "gorengan", "jamu", Flight.KIND:
 			kit.glow = 0.35
 			kit.lit(1.0).ring(Vector3(0, 0.95, 0), 0.66, 0.05, Color("ffd84a"))
 			kit.place = Transform3D(Basis().scaled(Vector3.ONE * 1.35), Vector3(0, 0.95, 0))
@@ -91,6 +91,27 @@ static func _power_up(kit: MeshKit, kind: String) -> void:
 			_snacks(kit)
 		"jamu":
 			_bottle(kit)
+		Flight.KIND:
+			_kite(kit)
+
+
+## Four coloured panes on two sticks, with a tail of bows.
+static func _kite(kit: MeshKit) -> void:
+	var panes := [Color("d8332c"), Color("ffc83a"), Color("2f7fd0"), Color("fff6e4")]
+	for i in 4:
+		var side := -1.0 if i % 2 == 0 else 1.0
+		var corner := Vector3(side * 0.42, 0.12, 0)
+		var tip := Vector3(0, 0.5 if i < 2 else -0.5, 0)
+		kit.pane(Vector3(0, 0.12, 0), corner, tip, 0.012, panes[i])
+	kit.tube(Vector3(0, 0.52, 0.02), Vector3(0, -0.52, 0.02), 0.014, 0.014, Color("b9854a"))
+	kit.tube(Vector3(-0.44, 0.12, 0.02), Vector3(0.44, 0.12, 0.02), 0.014, 0.014, Color("b9854a"))
+	var last := Vector3(0, -0.5, 0)
+	for i in 4:
+		var next := Vector3(0.07 if i % 2 == 0 else -0.07, -0.62 - i * 0.12, 0.03 * i)
+		kit.tube(last, next, 0.01, 0.01, Color.WHITE)
+		for side: float in [-1.0, 1.0]:
+			kit.ball(next + Vector3(side * 0.05, 0, 0), Vector3(0.05, 0.03, 0.012), panes[i % 3])
+		last = next
 
 
 static func _helmet(kit: MeshKit) -> void:

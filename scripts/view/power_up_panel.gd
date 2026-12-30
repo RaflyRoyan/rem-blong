@@ -2,8 +2,8 @@ class_name PowerUpPanel
 extends Control
 ## The working items with the time they have left.
 
-const NAMES := {"helm": "Helm", "magnet": "Magnet", "gorengan": "Gorengan", "jamu": "Jamu kuat"}
-const COLORS := {"helm": Color("e2463a"), "magnet": Color("e2463a"), "gorengan": Color("eba13a"), "jamu": Color("8fd14a")}
+const NAMES := {"helm": "Helm", "magnet": "Magnet", "gorengan": "Gorengan", "jamu": "Jamu kuat", Flight.KIND: "Layangan"}
+const COLORS := {"helm": Color("e2463a"), "magnet": Color("e2463a"), "gorengan": Color("eba13a"), "jamu": Color("8fd14a"), Flight.KIND: Color("ffc83a")}
 const INK := Color("20242c")
 const ICON := 92.0
 const ROW := 116.0
@@ -12,14 +12,16 @@ const BAR := 170.0
 const BLINK := 1.5
 
 var _powers: PowerUps
+var _flight: Flight
 
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-func sync(powers: PowerUps) -> void:
+func sync(powers: PowerUps, flight: Flight) -> void:
 	_powers = powers
+	_flight = flight
 	queue_redraw()
 
 
@@ -32,28 +34,37 @@ func _draw() -> void:
 	if _powers == null:
 		return
 	var y := 0.0
+	if _flight.is_on():
+		if is_lit(_flight.seconds_left()):
+			_row(Flight.KIND, y, _flight.left())
+		y += ROW
 	for kind: String in PowerUps.KINDS:
 		if not _powers.is_active(kind):
 			continue
 		if is_lit(_powers.seconds_left(kind)):
-			_row(kind, y)
+			_row(kind, y, _powers.left(kind) if PowerUps.TIMES.has(kind) else 0.0)
 		y += ROW
 
 
-func _row(kind: String, y: float) -> void:
+## Left goes from 1 to 0. Without it there is no bar.
+func _row(kind: String, y: float, left: float) -> void:
 	draw_circle(Vector2(ICON / 2.0, y + ICON / 2.0), ICON / 2.0, Color(INK, 0.6))
 	_icon(kind, Vector2(ICON / 2.0, y + ICON / 2.0))
 	var font := get_theme_default_font()
 	var at := Vector2(ICON + 14.0, y + 44.0)
 	draw_string_outline(font, at, NAMES[kind], HORIZONTAL_ALIGNMENT_LEFT, -1, 38, 14, INK)
 	draw_string(font, at, NAMES[kind], HORIZONTAL_ALIGNMENT_LEFT, -1, 38, Color.WHITE)
-	if PowerUps.TIMES.has(kind):
+	if left > 0.0:
 		draw_rect(Rect2(ICON + 14.0, y + 60.0, BAR, 20.0), Color(INK, 0.75))
-		draw_rect(Rect2(ICON + 18.0, y + 64.0, (BAR - 8.0) * _powers.left(kind), 12.0), COLORS[kind])
+		draw_rect(Rect2(ICON + 18.0, y + 64.0, (BAR - 8.0) * left, 12.0), COLORS[kind])
 
 
 func _icon(kind: String, c: Vector2) -> void:
 	match kind:
+		Flight.KIND:
+			for part: Array in [[Vector2(-26, -8), "d8332c"], [Vector2(26, -8), "ffc83a"]]:
+				draw_colored_polygon([c + Vector2(0, -34), c + part[0], c + Vector2(0, 26)], Color(part[1]))
+			draw_line(c + Vector2(0, 26), c + Vector2(10, 38), Color.WHITE, 5.0)
 		"helm":
 			var dome := PackedVector2Array()
 			for i in 17:
