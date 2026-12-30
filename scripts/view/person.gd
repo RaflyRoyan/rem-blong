@@ -50,7 +50,7 @@ func _init(look: Dictionary) -> void:
 	if look.has("tint"):
 		_material = MATERIAL.duplicate()
 		_material.set_shader_parameter("tint", look.tint)
-	shadow = MeshKit.contact_shadow(Vector3.ZERO, 0.3)
+	shadow = MeshKit.contact_shadow(Vector3.ZERO, Vector2(0.5, 0.5))
 	add_child(shadow)
 	hips = _joint(self, Vector3(0, HIP_HEIGHT, 0))
 	skirt = _joint(hips, Vector3.ZERO)
@@ -66,6 +66,7 @@ func _init(look: Dictionary) -> void:
 	_dress(look.model)
 	if look.has("prop"):
 		_build_prop(look.prop)
+	MeshKit.cast_shadows(self)
 	_reset()
 
 

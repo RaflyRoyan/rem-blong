@@ -17,6 +17,7 @@ const CLOUDY_VIEW := Vector2(9, 88)
 ## The mirror rests on a road drier than this.
 const DAMP := 0.12
 
+const CAST := preload("res://assets/weather/cast.gdshader")
 const DROPS := 650
 ## Left out of the mirror, like the ground itself.
 const RAIN_LAYER := 4
@@ -36,6 +37,8 @@ var _eye: Camera3D
 var _slow_for := 0.0
 var _wet := 1.0
 var _drops: MeshInstance3D
+var _cast: ShaderMaterial
+var _is_casting := false
 
 
 func _ready() -> void:
@@ -48,6 +51,8 @@ func _ready() -> void:
 	_mirror.add_child(_eye)
 	_eye.current = true
 	MeshKit.ground_material().set_shader_parameter("mirror", _mirror.get_texture())
+	_cast = ShaderMaterial.new()
+	_cast.shader = CAST
 	_drops = _rain()
 	add_child(_drops)
 	set_quality(0)
@@ -72,6 +77,7 @@ func show_weather(weather: Weather, environment: Environment) -> void:
 	_drops.visible = weather.rain > 0.0
 	_wet = weather.wet
 	_show_mirror()
+	_show_casts(weather.day > 0.45 and weather.cloud < 1.0 and quality < MIRROR_SCALES.size() - 1)
 
 
 static func haze(weather: Weather) -> Color:
@@ -88,13 +94,29 @@ func _show_mirror() -> void:
 	MeshKit.ground_material().set_shader_parameter("mirror_on", amount)
 
 
+## Shadows are only drawn while they can be seen.
+func _show_casts(shown: bool) -> void:
+	if shown != _is_casting:
+		_is_casting = shown
+		get_tree().set_group(MeshKit.CASTERS, "material_overlay", _cast if shown else null)
+
+
+## Tells the shadows where the road is. Heights are those of eight places
+## where slabs meet, the first of them at start.
+func lay_shadows(start: float, heights: PackedFloat32Array) -> void:
+	RenderingServer.global_shader_parameter_set("road_start", start)
+	RenderingServer.global_shader_parameter_set("road_behind", Vector4(heights[0], heights[1], heights[2], heights[3]))
+	RenderingServer.global_shader_parameter_set("road_ahead", Vector4(heights[4], heights[5], heights[6], heights[7]))
+
+
 ## Call this after the camera has moved. The stage gives the slope of the road.
 func sync(camera: Camera3D, stage: Node3D, rider: Vector3) -> void:
 	RenderingServer.global_shader_parameter_set("rider", Vector4(rider.x, rider.z, 0, 0))
+	var up := stage.global_basis.y.normalized()
 	_fit()
 	_eye.keep_aspect = camera.keep_aspect
 	_eye.fov = camera.fov
-	_eye.global_transform = mirrored(camera.global_transform, stage.global_position, stage.global_basis.y.normalized())
+	_eye.global_transform = mirrored(camera.global_transform, stage.global_position, up)
 
 
 ## The view from below the road. Its picture is upside down compared to what

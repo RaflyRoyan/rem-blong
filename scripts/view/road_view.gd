@@ -97,6 +97,19 @@ func surface_at(distance: float) -> float:
 	return lerpf(run.height_at(near), run.height_at(near + SLAB_LENGTH), (distance - near) / SLAB_LENGTH)
 
 
+## Where the slab under this spot begins.
+func joint_before(distance: float) -> float:
+	return floorf(distance / SLAB_LENGTH) * SLAB_LENGTH
+
+
+## Heights of the road where slabs meet.
+func joint_heights(start: float, count: int) -> PackedFloat32Array:
+	var heights := PackedFloat32Array()
+	for i in count:
+		heights.append(run.height_at(start + i * SLAB_LENGTH))
+	return heights
+
+
 ## Upward tilt of the road in radians.
 func pitch_at(distance: float) -> float:
 	return atan2(surface_at(distance + 0.5) - surface_at(distance - 0.5), 1.0)

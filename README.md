@@ -72,7 +72,7 @@ Menabrak mobil atau portal langsung mengakhiri permainan. Lubang, polisi tidur, 
 
 - Godot 4.8 dan GDScript, dengan renderer Compatibility agar bisa berjalan di lebih banyak HP
 - Node.js untuk membuat tokoh dan suara
-- 135 uji otomatis
+- 136 uji otomatis
 - Bermain tanpa internet; satu-satunya izin yang diminta adalah getar
 
 ## Menjalankan

@@ -10,18 +10,19 @@ var bejo: Person
 var extras: PowerUpView
 
 var _tilt: Node3D
-var _shadow: MeshInstance3D
+var _shadow: Node3D
 var _wobble := 0.0
 var _crouch := 0.0
 
 
 func _ready() -> void:
-	_shadow = MeshKit.contact_shadow(Vector3(0, 0, 0.6), 0.42)
+	_shadow = MeshKit.contact_shadow(Vector3(0, 0, 0.6), Vector2(0.34, 1.05))
 	add_child(_shadow)
 	_tilt = Node3D.new()
 	add_child(_tilt)
 	bike = Bike.new()
 	_tilt.add_child(bike)
+	MeshKit.cast_shadows(bike)
 	bejo = Cast.bejo()
 	_tilt.add_child(bejo)
 	bejo.shadow.visible = false

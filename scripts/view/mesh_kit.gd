@@ -10,6 +10,10 @@ const SHADER := preload("res://assets/scenery.gdshader")
 const GROUND_SHADER := preload("res://assets/weather/ground.gdshader")
 ## Ground is on its own layer, so that the mirror camera can leave it out.
 const GROUND_LAYER := 2
+const CONTACT_SHADER := preload("res://assets/weather/contact.gdshader")
+const CONTACT_ROWS := 8
+## Everything that throws a shadow in the sun.
+const CASTERS := "shadow_casters"
 const HALO_SHADER := preload("res://assets/weather/halo.gdshader")
 ## The widest glow, as in the halo shader.
 const WIDEST_HALO := 4.0
@@ -17,6 +21,7 @@ const WIDEST_HALO := 4.0
 static var _material: ShaderMaterial
 static var _ground_material: ShaderMaterial
 static var _halo_material: ShaderMaterial
+static var _contact_mesh: ArrayMesh
 
 ## The surface of the shapes added from now on.
 var surface := PLAIN
@@ -198,11 +203,48 @@ func build() -> MeshInstance3D:
 	return nodes[0]
 
 
-## A dark spot on the ground under someone.
-static func contact_shadow(center: Vector3, radius: float) -> MeshInstance3D:
-	var kit := MeshKit.new()
-	kit.ground = true
-	return kit.tube(center + Vector3(0, 0.015, 0), center + Vector3(0, 0.022, 0), radius, radius, Color("3f3d3b")).build()
+## A soft dark spot on the ground under someone. Size is half its width
+## and half its length.
+static func contact_shadow(center: Vector3, size: Vector2) -> Node3D:
+	if _contact_mesh == null:
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		var corners := PackedVector3Array()
+		var spots := PackedVector2Array()
+		var indices := PackedInt32Array()
+		# In rows, so that it bends where the slope changes.
+		for row in CONTACT_ROWS + 1:
+			var z := 2.0 * row / CONTACT_ROWS - 1.0
+			for x: float in [-1.0, 1.0]:
+				corners.append(Vector3(x, 0, z))
+				spots.append(Vector2(x, z))
+			if row > 0:
+				for step in [-2, -1, 1, -2, 1, 0]:
+					indices.append(row * 2 + step)
+		arrays[Mesh.ARRAY_VERTEX] = corners
+		arrays[Mesh.ARRAY_TEX_UV] = spots
+		arrays[Mesh.ARRAY_INDEX] = indices
+		_contact_mesh = ArrayMesh.new()
+		_contact_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		var material := ShaderMaterial.new()
+		material.shader = CONTACT_SHADER
+		_contact_mesh.surface_set_material(0, material)
+	var spot := MeshInstance3D.new()
+	spot.mesh = _contact_mesh
+	spot.position = center
+	spot.scale = Vector3(size.x, 1, size.y)
+	spot.layers = GROUND_LAYER
+	# The caller may move and scale the parent freely.
+	var node := Node3D.new()
+	node.add_child(spot)
+	return node
+
+
+## Makes everything under a node throw a shadow while the sun shines.
+static func cast_shadows(node: Node) -> void:
+	for part: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+		if part.layers == 1 and part.mesh and part.mesh.surface_get_material(0) != _halo_material:
+			part.add_to_group(CASTERS)
 
 
 static func ground_material() -> ShaderMaterial:

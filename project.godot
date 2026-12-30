@@ -43,6 +43,18 @@ weather={
 "type": "vec4",
 "value": Vector4(1, 0, 0, 0)
 }
+road_behind={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+road_ahead={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+road_start={
+"type": "float",
+"value": 0.0
+}
 haze={
 "type": "vec4",
 "value": Vector4(0.7, 0.8, 0.88, 1)

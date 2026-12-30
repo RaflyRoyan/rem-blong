@@ -228,6 +228,8 @@ func _draw_phase(delta: float) -> void:
 	_road.show_items([] if on_set else run.obstacles, [] if on_set else run.pickups, distance,
 			run.speed.current_speed(0), delta)
 	_weather_view.show_weather(weather, _environment)
+	var start := _road.joint_before(distance) - 3 * RoadView.SLAB_LENGTH
+	_weather_view.lay_shadows(start, _road.joint_heights(start, 8))
 	_weather_view.sync(_camera, _stage, _stage.player.global_position)
 
 

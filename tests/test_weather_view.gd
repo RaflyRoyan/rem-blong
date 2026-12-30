@@ -64,3 +64,22 @@ func test_the_mirror_rests_on_a_dry_road(t) -> void:
 	t.ok(view._drops.visible)
 	t.ok(environment.fog_light_color.get_luminance() < bright.get_luminance())
 	view.free()
+
+
+func test_people_throw_shadows_only_in_the_sun(t) -> void:
+	var view := WeatherView.new()
+	var bejo := Cast.bejo()
+	Engine.get_main_loop().root.add_child(view)
+	Engine.get_main_loop().root.add_child(bejo)
+	var weather := Weather.new(1)
+	var casting := func() -> int:
+		return bejo.find_children("*", "MeshInstance3D", true, false).filter(func(part): return part.material_overlay != null).size()
+	weather.settle(true, false)
+	view.show_weather(weather, Environment.new())
+	t.ok(casting.call() > 8)
+	for other in [[true, true], [false, false], [false, true]]:
+		weather.settle(other[0], other[1])
+		view.show_weather(weather, Environment.new())
+		t.eq(casting.call(), 0)
+	bejo.free()
+	view.free()
