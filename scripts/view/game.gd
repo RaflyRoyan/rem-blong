@@ -12,6 +12,7 @@ const COIN_STREAK_TIME := 0.6
 var phase := Phase.TITLE
 var run: RunState
 var save := SaveStore.new()
+var weather := Weather.new(randi())
 var quit: Callable = func() -> void: get_tree().quit()
 
 var _gestures: GestureReader
@@ -33,7 +34,8 @@ var _last_coin := -INF
 @onready var _caption: Caption = $Caption
 @onready var _screens: Screens = $Screens
 @onready var _audio: Audio = $Audio
-@onready var _night: Night = $Night
+@onready var _weather_view: WeatherView = $WeatherView
+@onready var _environment: Environment = $WorldEnvironment.environment
 
 
 func _ready() -> void:
@@ -105,13 +107,14 @@ func _process(delta: float) -> void:
 		return
 	delta = minf(delta, Tuning.LONGEST_FRAME)
 	_phase_time += delta
+	weather.advance(delta)
 	_mix(delta)
 	match phase:
 		Phase.INTRO:
 			if _phase_time >= Intro.LENGTH:
 				go_to(Phase.RUNNING)
 		Phase.RUNNING:
-			_night.watch(delta, Engine.get_frames_per_second())
+			_weather_view.watch(delta, Engine.get_frames_per_second())
 			delta = _ride(delta)
 		Phase.ENDING:
 			if _phase_time >= Ending.LENGTH:
@@ -162,7 +165,7 @@ func _mix(delta: float) -> void:
 	elif phase == Phase.ENDING:
 		_audio.play_cues(Ending.cues(Lecture.LINES.find(_line)), before, _phase_time)
 	_audio.set_level("music", music)
-	_audio.set_level("rain", 1.0)
+	_audio.set_level("rain", weather.rain)
 	_audio.set_level("crowd", crowd)
 	_audio.set_wheel_speed(wheels)
 	_audio.advance(delta)
@@ -224,7 +227,8 @@ func _draw_phase(delta: float) -> void:
 	var on_set := phase == Phase.ENDED or (phase == Phase.ENDING and _phase_time >= Ending.SURROUNDED)
 	_road.show_items([] if on_set else run.obstacles, [] if on_set else run.pickups, distance,
 			run.speed.current_speed(0), delta)
-	_night.sync(_camera, _stage, _stage.player.global_position)
+	_weather_view.show_weather(weather, _environment)
+	_weather_view.sync(_camera, _stage, _stage.player.global_position)
 
 
 func _draw_run(delta: float) -> void:

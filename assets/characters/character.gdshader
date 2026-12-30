@@ -4,7 +4,7 @@ shader_type spatial;
 // they stay sharp on light meshes. Numbers match tools/karakter/pahat.js.
 render_mode unshaded;
 
-#include "res://assets/night/night.gdshaderinc"
+#include "res://assets/weather/light.gdshaderinc"
 
 uniform vec3 tint : source_color = vec3(1.0);
 
@@ -99,11 +99,11 @@ void fragment() {
 	vec3 normal = normalize(facing);
 	vec3 view = (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz;
 	vec3 shine;
-	vec3 light = night_light(at, normal, view, 1.0 - COLOR.a, shine);
+	vec3 light = street_light(at, normal, view, 1.0 - COLOR.a, shine);
 	// A soft light near the camera keeps faces readable.
 	float front = max(dot(normal, normalize(view + vec3(0.0, 0.5, 0.0))), 0.0);
-	light += vec3(0.42, 0.40, 0.40) * front;
+	light += vec3(0.42, 0.40, 0.40) * front * mix(1.0, 0.55, weather.x);
 	float rim = pow(1.0 - clamp(dot(normal, view), 0.0, 1.0), 3.0) * (0.4 + 0.6 * clamp(normal.y, 0.0, 1.0));
-	vec3 color = base * light + shine * 0.10 + rim * vec3(0.30, 0.27, 0.25);
+	vec3 color = base * light + shine * 0.10 + rim * vec3(0.30, 0.27, 0.25) * mix(1.0, 0.7, weather.x);
 	ALBEDO = to_screen(color + vec3(spark));
 }

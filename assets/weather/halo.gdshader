@@ -3,6 +3,8 @@ render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabl
 // The glow around lamps, as quads that always face the camera. All corners
 // start at the lamp; UV says where they go and COLOR.a holds the radius.
 
+global uniform vec4 weather;
+
 const float WIDEST = 4.0;
 
 varying float dim;
@@ -15,6 +17,8 @@ void vertex() {
 	center.xy += UV * COLOR.a * WIDEST;
 	POSITION = PROJECTION_MATRIX * center;
 	dim = smoothstep(1.0, 4.0, far) * smoothstep(90.0, 30.0, far);
+	// Lamps hardly show by day, a little more in the rain.
+	dim *= mix(1.0, 0.1 + 0.25 * weather.y, smoothstep(0.3, 0.7, weather.x));
 }
 
 void fragment() {

@@ -1,10 +1,10 @@
 shader_type spatial;
 render_mode unshaded;
-// Wet ground. It shows the picture of the mirror camera, broken up by
+// The ground, dry or wet. When wet it shows the picture of the mirror camera, broken up by
 // puddles, ripples and rain. Colours work as in scenery.gdshader.
 
-#include "res://assets/night/night.gdshaderinc"
-#include "res://assets/night/surfaces.gdshaderinc"
+#include "res://assets/weather/light.gdshaderinc"
+#include "res://assets/weather/surfaces.gdshaderinc"
 
 uniform sampler2D mirror : filter_linear, repeat_disable, hint_default_black;
 uniform float mirror_on = 0.0;
@@ -49,20 +49,33 @@ void fragment() {
 		pool = 0.0;
 		damp = 0.05;
 	} else if (surface == 0) {
-		pool *= 0.5;
-		damp = 0.3;
+		// Holes and painted lines stay clear in the rain.
+		pool = 0.0;
+		damp = 0.1;
 	}
-	base *= mix(0.55, 0.28, pool);
+	// The puddle in the way of the rider never dries.
+	float wet = surface == 9 ? 1.0 : weather.w;
+	pool *= smoothstep(0.0, 1.0, wet);
+	damp *= wet;
+	base *= mix(1.0, surface == 0 ? 0.8 : mix(0.55, 0.28, pool), wet);
 	vec2 rough = vec2(noise(place * vec2(3.0, 5.0)) - 0.5, noise(place * vec2(3.0, 5.0) + 19.0) - 0.5);
 	vec2 push = rough * mix(0.02, 0.007, pool);
-	push += drops(place, 0.55) * 0.011 * pool * smoothstep(22.0, 6.0, far);
+	push += drops(place, 0.55) * 0.011 * pool * weather.z * smoothstep(22.0, 6.0, far);
 	vec3 bumpy = normalize(normal + vec3(rough.x, 0.0, rough.y) * mix(0.3, 0.05, pool));
 	vec3 shine;
-	vec3 light = night_light(at, bumpy, view, mix(0.25, 1.0, pool), shine);
-	vec3 color = base * light + shine * mix(0.22, 0.5, pool);
+	vec3 light = street_light(at, bumpy, view, mix(0.25, 1.0, pool), shine);
+	vec3 color = base * light + shine * mix(0.22, 0.5, pool) * mix(0.15, 1.0, wet);
 	float graze = pow(1.0 - clamp(dot(normal, view), 0.0, 1.0), 2.5);
-	float strength = mix(damp * (0.45 + 0.55 * graze), 0.55 + 0.45 * graze, pool) * mirror_on * smoothstep(0.5, 0.9, normal.y);
+	float strength = mix(damp * (0.45 + 0.55 * graze), 0.55 + 0.45 * graze, pool) * smoothstep(0.5, 0.9, normal.y);
+	// Plain sky everywhere would hide the road.
+	strength *= mix(0.4, 1.0, mirror_on);
+	if (surface == 9) {
+		// Holes stay dark, so they can be seen in time.
+		strength *= mix(1.0, 0.45, weather.x);
+	}
 	if (strength > 0.01) {
+		// Without the mirror it shows the plain sky.
+		vec3 air = haze.rgb * haze.rgb * 0.8;
 		vec2 uv = vec2(SCREEN_UV.x, 1.0 - SCREEN_UV.y) + push;
 		// Damp ground smears lights downwards.
 		float smear = mix(0.075, 0.012, pool);
@@ -71,9 +84,9 @@ void fragment() {
 			vec3 one = textureLod(mirror, uv + vec2(0.0, float(i) * smear * 0.5), 0.0).rgb;
 			seen += one * one;
 		}
-		seen *= 0.2;
-		color = mix(color, seen * 1.35, clamp(strength, 0.0, 0.92));
+		seen *= 0.2 * mix(1.35, 0.9, weather.x);
+		color = mix(color, mix(air, seen, mirror_on), clamp(strength, 0.0, 0.92));
 	}
-	color = mix(color, base * 5.0, UV.y);
+	color = mix(color, base * mix(1.8, 5.0, wet), UV.y * mix(0.3, 1.0, lamps_on()));
 	ALBEDO = to_screen(color);
 }

@@ -50,7 +50,7 @@ static func _beam() -> MeshInstance3D:
 		_beam_mesh.radial_segments = 24
 		_beam_mesh.rings = 0
 		var material := ShaderMaterial.new()
-		material.shader = preload("res://assets/night/beam.gdshader")
+		material.shader = preload("res://assets/weather/beam.gdshader")
 		_beam_mesh.material = material
 	var node := MeshInstance3D.new()
 	node.mesh = _beam_mesh

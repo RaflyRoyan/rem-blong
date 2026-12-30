@@ -3,6 +3,8 @@ render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabl
 // Falling drops in a box around the camera. Every drop is one thin quad
 // whose corner is in UV and whose place comes from its colour.
 
+global uniform vec4 weather;
+
 uniform vec3 box = vec3(13.0, 10.0, 17.0);
 
 varying float fade;
@@ -20,5 +22,5 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = vec3(0.62, 0.7, 0.8) * 0.36 * fade * sin(UV.y * PI);
+	ALBEDO = vec3(0.62, 0.7, 0.8) * mix(0.36, 0.5, weather.x) * weather.z * fade * sin(UV.y * PI);
 }

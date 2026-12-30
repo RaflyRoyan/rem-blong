@@ -3,8 +3,8 @@ render_mode unshaded;
 // Everything built with MeshKit that stands above the ground. Vertex colour
 // is the base colour, UV.x the surface and UV.y how much it shines by itself.
 
-#include "res://assets/night/night.gdshaderinc"
-#include "res://assets/night/surfaces.gdshaderinc"
+#include "res://assets/weather/light.gdshaderinc"
+#include "res://assets/weather/surfaces.gdshaderinc"
 
 varying vec3 spot;
 varying vec3 at;
@@ -24,10 +24,11 @@ void fragment() {
 	vec3 normal = normalize(facing);
 	vec3 view = (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz;
 	vec3 shine;
-	vec3 light = night_light(at, normal, view, 0.35, shine);
-	// Rain makes edges catch the light.
+	vec3 light = street_light(at, normal, view, 0.35, shine);
+	// Rain makes everything darker, and edges catch the light.
+	base *= 1.0 - 0.22 * weather.w * weather.x;
 	float rim = pow(1.0 - abs(dot(normal, view)), 4.0);
-	vec3 color = base * light + shine * 0.10 + rim * light * 0.10;
-	color = mix(color, base * 1.7, UV.y);
+	vec3 color = base * light + shine * mix(0.04, 0.10, weather.w) + rim * light * 0.10 * weather.w;
+	color = mix(color, base * 1.7, UV.y * mix(0.35, 1.0, lamps_on()));
 	ALBEDO = to_screen(color);
 }

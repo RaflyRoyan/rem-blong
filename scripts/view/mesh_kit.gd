@@ -7,10 +7,10 @@ extends RefCounted
 enum { PLAIN, WALL, TILES, IRON, PAVING, BAMBOO, BRICK, EARTH, ASPHALT, WATER }
 
 const SHADER := preload("res://assets/scenery.gdshader")
-const GROUND_SHADER := preload("res://assets/night/ground.gdshader")
+const GROUND_SHADER := preload("res://assets/weather/ground.gdshader")
 ## Ground is on its own layer, so that the mirror camera can leave it out.
 const GROUND_LAYER := 2
-const HALO_SHADER := preload("res://assets/night/halo.gdshader")
+const HALO_SHADER := preload("res://assets/weather/halo.gdshader")
 ## The widest glow, as in the halo shader.
 const WIDEST_HALO := 4.0
 
@@ -202,7 +202,7 @@ func build() -> MeshInstance3D:
 static func contact_shadow(center: Vector3, radius: float) -> MeshInstance3D:
 	var kit := MeshKit.new()
 	kit.ground = true
-	return kit.tube(center + Vector3(0, 0.015, 0), center + Vector3(0, 0.022, 0), radius, radius, Color("0c0d10")).build()
+	return kit.tube(center + Vector3(0, 0.015, 0), center + Vector3(0, 0.022, 0), radius, radius, Color("3f3d3b")).build()
 
 
 static func ground_material() -> ShaderMaterial:

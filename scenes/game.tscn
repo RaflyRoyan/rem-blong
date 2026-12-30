@@ -8,8 +8,8 @@
 [ext_resource type="Script" path="res://scripts/view/screens.gd" id="9"]
 [ext_resource type="Script" path="res://scripts/view/audio.gd" id="10"]
 
-[ext_resource type="Shader" path="res://assets/night/sky.gdshader" id="7"]
-[ext_resource type="Script" path="res://scripts/view/night.gd" id="8"]
+[ext_resource type="Shader" path="res://assets/weather/sky.gdshader" id="7"]
+[ext_resource type="Script" path="res://scripts/view/weather_view.gd" id="8"]
 
 [sub_resource type="ShaderMaterial" id="SkyMaterial_1"]
 shader = ExtResource("7")
@@ -44,7 +44,7 @@ current = true
 [node name="Road" type="Node3D" parent="."]
 script = ExtResource("2")
 
-[node name="Night" type="Node3D" parent="."]
+[node name="WeatherView" type="Node3D" parent="."]
 script = ExtResource("8")
 
 [node name="Stage" type="Node3D" parent="."]

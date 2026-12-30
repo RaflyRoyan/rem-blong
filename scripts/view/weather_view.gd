@@ -1,9 +1,22 @@
-class_name Night
+class_name WeatherView
 extends Node3D
-## The rainy night around the rider: rain, the picture mirrored in the wet
-## road, and how much of it this phone can manage.
+## Shows the weather around the rider: the air, the rain, the picture
+## mirrored in the wet road, and how much of it this phone can manage.
 
-const RAIN := preload("res://assets/night/rain.gdshader")
+const RAIN := preload("res://assets/weather/rain.gdshader")
+
+## The colour of the air far away.
+const CLEAR_DAY := Color(0.72, 0.82, 0.9)
+const CLOUDY_DAY := Color(0.56, 0.6, 0.64)
+const CLEAR_NIGHT := Color(0.2, 0.185, 0.225)
+const CLOUDY_NIGHT := Color(0.33, 0.27, 0.235)
+const DUSK := Color(0.88, 0.52, 0.36)
+## Where the haze begins and ends, in metres.
+const CLEAR_VIEW := Vector2(28, 105)
+const CLOUDY_VIEW := Vector2(9, 88)
+## The mirror rests on a road drier than this.
+const DAMP := 0.12
+
 const DROPS := 650
 ## Left out of the mirror, like the ground itself.
 const RAIN_LAYER := 4
@@ -21,6 +34,8 @@ var quality := 0
 var _mirror: SubViewport
 var _eye: Camera3D
 var _slow_for := 0.0
+var _wet := 1.0
+var _drops: MeshInstance3D
 
 
 func _ready() -> void:
@@ -33,18 +48,44 @@ func _ready() -> void:
 	_mirror.add_child(_eye)
 	_eye.current = true
 	MeshKit.ground_material().set_shader_parameter("mirror", _mirror.get_texture())
-	add_child(_rain())
+	_drops = _rain()
+	add_child(_drops)
 	set_quality(0)
 
 
 func set_quality(level: int) -> void:
 	quality = clampi(level, 0, MIRROR_SCALES.size() - 1)
 	_slow_for = 0.0
-	var is_on: bool = MIRROR_SCALES[quality] > 0.0
-	_mirror.render_target_update_mode = SubViewport.UPDATE_ALWAYS if is_on else SubViewport.UPDATE_DISABLED
-	MeshKit.ground_material().set_shader_parameter("mirror_on", 1.0 if is_on else 0.0)
+	_show_mirror()
 	get_viewport().scaling_3d_scale = WORLD_SCALES[quality]
 	_fit()
+
+
+func show_weather(weather: Weather, environment: Environment) -> void:
+	var air := haze(weather)
+	RenderingServer.global_shader_parameter_set("weather", Vector4(weather.day, weather.cloud, weather.rain, weather.wet))
+	RenderingServer.global_shader_parameter_set("haze", Vector4(air.r, air.g, air.b, 1))
+	environment.fog_light_color = air
+	var view := CLEAR_VIEW.lerp(CLOUDY_VIEW, weather.cloud)
+	environment.fog_depth_begin = view.x
+	environment.fog_depth_end = view.y
+	_drops.visible = weather.rain > 0.0
+	_wet = weather.wet
+	_show_mirror()
+
+
+static func haze(weather: Weather) -> Color:
+	var night := CLEAR_NIGHT.lerp(CLOUDY_NIGHT, weather.cloud)
+	var noon := CLEAR_DAY.lerp(CLOUDY_DAY, weather.cloud)
+	var dusk := 4.0 * weather.day * (1.0 - weather.day) * (0.85 - 0.5 * weather.cloud)
+	return night.lerp(noon, weather.day).lerp(DUSK, dusk)
+
+
+## Drawing the street twice is only worth it while the road is wet.
+func _show_mirror() -> void:
+	var amount := smoothstep(0.0, DAMP, _wet) if MIRROR_SCALES[quality] > 0.0 else 0.0
+	_mirror.render_target_update_mode = SubViewport.UPDATE_ALWAYS if amount > 0.0 else SubViewport.UPDATE_DISABLED
+	MeshKit.ground_material().set_shader_parameter("mirror_on", amount)
 
 
 ## Call this after the camera has moved. The stage gives the slope of the road.

@@ -31,7 +31,7 @@ func test_every_plan_is_one_the_builder_knows(t) -> void:
 
 
 func test_lamps_stand_where_the_shader_lights_the_road(t) -> void:
-	var code := FileAccess.get_file_as_string("res://assets/night/night.gdshaderinc")
+	var code := FileAccess.get_file_as_string("res://assets/weather/light.gdshaderinc")
 	t.ok(code.contains("const vec2 LAMP = vec2(%.1f, %.1f);" % [Scenery.LAMP.x, Scenery.LAMP.y]))
 	t.ok(code.contains("const float LAMP_EVERY = 15.0;"))
 	for number in range(0, 300):
