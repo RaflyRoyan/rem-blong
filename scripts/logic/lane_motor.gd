@@ -14,6 +14,9 @@ var height := 0.0
 ## Under the kite there is nothing to jump off or duck behind.
 var flying := false
 
+## Seconds to the next lane.
+var lane_time := Tuning.LANE_TIME
+
 var _lane_left := 0
 var _pose_left := 0.0
 
@@ -47,7 +50,7 @@ func occupied_lane() -> int:
 
 func advance(delta: float) -> void:
 	var before := occupied_lane()
-	x = move_toward(x, lane * Tuning.LANE_WIDTH, Tuning.LANE_WIDTH / Tuning.LANE_TIME * delta)
+	x = move_toward(x, lane * Tuning.LANE_WIDTH, Tuning.LANE_WIDTH / lane_time * delta)
 	if occupied_lane() != before:
 		_lane_left = before
 	if pose == Pose.RIDING:

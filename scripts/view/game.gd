@@ -1,7 +1,7 @@
 extends Node3D
 ## Connects touch input, the run, the story scenes and their pictures.
 
-enum Phase { TITLE, INTRO, RUNNING, ENDING, ENDED, PAUSED }
+enum Phase { TITLE, INTRO, RUNNING, ENDING, ENDED, PAUSED, SHOP }
 
 const RESTART_DELAY := 0.7
 ## Coins picked up quickly after each other sound higher and higher, up
@@ -27,6 +27,8 @@ var _line := ""
 var _phase_time := 0.0
 var _tutorial: Tutorial
 var _is_record := false
+## Coins of this run that are already in the savings.
+var _banked := 0
 ## Seconds until the run goes on after a pause.
 var _resume_in := 0.0
 var _fov := GameCamera.FOV
@@ -50,6 +52,7 @@ func _ready() -> void:
 	_audio.set_enabled(save.sound_on)
 	_hud.pause_button.pressed.connect(_pause)
 	_screens.pressed.connect(_on_button)
+	_screens.shop.chosen.connect(_on_shop)
 	go_to(Phase.TITLE)
 
 
@@ -70,26 +73,32 @@ func go_to(next: Phase) -> void:
 		Phase.TITLE:
 			_reset()
 			_screens.show_title(save)
+		Phase.SHOP:
+			_audio.stop_voices()
+			_reset()
+			_screens.show_shop(save)
 		Phase.RUNNING:
 			if before == Phase.PAUSED:
 				_resume_in = Tuning.RESUME_TIME
 			else:
 				_reset()
 		Phase.PAUSED:
-			_keep_record()
+			_keep_result()
 			_screens.show_pause()
 		Phase.ENDING:
-			_keep_record()
+			_keep_result()
 			_line = _lecture.next()
 		Phase.ENDED:
 			_audio.stop_voices()
-			_screens.show_end(int(run.speed.distance), run.coins, save.best_distance, _is_record)
+			_screens.show_end(int(run.speed.distance), run.coins, save, _is_record)
 	_draw_phase(0.0)
 
 
 func _reset() -> void:
 	_tutorial = null if save.tutorial_seen else Tutorial.new()
 	run = RunState.new(ChunkPicker.new(randi(), ChunkLibrary.tutorial() if _tutorial else []))
+	Shop.equip(save, run)
+	_banked = 0
 	_is_record = false
 	_resume_in = 0.0
 	_fov = GameCamera.FOV
@@ -98,14 +107,17 @@ func _reset() -> void:
 	_audio.stop_voices()
 	_road.clear_thrown()
 	_road.run = run
+	_stage.player.set_bike(save.bike)
 	_stage.reset()
 
 
 ## Saved as soon as the ride stops, in case the app is closed after that.
-func _keep_record() -> void:
+func _keep_result() -> void:
 	if save.submit_distance(int(run.speed.distance)):
 		_is_record = true
-		save.save_data()
+	save.coins += run.coins - _banked
+	_banked = run.coins
+	save.save_data()
 
 
 func _process(delta: float) -> void:
@@ -188,6 +200,8 @@ func _handle(event: Dictionary) -> void:
 	match event.type:
 		"coin":
 			_take_coin()
+			if event.item.has("bonus"):
+				_hud.fly_coin(_camera.unproject_position(_stage.player.bike.global_position))
 		"smash":
 			_road.throw(event.item)
 			Input.vibrate_handheld(40)
@@ -223,6 +237,13 @@ func _draw_phase(delta: float) -> void:
 			_stage.player.ride(0.0)
 			_stage.chasers.visible = false
 			_stage.aim(_camera, Vector3(1.7, 1.35, -3.2), Vector3(0, 0.95, 0.6), 38)
+		Phase.SHOP:
+			# Turning on the spot, high in the picture, above the shelves.
+			_stage.player.ride(_phase_time * 1.5)
+			_stage.player.rotation.y = 2.1 + _phase_time * 0.7
+			_stage.player.position = Vector3(0, 0, -0.55).rotated(Vector3.UP, _stage.player.rotation.y)
+			_stage.chasers.visible = false
+			_stage.aim(_camera, Vector3(0.6, 2.0, -8.5), Vector3(0, -1.75, 0), 38)
 		Phase.INTRO:
 			_stage.chasers.visible = true
 			Intro.show(_stage, _camera, _caption, _phase_time)
@@ -282,6 +303,28 @@ func _go_back() -> void:
 			go_to(Phase.TITLE)
 
 
+## Buys, uses or only shows what was touched in the shop.
+func _on_shop(action: String, thing: String) -> void:
+	var news := ""
+	var shown := save.bike
+	if action != "look" and Shop.buy(save, thing):
+		_audio.play("beli")
+		news = "Terbeli!"
+		shown = save.bike
+	elif action == "bike" and Shop.ride(save, thing):
+		shown = thing
+	else:
+		var price := Shop.price(save, thing)
+		if action != "look" and price > save.coins:
+			news = "Koin kurang Rp %d" % (price - save.coins)
+		if Shop.BIKES.has(thing):
+			shown = thing
+	save.save_data()
+	_stage.player.set_bike(shown)
+	_screens.shop.news.text = news
+	_screens.shop.sync(save, shown)
+
+
 func _on_button(action: String) -> void:
 	match action:
 		"sound":
@@ -289,6 +332,9 @@ func _on_button(action: String) -> void:
 			save.save_data()
 			_audio.set_enabled(save.sound_on)
 			_screens.show_title(save)
+		"shop":
+			if phase == Phase.TITLE or _phase_time >= RESTART_DELAY:
+				go_to(Phase.SHOP)
 		"story":
 			go_to(Phase.INTRO)
 		"resume":

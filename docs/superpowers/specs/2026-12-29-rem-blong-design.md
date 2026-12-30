@@ -101,7 +101,31 @@ Ditambahkan 29 Desember 2026 atas permintaan pemilik. Semua item langsung bekerj
 - Koin memercik saat diambil, terbang ke angka "Rp", dan bunyinya naik jika diambil beruntun.
 
 ### Skor
-Skor adalah jarak dalam meter. Koin rupiah dihitung terpisah dan hanya menjadi angka di versi ini. Rekor jarak tersimpan di HP.
+Skor adalah jarak dalam meter. Rekor jarak tersimpan di HP.
+
+### Tabungan dan warung
+Ditambahkan 30 Desember 2026.
+
+- Koin masuk tabungan saat permainan selesai atau dijeda, masing-masing hanya sekali.
+- Warung dibuka dari layar judul atau layar kalah. Tidak ada pembelian dengan uang asli.
+- Setiap item punya 3 tingkat: Rp 75, Rp 150, Rp 300.
+
+| Item | Awal | 1 | 2 | 3 |
+|---|---|---|---|---|
+| Magnet | 8 dtk | 10 | 12 | 15 |
+| Gorengan | 6 dtk | 8 | 10 | 12 |
+| Jamu kuat | 4 dtk | 5 | 6 | 7 |
+| Layang-layang | 6,5 dtk | 7 | 7,5 | 8 |
+| Helm (kebal setelah kena) | 1 dtk | 1,5 | 2 | 2, tahan 2 benturan |
+
+| Sepeda | Harga | Kelebihan |
+|---|---|---|
+| Sepeda lama | Gratis | - |
+| Sepeda mini | Rp 200 | Bonus 1 koin tiap 5 koin |
+| BMX | Rp 500 | Pindah jalur 20% lebih cepat |
+| Sepeda gunung | Rp 1.000 | Jarak warga pulih 50% lebih cepat |
+
+Tidak ada sepeda yang lebih kencang, karena lebih cepat berarti lebih susah.
 
 ## 5. Rintangan
 
@@ -121,7 +145,7 @@ Skor adalah jarak dalam meter. Koin rupiah dihitung terpisah dan hanya menjadi a
 
 Lemparan warga: pelempar berteriak 2 detik sebelumnya dan melempar 1,1 detik sebelumnya, ke jalur yang sedang dituju Bejo saat itu. Barangnya tidak mengejar. Tidak ada tanda jalur sasaran di jalan; pemain membaca ayunan tangan dan arah terbang barangnya. Mulai 2.000 m dua warga bisa melempar bergantian.
 
-Tiga rintangan terakhir ditambahkan 30 Desember 2026. Jalur di sisi datangnya kendaraan selalu aman. Klakson dan tanda "!" di tepi layar muncul 1,6 detik sebelumnya. Rintangan ini tidak pernah muncul dua kali berturut-turut, dan lebih sering setelah 2.000 m.
+Portal otomatis dan dua kendaraan yang menyeberang ditambahkan 30 Desember 2026. Jalur di sisi datangnya kendaraan selalu aman. Klakson dan tanda "!" di tepi layar muncul 1,6 detik sebelumnya. Rintangan ini tidak pernah muncul dua kali berturut-turut, dan lebih sering setelah 2.000 m.
 
 Kemacetan di jalan raya memakai aturan angkot, dengan beberapa mobil dan angkot diam berjajar dan menyisakan celah.
 

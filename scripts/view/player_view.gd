@@ -39,6 +39,16 @@ func _ready() -> void:
 	add_child(extras)
 
 
+## Puts Bejo on another bike.
+func set_bike(kind: String) -> void:
+	if bike.kind == kind:
+		return
+	bike.free()
+	bike = Bike.new(kind)
+	_tilt.add_child(bike)
+	MeshKit.cast_shadows(bike)
+
+
 ## Used for blinking.
 func show_body(shown: bool) -> void:
 	_tilt.visible = shown

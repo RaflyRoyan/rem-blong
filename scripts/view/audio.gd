@@ -11,7 +11,7 @@ const EFFECTS := {
 	"teriak_sandal": -6.0, "teriak_air": -6.0, "teriak_panci": -6.0,
 	"lempar": -11.0, "siram": -8.0, "lempar_panci": -9.0, "plak": -5.0, "klontang": -6.0,
 	"helm": -8.0, "magnet": -11.0, "gorengan": -6.0, "jamu": -9.0, "layangan": -8.0,
-	"helm_off": -5.0, "smash": -4.0,
+	"helm_off": -5.0, "beli": -8.0, "smash": -4.0,
 }
 ## Spoken lines. They stop when their scene is left.
 const VOICES := {

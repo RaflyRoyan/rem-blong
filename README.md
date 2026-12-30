@@ -55,6 +55,16 @@ Lubang, polisi tidur, lemparan, dan senggolan dari samping membuat warga mendeka
 | Gorengan | Warga sibuk jajan selama 6 detik |
 | Jamu kuat | Melaju 1,5 kali lebih cepat dan kebal selama 4 detik; mobil yang ditabrak terpental |
 
+Koin masuk tabungan, lalu bisa dibelanjakan di warung. Setiap item punya tiga tingkat upgrade agar bekerja lebih lama. Ada juga tiga sepeda baru:
+
+| Sepeda | Harga | Kelebihan |
+|---|---|---|
+| Sepeda mini | Rp 200 | Bonus 1 koin tiap 5 koin |
+| BMX | Rp 500 | Pindah jalur 20% lebih cepat |
+| Sepeda gunung | Rp 1.000 | Setelah oleng, warga tertinggal 50% lebih cepat |
+
+Semuanya memakai koin game, tanpa uang asli. Remnya tetap blong.
+
 ## Yang menarik di balik layar
 
 **Jalan acak yang selalu bisa dilewati.** Jalan disusun acak dari 26 potongan buatan tangan. [`fairness.gd`](scripts/logic/fairness.gd) memeriksa bahwa selalu ada jalur lolos dan cukup waktu untuk mencapainya. Uji otomatis menjalankan pemeriksaan ini pada 200 jalan acak, masing-masing 3 km.
@@ -77,7 +87,7 @@ Lubang, polisi tidur, lemparan, dan senggolan dari samping membuat warga mendeka
 
 - Godot 4.8 dan GDScript, dengan renderer Compatibility agar bisa berjalan di lebih banyak HP
 - Node.js untuk membuat tokoh dan suara
-- 168 uji otomatis
+- 180 uji otomatis
 - Bermain tanpa internet; satu-satunya izin yang diminta adalah getar
 
 ## Menjalankan

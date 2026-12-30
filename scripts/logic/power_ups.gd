@@ -15,14 +15,22 @@ const GRACE := 1.0
 
 ## Set while the kite carries the rider: the time of all items stands still.
 var paused := false
+## Better ones can be bought in the shop.
+var times := TIMES.duplicate()
+var helmet_grace := GRACE
+## How many blows a new helmet takes.
+var blows := 1
 
 var _left := {}
 var _grace := 0.0
 var _boost := 0.0
+var _blows_left := 0
 
 
 func take(kind: String) -> void:
-	_left[kind] = TIMES.get(kind, INF)
+	_left[kind] = times.get(kind, INF)
+	if kind == "helm":
+		_blows_left = blows
 
 
 func advance(delta: float) -> void:
@@ -46,7 +54,7 @@ func is_active(kind: String) -> bool:
 
 ## What is left of an item, from 1 to 0.
 func left(kind: String) -> float:
-	return clampf(_left.get(kind, 0.0) / TIMES.get(kind, 1.0), 0.0, 1.0)
+	return clampf(_left.get(kind, 0.0) / times.get(kind, 1.0), 0.0, 1.0)
 
 
 func seconds_left(kind: String) -> float:
@@ -67,9 +75,17 @@ func is_safety_ending() -> bool:
 	return _grace > 0.0 and not is_active("jamu")
 
 
+## Blows the rider can still take.
+func helmets() -> int:
+	return _blows_left if is_active("helm") else 0
+
+
 ## Returns true when a helmet took the blow.
 func use_helmet() -> bool:
-	if not _left.erase("helm"):
+	if not is_active("helm"):
 		return false
-	_grace = GRACE
+	_blows_left -= 1
+	if _blows_left <= 0:
+		_left.erase("helm")
+	_grace = helmet_grace
 	return true

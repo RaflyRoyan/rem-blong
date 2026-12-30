@@ -23,6 +23,8 @@ var motor := LaneMotor.new()
 var powers := PowerUps.new()
 var flight := Flight.new()
 var coins := 0
+## With the basket every so many coins bring one more. 0 is never.
+var bonus_every := 0
 var obstacles: Array = []
 var pickups: Array = []
 ## Where side streets begin.
@@ -36,6 +38,7 @@ var _parts: Array = []
 var _picker: ChunkPicker
 var _filled := Tuning.LEAD_IN
 var _last_horn := -INF
+var _picked_up := 0
 
 
 ## Without a picker the road stays empty and flat.
@@ -203,6 +206,10 @@ func _collect(from: float, events: Array) -> void:
 		item.taken = true
 		if item.kind == "coin":
 			coins += 1
+			_picked_up += 1
+			if bonus_every > 0 and _picked_up % bonus_every == 0:
+				coins += 1
+				item.bonus = true
 		elif item.kind == Flight.KIND:
 			_take_off()
 			events.append({"type": item.kind, "item": item})

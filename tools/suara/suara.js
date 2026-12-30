@@ -166,6 +166,14 @@ function plak() {
   return to;
 }
 
+/** Money changes hands. */
+function beli() {
+  const to = silence(0.9);
+  hiss(to, 0, 0.06, 1.4, 2600, 1, t => Math.exp(-t / 0.012));
+  [[0.05, 1046.5], [0.14, 1318.5], [0.23, 1568], [0.32, 2093]].forEach(([at, f]) => ring(to, at, 0.4, [[f, 1], [f * 2, 0.35], [f * 4.1, 0.15]], 0.12));
+  return to;
+}
+
 function helm() {
   const to = silence(0.45);
   thud(to, 0, 0.9, 520, 260, 0.03);
@@ -420,7 +428,7 @@ function save(name, sides, quality) {
   console.log(`${name}: ${(sides[0].length / RATE).toFixed(2)} s`);
 }
 
-const SOUNDS = { rain, chain, coin, splash, stumble, crash, horn, horn_motor, portal_rests, lempar, siram, klontang, lempar_panci, plak, teriak_sandal, teriak_air, teriak_panci, helm, helm_off, magnet, gorengan, jamu, layangan, smash, crowd, bubar, satu_lagi, kena, marah, ...alone, music };
+const SOUNDS = { rain, chain, coin, splash, stumble, crash, horn, horn_motor, portal_rests, lempar, siram, klontang, lempar_panci, plak, teriak_sandal, teriak_air, teriak_panci, beli, helm, helm_off, magnet, gorengan, jamu, layangan, smash, crowd, bubar, satu_lagi, kena, marah, ...alone, music };
 const wanted = process.argv.slice(2);
 for (const [name, make] of Object.entries(SOUNDS)) {
   if (wanted.length && !wanted.includes(name)) continue;

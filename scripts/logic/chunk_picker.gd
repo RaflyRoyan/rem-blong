@@ -11,7 +11,8 @@ const PICKUP_CLEARANCE := 6.0
 ## A kite needs this much empty road to lift the rider.
 const TAKE_OFF_ROOM := 19.0
 ## No other item lies this close behind a kite, for the rider to fly over.
-const FLOWN_OVER := 195.0
+## Long enough for the best kite.
+const FLOWN_OVER := 215.0
 
 var _rng := RandomNumberGenerator.new()
 var _first: Array

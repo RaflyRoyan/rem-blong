@@ -24,6 +24,9 @@ const COINS_IN_ROW := 7
 ## Seconds to move to the next lane between two rows.
 const TURN_TIME := 0.42
 
+## A better kite flies longer.
+var time := TIME
+
 var _from := 0.0
 var _here := 0.0
 var _to := -INF
@@ -34,7 +37,7 @@ func start(distance: float, speed: float) -> void:
 	_from = distance
 	_here = distance
 	_speed = speed
-	_to = distance + TIME * speed
+	_to = distance + time * speed
 
 
 func move_to(distance: float) -> void:
@@ -68,7 +71,7 @@ func seconds_left() -> float:
 
 ## What is left of the flight, from 1 to 0.
 func left() -> float:
-	return seconds_left() / TIME
+	return seconds_left() / time
 
 
 ## Where nothing may stand in the way, as Vector2(from, to).

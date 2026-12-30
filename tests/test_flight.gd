@@ -153,7 +153,7 @@ func test_a_kite_waits_every_kilometre_with_room_to_take_off(t) -> void:
 			var kite: Dictionary = kites[i]
 			t.ok(absf(kite.z - 1000.0 * (i + 1)) < 200.0, "seed %d: kite at %d m" % [rng_seed, kite.z])
 			for z: float in others:
-				t.ok(z < kite.z or z > kite.z + 170.0, "seed %d: item at %d m under the kite of %d m" % [rng_seed, z, kite.z])
+				t.ok(z < kite.z or z > kite.z + 177.0, "seed %d: item at %d m under the kite of %d m" % [rng_seed, z, kite.z])
 			for item in things:
 				if item.lane == kite.lane or ObstacleRules.is_full_width(item.kind):
 					t.ok(item.z < kite.z or item.z >= kite.z + ChunkPicker.TAKE_OFF_ROOM, "seed %d" % rng_seed)
