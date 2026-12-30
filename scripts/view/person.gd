@@ -28,6 +28,9 @@ var legs: Array[Node3D] = []
 var shins: Array[Node3D] = []
 var feet: Array[Node3D] = []
 
+## What is in the right hand, if anything.
+var prop: Node3D
+
 var _material: ShaderMaterial = MATERIAL
 var _calm: MeshInstance3D
 var _shout: MeshInstance3D
@@ -139,6 +142,23 @@ func scold(time: float) -> void:
 	stand(time)
 	_raise_right_arm(time)
 	talk(time)
+
+
+## Throws what is in the right hand, or empties a bucket held in both. Since
+## is in seconds after letting go, and negative before.
+func toss(since: float, both_hands := false) -> void:
+	stand(since)
+	var back := smoothstep(-0.5, -0.1, since)
+	var forth := smoothstep(-0.03, 0.14, since) * (1.0 - smoothstep(0.7, 1.0, since))
+	torso.rotation.x = lerpf(0.2 * back, -0.45, forth)
+	if both_hands:
+		for i in 2:
+			arms[i].rotation = Vector3(lerpf(lerpf(0.6 + 0.1 * sin(since * 14.0), -0.3, back), 1.9, forth), 0, SIDES[i] * -0.12)
+			forearms[i].rotation.x = lerpf(0.5, 0.1, forth)
+	else:
+		arms[1].rotation = Vector3(lerpf(lerpf(2.5 + sin(since * 14.0) * 0.35, 3.6, back), 0.9, forth), 0, 0.25)
+		forearms[1].rotation.x = lerpf(0.4 + 0.5 * back, 0.1, forth)
+	talk(since)
 
 
 ## Points straight ahead.
@@ -271,9 +291,9 @@ func _wear(joint: Node3D, mesh: Mesh) -> MeshInstance3D:
 	return node
 
 
-func _build_prop(prop: String) -> void:
+func _build_prop(kind: String) -> void:
 	var kit := MeshKit.new()
-	match prop:
+	match kind:
 		"sapu":
 			kit.tube(Vector3(0, 0, 0.35), Vector3(0, 0, -0.75), 0.02, 0.02, Color("b9854a"))
 			kit.tube(Vector3(0, 0, -0.72), Vector3(0, 0, -0.84), 0.05, 0.09, Color("c0392b"), 0.6)
@@ -285,4 +305,9 @@ func _build_prop(prop: String) -> void:
 			kit.tube(Vector3(0, 0, 0.02), Vector3(0, 0, -0.24), 0.018, 0.018, Color("2b2b30"))
 			kit.tube(Vector3(0, -0.08, -0.4), Vector3(0, 0.09, -0.4), 0.17, 0.18, Color("c9ced6"))
 			kit.tube(Vector3(0, 0.085, -0.4), Vector3(0, 0.1, -0.4), 0.15, 0.15, Color("6d737d"))
-	hands[1].add_child(kit.build())
+		"ember":
+			kit.tube(Vector3(-0.2, -0.42, 0), Vector3(-0.2, -0.08, 0), 0.15, 0.21, Color("2f7fd8"))
+			kit.tube(Vector3(-0.2, -0.1, 0), Vector3(-0.2, -0.06, 0), 0.225, 0.225, Color("f6f3ea"))
+			kit.tube(Vector3(-0.2, -0.07, 0), Vector3(-0.2, -0.05, 0), 0.19, 0.19, Color("9fd4ea"))
+	prop = kit.build()
+	hands[1].add_child(prop)

@@ -68,5 +68,11 @@ const PORTAL_RESTS_AT := 1.0
 ## Whoever comes out of a side street honks this many seconds ahead.
 const CROSSING_WARNING := 1.6
 
+## Throwing neighbours join in here. They shout and let go this many
+## seconds ahead, and what they throw does not follow the rider after that.
+const THROWS_FROM := 400.0
+const SHOUT_TIME := 2.0
+const THROW_TIME := 1.1
+
 ## A sudden pothole breaks open this many seconds before the bike arrives.
 const HOLE_OPENS_AT := 0.8

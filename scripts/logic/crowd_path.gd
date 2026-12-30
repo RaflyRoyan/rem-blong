@@ -48,6 +48,10 @@ static func hop(obstacles: Array, place: float, x: float, speed: float) -> float
 		match item.kind:
 			ObstacleRules.Kind.POTHOLE, ObstacleRules.Kind.PUDDLE, ObstacleRules.Kind.PUDDLE_HOLE:
 				share = smoothstep(1.4, 1.0, absf(x - item.lane * Tuning.LANE_WIDTH))
+			ObstacleRules.Kind.THROWN_POT:
+				if not item.has("heard") or item.has("met"):
+					continue
+				share = smoothstep(1.0, 0.6, absf(x - item.lane * Tuning.LANE_WIDTH))
 			ObstacleRules.Kind.SPEED_BUMP, ObstacleRules.Kind.PORTAL_LOW:
 				pass
 			_:

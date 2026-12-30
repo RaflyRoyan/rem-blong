@@ -32,6 +32,11 @@ static func all() -> Array:
 		_moving("gang_palang_bawah", K.PORTAL_LOW),
 		_crossing("gang_simpang", "gang", K.CROSSING_MOTOR, 0),
 		_crossing("gang_simpang_jauh", "gang", K.CROSSING_MOTOR, 1),
+		_throwing("gang_lempar_sandal", [_thrown(K.THROWN_SANDAL, 20, 1)], _coins(0, 26)),
+		_throwing("gang_lempar_air", [_thrown(K.THROWN_WATER, 20, 1)], _coins(-1, 26)),
+		_throwing("gang_lempar_panci", [_thrown(K.THROWN_POT, 20, 1)], _coins(0, 6)),
+		_throwing("gang_lempar_dua", [_thrown(K.THROWN_SANDAL, 4, 1), _thrown(K.THROWN_POT, 36, -1)],
+				_coins(0, 16)),
 		_chunk("jalan_ngetem", "jalan", 1, 0,
 				[_at(K.ANGKOT, -1, 10), _at(K.CAR, 1, 32)], _coins(0, 16)),
 		_chunk("jalan_padat", "jalan", 1, 0,
@@ -82,6 +87,20 @@ static func _crossing(id: String, setting: String, kind: K, lane: int) -> Dictio
 	chunk.from = Tuning.CROSSING_FROM
 	chunk.crossing = CROSSING
 	return chunk
+
+
+## Neighbours beside the road. The lane is where the rider will be.
+static func _throwing(id: String, obstacles: Array, pickups: Array) -> Dictionary:
+	var is_pair := obstacles.size() > 1
+	var chunk := _chunk(id, "gang", 3 if is_pair else 2, 0, obstacles, pickups)
+	chunk.from = Tuning.CROWDED_FROM if is_pair else Tuning.THROWS_FROM
+	return chunk
+
+
+static func _thrown(kind: K, z: float, way: int) -> Dictionary:
+	var item := _at(kind, 0, z)
+	item.way = way
+	return item
 
 
 static func _chunk(id: String, setting: String, difficulty: int, slope: int,

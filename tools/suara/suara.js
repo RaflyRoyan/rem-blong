@@ -128,6 +128,44 @@ function portal_rests() {
   return to;
 }
 
+/** Something light flies past. */
+function lempar() {
+  const to = silence(0.45);
+  hiss(to, 0, 0.4, 1.4, t => mix(500, 1700, step(0, 0.16, t)) - 900 * step(0.16, 0.4, t), 1.6, t => step(0, 0.1, t) * step(0.4, 0.12, t));
+  return to;
+}
+/** A bucket is emptied, and the water lands on the road. */
+function siram() {
+  const to = silence(1.5);
+  hiss(to, 0, 0.5, 0.9, t => mix(500, 1500, t / 0.5), 0.8, t => step(0, 0.12, t) * step(0.5, 0.2, t));
+  hiss(to, 1, 0.45, 1.3, t => mix(2600, 900, t / 0.45), 0.7, t => step(0, 0.02, t) * Math.exp(-t / 0.11));
+  return to;
+}
+const PAN = [[830, 1], [1390, 0.8], [2270, 0.6], [3510, 0.4]];
+function klontang() {
+  const to = silence(0.9);
+  [[0, 1], [0.16, 0.55], [0.27, 0.35], [0.35, 0.2]].forEach(([at, loud], i) => {
+    thud(to, at, 0.4 * loud, 420, 200, 0.02);
+    ring(to, at, 0.6 * loud, PAN.map(([f, size]) => [f * (1 + 0.03 * i), size]), 0.09);
+  });
+  return to;
+}
+/** The pan flies, hits the road and rolls on. */
+function lempar_panci() {
+  const to = silence(1.4);
+  lempar().forEach((v, i) => to[i] += v * 0.6);
+  const at = Math.round(0.6 * RATE);
+  klontang().slice(0, to.length - at).forEach((v, i) => to[at + i] += v);
+  return to;
+}
+/** Rubber on a back. */
+function plak() {
+  const to = silence(0.3);
+  hiss(to, 0, 0.12, 2.4, 1300, 0.7, t => step(0, 0.001, t) * Math.exp(-t / 0.018));
+  thud(to, 0, 0.8, 330, 130, 0.035);
+  return to;
+}
+
 function helm() {
   const to = silence(0.45);
   thud(to, 0, 0.9, 520, 260, 0.03);
@@ -248,6 +286,9 @@ const bubar = () => together(2.7, [['sekar-1', 'bubar', 0], ['agus-1', 'bubar', 
 const satu_lagi = () => together(2.1, [['sekar-1', 'satu_lagi', 0], ['agus-1', 'satu_lagi', 0.12], ['wulan-1', 'satu_lagi', 0.2], ['bowo-1', 'kejar', 0.35]]);
 const kena = () => together(1.6, [['agus-1', 'kena', 0], ['bowo-1', 'kena', 0.12]]);
 const marah = () => together(3.4, [['wulan-1', 'sini', 0], ['sekar-1', 'awas', 0.7], ['bowo-1', 'kena', 1.5]]);
+const teriak_sandal = () => echo(line('agus-1', 'tangkap'));
+const teriak_air = () => echo(line('sekar-1', 'awas'));
+const teriak_panci = () => echo(line('wulan-1', 'sini'));
 
 const alone = {};
 for (const name of Object.keys(LINES['bejo-1'])) alone['bejo_' + name] = () => line('bejo-1', name);
@@ -379,7 +420,7 @@ function save(name, sides, quality) {
   console.log(`${name}: ${(sides[0].length / RATE).toFixed(2)} s`);
 }
 
-const SOUNDS = { rain, chain, coin, splash, stumble, crash, horn, horn_motor, portal_rests, helm, helm_off, magnet, gorengan, jamu, layangan, smash, crowd, bubar, satu_lagi, kena, marah, ...alone, music };
+const SOUNDS = { rain, chain, coin, splash, stumble, crash, horn, horn_motor, portal_rests, lempar, siram, klontang, lempar_panci, plak, teriak_sandal, teriak_air, teriak_panci, helm, helm_off, magnet, gorengan, jamu, layangan, smash, crowd, bubar, satu_lagi, kena, marah, ...alone, music };
 const wanted = process.argv.slice(2);
 for (const [name, make] of Object.entries(SOUNDS)) {
   if (wanted.length && !wanted.includes(name)) continue;

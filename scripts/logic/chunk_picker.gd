@@ -73,10 +73,13 @@ func _pick(at_distance: float) -> Dictionary:
 		hardest = 3
 	elif at_distance >= Tuning.MEDIUM_FROM:
 		hardest = 2
+	# The special pieces leave little room for a kite.
+	var kite_is_due := at_distance + 2.0 * Tuning.CHUNK_LENGTH > _next_kite
 	var choices := ChunkLibrary.all().filter(func(chunk: Dictionary) -> bool:
 		return (chunk.setting == setting and chunk.id != _last_id
 				and chunk.difficulty >= easiest and chunk.difficulty <= hardest
-				and not (_was_special and chunk.has("from")) and at_distance >= chunk.get("from", 0.0)))
+				and not (_was_special and chunk.has("from")) and at_distance >= chunk.get("from", 0.0)
+				and not (kite_is_due and chunk.has("from"))))
 	if at_distance >= Tuning.CROWDED_FROM:
 		choices += choices.filter(func(chunk: Dictionary) -> bool: return chunk.has("from"))
 	return choices[_rng.randi_range(0, choices.size() - 1)]
@@ -117,7 +120,7 @@ func _add_pickup(chunk: Dictionary, kind: String, room := PICKUP_CLEARANCE) -> b
 
 func _is_clear(chunk: Dictionary, lane: int, z: float, room: float) -> bool:
 	for item in chunk.obstacles:
-		if ObstacleRules.covers(item, lane):
+		if item.kind in ObstacleRules.THROWN or ObstacleRules.covers(item, lane):
 			var end: float = item.z + ObstacleRules.length_of(item.kind)
 			if z > item.z - room and z < end + PICKUP_CLEARANCE:
 				return false

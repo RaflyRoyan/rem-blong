@@ -51,9 +51,9 @@ func test_library_is_fair_and_uses_everything(t) -> void:
 			t.ok(item.z >= 0 and item.z + ObstacleRules.length_of(item.kind) <= Tuning.CHUNK_LENGTH, chunk.id)
 			if ObstacleRules.is_full_width(item.kind):
 				t.eq(chunk.obstacles.size(), 1)
-	t.eq(count, {"gang": 12, "jalan": 10})
+	t.eq(count, {"gang": 16, "jalan": 10})
 	t.eq(kinds.size(), K.size())
-	t.eq(ids.size(), 22)
+	t.eq(ids.size(), 26)
 
 
 func test_library_covers_every_setting_need(t) -> void:

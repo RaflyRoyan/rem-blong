@@ -32,6 +32,9 @@ var _thrown: Array = []
 
 
 func _ready() -> void:
+	# Made early, so the ride does not stutter when the first one comes.
+	for model: String in Cast.PELEMPAR:
+		_borrow(model).visible = false
 	for setting: String in ["gang", "jalan"]:
 		_slabs[setting] = []
 		for i in SLAB_COUNT:
@@ -136,7 +139,7 @@ func pitch_at(distance: float) -> float:
 func _place(node: Node3D, item: Dictionary) -> void:
 	node.visible = true
 	var x := 0.0
-	var is_centred: bool = item.kind is int and (ObstacleRules.is_full_width(item.kind) or item.kind in ObstacleRules.CROSSING)
+	var is_centred: bool = item.kind is int and (ObstacleRules.is_full_width(item.kind) or item.kind in ObstacleRules.CROSSING or item.kind in ObstacleRules.THROWN)
 	if not is_centred:
 		x = item.lane * Tuning.LANE_WIDTH
 	node.position = Vector3(x, surface_at(item.z), -item.z)

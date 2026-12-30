@@ -8,6 +8,12 @@ const RESTART_DELAY := 0.7
 ## these steps in semitones.
 const COIN_STEPS := [0, 2, 4, 5, 7, 9, 11, 12]
 const COIN_STREAK_TIME := 0.6
+## What it sounds like when something thrown hits Bejo.
+const HITS := {
+	ObstacleRules.Kind.THROWN_SANDAL: "plak",
+	ObstacleRules.Kind.THROWN_WATER: "splash",
+	ObstacleRules.Kind.THROWN_POT: "klontang",
+}
 
 var phase := Phase.TITLE
 var run: RunState
@@ -174,6 +180,11 @@ func _mix(delta: float) -> void:
 func _handle(event: Dictionary) -> void:
 	if event.type in Audio.EFFECTS and event.type != "coin":
 		_audio.play(event.type)
+	if event.type in ["stumble", "helm_off", "bounced", "caught"] and event.item.kind in HITS:
+		if event.type != "caught":
+			_audio.play(HITS[event.item.kind])
+		if event.item.kind == ObstacleRules.Kind.THROWN_WATER and event.type != "bounced":
+			_stage.player.extras.soak()
 	match event.type:
 		"coin":
 			_take_coin()

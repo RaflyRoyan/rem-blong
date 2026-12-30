@@ -82,7 +82,7 @@ func test_they_come_late_never_twice_in_a_row_and_more_often_later(t) -> void:
 			var special: bool = part.chunk.has("from")
 			t.ok(not (special and was))
 			was = special
-			if special:
+			if special and part.chunk.obstacles[0].kind not in ObstacleRules.THROWN:
 				ids[part.chunk.id] = true
 				t.ok(at >= (1200.0 if part.chunk.has("crossing") else 900.0))
 				early += int(at >= 1200.0 and at < 2000.0)

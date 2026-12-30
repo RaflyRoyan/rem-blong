@@ -23,7 +23,9 @@ static func required_gap(prev_row: Array, next_row: Array) -> float:
 			var move := Tuning.REACT_TIME + Tuning.LANE_TIME * absi(to - from)
 			best = minf(best, maxf(move, _cost(next_row, to)))
 		worst = maxf(worst, best)
-	if _needs_room(prev_row) or _needs_room(next_row):
+	if _is_thrown(prev_row) and _is_thrown(next_row):
+		worst = maxf(worst, Tuning.THROW_TIME)
+	elif _needs_room(prev_row) or _needs_room(next_row):
 		worst = maxf(worst, Tuning.FULL_WIDTH_GAP)
 	return worst
 
@@ -74,4 +76,9 @@ static func _cost(row: Array, lane: int) -> float:
 
 ## These take longer to read than something that stands in one lane.
 static func _needs_room(row: Array) -> bool:
-	return row.any(func(item): return ObstacleRules.is_full_width(item.kind) or item.kind in ObstacleRules.CROSSING)
+	return row.any(func(item): return ObstacleRules.is_full_width(item.kind) or item.kind in ObstacleRules.CROSSING) or _is_thrown(row)
+
+
+## Thrown at the lane the rider is in, so any other lane is a way out.
+static func _is_thrown(row: Array) -> bool:
+	return row.any(func(item): return item.kind in ObstacleRules.THROWN)

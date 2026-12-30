@@ -41,7 +41,11 @@ Kalau tertangkap, ia dijewer lalu diceramahi Pak RT.
 
 Sepeda tidak pernah bisa berhenti.
 
-Menabrak mobil atau portal langsung mengakhiri permainan. Mulai 900 m ada portal yang palangnya naik-turun, jadi pemain harus memilih menunduk atau melompat. Mulai 1.200 m ada persimpangan tempat motor dan mobil tiba-tiba menyeberang. Lubang, polisi tidur, dan senggolan dari samping membuat warga mendekat 8 meter. Dua kali berdekatan berarti tertangkap.
+Menabrak mobil atau portal langsung mengakhiri permainan. Mulai 900 m ada portal yang palangnya naik-turun, jadi pemain harus memilih menunduk atau melompat. Mulai 1.200 m ada persimpangan tempat motor dan mobil tiba-tiba menyeberang.
+
+Di gang, mulai 400 m, warga di pinggir jalan ikut melempar. Mereka berteriak dulu, lalu membidik jalur yang sedang dituju Bejo. Sandal bisa ditunduki, panci bisa dilompati, dan air cucian hanya bisa dihindari dengan pindah jalur. Lewat 2.000 m, dua warga bisa melempar bergantian dari kiri dan kanan.
+
+Lubang, polisi tidur, lemparan, dan senggolan dari samping membuat warga mendekat 8 meter. Dua kali berdekatan berarti tertangkap.
 
 | Item | Efek |
 |---|---|
@@ -53,7 +57,7 @@ Menabrak mobil atau portal langsung mengakhiri permainan. Mulai 900 m ada portal
 
 ## Yang menarik di balik layar
 
-**Jalan acak yang selalu bisa dilewati.** Jalan disusun acak dari 16 potongan buatan tangan. [`fairness.gd`](scripts/logic/fairness.gd) memeriksa bahwa selalu ada jalur lolos dan cukup waktu untuk mencapainya. Uji otomatis menjalankan pemeriksaan ini pada 200 jalan acak, masing-masing 3 km.
+**Jalan acak yang selalu bisa dilewati.** Jalan disusun acak dari 26 potongan buatan tangan. [`fairness.gd`](scripts/logic/fairness.gd) memeriksa bahwa selalu ada jalur lolos dan cukup waktu untuk mencapainya. Uji otomatis menjalankan pemeriksaan ini pada 200 jalan acak, masing-masing 3 km.
 
 **Aturan main terpisah dari tampilan.** Kecepatan, tabrakan, item, dan jarak warga ada di [`scripts/logic`](scripts/logic) dan berjalan tanpa grafis. Satu permainan penuh bisa disimulasikan di dalam uji.
 
@@ -73,7 +77,7 @@ Menabrak mobil atau portal langsung mengakhiri permainan. Mulai 900 m ada portal
 
 - Godot 4.8 dan GDScript, dengan renderer Compatibility agar bisa berjalan di lebih banyak HP
 - Node.js untuk membuat tokoh dan suara
-- 158 uji otomatis
+- 168 uji otomatis
 - Bermain tanpa internet; satu-satunya izin yang diminta adalah getar
 
 ## Menjalankan

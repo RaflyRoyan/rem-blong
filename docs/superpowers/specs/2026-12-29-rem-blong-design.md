@@ -115,6 +115,11 @@ Skor adalah jarak dalam meter. Koin rupiah dihitung terpisah dan hanya menjadi a
 | Portal otomatis (mulai 900 m) | 3 jalur | Palang naik-turun dan berhenti 1 detik sebelum Bejo tiba. Berhenti di atas: nunduk. Berhenti di bawah: lompat | Tamat |
 | Motor menyeberang (mulai 1.200 m) | 1 jalur | Pindah | Tamat |
 | Mobil menyeberang di jalan raya (mulai 1.200 m) | 2 jalur | Pindah ke jalur sisi datangnya | Tamat |
+| Sandal terbang (gang, mulai 400 m) | 1 jalur | Pindah jalur atau nunduk | Oleng |
+| Air cucian (gang, mulai 400 m) | 1 jalur | Pindah jalur | Oleng, Bejo basah sebentar |
+| Panci (gang, mulai 400 m) | 1 jalur | Pindah jalur atau lompat | Oleng |
+
+Lemparan warga: pelempar berteriak 2 detik sebelumnya dan melempar 1,1 detik sebelumnya, ke jalur yang sedang dituju Bejo saat itu. Barangnya tidak mengejar. Tidak ada tanda jalur sasaran di jalan; pemain membaca ayunan tangan dan arah terbang barangnya. Mulai 2.000 m dua warga bisa melempar bergantian.
 
 Tiga rintangan terakhir ditambahkan 30 Desember 2026. Jalur di sisi datangnya kendaraan selalu aman. Klakson dan tanda "!" di tepi layar muncul 1,6 detik sebelumnya. Rintangan ini tidak pernah muncul dua kali berturut-turut, dan lebih sering setelah 2.000 m.
 

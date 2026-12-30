@@ -12,7 +12,7 @@ func _vertices(node: Node) -> PackedVector3Array:
 
 func _items() -> Array:
 	var items: Array = []
-	for kind in K.values().filter(func(kind): return kind not in ObstacleRules.CROSSING):
+	for kind in K.values().filter(func(kind): return kind not in ObstacleRules.CROSSING + ObstacleRules.THROWN):
 		for z in [20.0, 21.0, 22.0]:
 			items.append({"kind": kind, "lane": 0, "z": z, "sudden": false})
 	items.append({"kind": K.POTHOLE, "lane": 0, "z": 20.0, "sudden": true})

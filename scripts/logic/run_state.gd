@@ -3,11 +3,19 @@ extends RefCounted
 ## One run from start to finish, without any graphics.
 ##
 ## Obstacles are {kind, lane, z, sudden}, pickups are {kind, lane, z}.
-## Portals may be "moving", and crossing vehicles have a "way".
+## Portals may be "moving", and crossing vehicles have a "way". So has
+## what neighbours throw; its lane is only known once it is "heard".
 ## Those with "air" can only be reached under the kite.
 ## z is the distance from the start of the run to the item's near edge.
 
 const MAX_STEP := 1.0 / 60.0
+
+## What a neighbour shouts, and the sound of the throw.
+const THROW_SOUNDS := {
+	ObstacleRules.Kind.THROWN_SANDAL: ["teriak_sandal", "lempar"],
+	ObstacleRules.Kind.THROWN_WATER: ["teriak_air", "siram"],
+	ObstacleRules.Kind.THROWN_POT: ["teriak_panci", "lempar_panci"],
+}
 
 var speed := SpeedModel.new()
 var chase := ChaseModel.new()
@@ -135,6 +143,7 @@ func _step(delta: float, slope: int, events: Array) -> void:
 		return
 	_honk(slope, events)
 	_announce(slope, events)
+	_throw_things(events)
 	_meet_obstacles(from, events)
 
 
@@ -163,6 +172,22 @@ func _announce(slope: int, events: Array) -> void:
 			item.heard = true
 			var sound := "horn" if item.kind == ObstacleRules.Kind.CROSSING_CAR else "horn_motor"
 			events.append({"type": sound if is_crossing else "portal_rests", "item": item})
+
+
+## Whoever stands beside the road shouts first, then aims at the lane the
+## rider is heading for.
+func _throw_things(events: Array) -> void:
+	for item: Dictionary in obstacles:
+		if item.kind not in ObstacleRules.THROWN or item.has("heard") or item.z < speed.distance:
+			continue
+		var time: float = (item.z - speed.distance) / speed.current_speed(0)
+		if time <= Tuning.SHOUT_TIME and not item.has("shouted"):
+			item.shouted = true
+			events.append({"type": THROW_SOUNDS[item.kind][0], "item": item})
+		if time <= Tuning.THROW_TIME:
+			item.heard = true
+			item.lane = motor.lane
+			events.append({"type": THROW_SOUNDS[item.kind][1], "item": item})
 
 
 func _collect(from: float, events: Array) -> void:
@@ -244,6 +269,8 @@ func _throw(item: Dictionary, events: Array) -> void:
 	if ObstacleRules.is_loose(item.kind):
 		item.thrown = true
 		events.append({"type": "smash", "item": item})
+	elif item.kind in ObstacleRules.THROWN:
+		events.append({"type": "bounced", "item": item})
 
 
 func _finish(reason: String, item: Dictionary, events: Array) -> void:

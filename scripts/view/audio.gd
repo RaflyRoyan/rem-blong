@@ -8,6 +8,8 @@ signal played(sound: String)
 const EFFECTS := {
 	"coin": -13.0, "splash": -7.0,
 	"stumble": -4.0, "crash": -6.0, "horn": -14.0, "horn_motor": -13.0, "portal_rests": -9.0,
+	"teriak_sandal": -6.0, "teriak_air": -6.0, "teriak_panci": -6.0,
+	"lempar": -11.0, "siram": -8.0, "lempar_panci": -9.0, "plak": -5.0, "klontang": -6.0,
 	"helm": -8.0, "magnet": -11.0, "gorengan": -6.0, "jamu": -9.0, "layangan": -8.0,
 	"helm_off": -5.0, "smash": -4.0,
 }

@@ -39,6 +39,12 @@ static func name_of(item: Dictionary) -> String:
 			return "mobil_lintas"
 		K.CROSSING_MOTOR:
 			return "motor_lintas"
+		K.THROWN_SANDAL:
+			return "lempar_sandal"
+		K.THROWN_WATER:
+			return "lempar_air"
+		K.THROWN_POT:
+			return "lempar_panci"
 	return CARS[int(item.z * 1.7) % CARS.size()]
 
 
@@ -79,6 +85,8 @@ static func build(model: String) -> Node3D:
 			return _moving_portal()
 		"mobil_lintas", "motor_lintas":
 			return _crossing(model)
+		"lempar_sandal", "lempar_air", "lempar_panci":
+			return ThrowerModel.build(model)
 		"coin":
 			kit.glow = 0.5
 			_coin(kit)
@@ -179,6 +187,8 @@ static func _bottle(kit: MeshKit) -> void:
 static func move(node: Node3D, item: Dictionary, time: float) -> void:
 	if item.has("moving"):
 		move_bar(node, item, time)
+	elif item.kind in ObstacleRules.THROWN:
+		ThrowerModel.move(node, item, time)
 	elif item.kind in ObstacleRules.CROSSING:
 		var body := node.get_node("body") as Node3D
 		var x := ObstacleRules.crossing_x(item, time)

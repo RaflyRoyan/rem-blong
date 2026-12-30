@@ -1,9 +1,12 @@
 class_name PowerUpView
 extends Node
-## Everything seen on Bejo while an item works, and the sparks of a coin.
+## Everything seen on Bejo while an item works, the sparks of a coin, and the
+## water that drips off him.
 
 const SPARKLES := 5
 const FALL_TIME := 0.9
+## Bejo drips this long after a bucket of water.
+const WET_TIME := 2.5
 const HELMET_SPOT := Vector3(0, 1.77 - Person.HIP_HEIGHT - Person.NECK, 0.03)
 const HELMET_SIZE := Vector3(0.9, 0.78, 0.88)
 ## Tipped back a little to keep the eyes free.
@@ -15,6 +18,9 @@ var _lost_helmet: Node3D
 var _magnet: Node3D
 var _trail: CPUParticles3D
 var _sparkles: Array[CPUParticles3D] = []
+var _splash: CPUParticles3D
+var _drips: CPUParticles3D
+var _wet := 0.0
 var _next_sparkle := 0
 var _falling := 0.0
 var _time := 0.0
@@ -40,11 +46,25 @@ func _init(player: PlayerView, on_bike: Node3D) -> void:
 	_trail.gravity = Vector3.ZERO
 	for i in SPARKLES:
 		_sparkles.append(_particles(Color("ffd84a"), 10, 0.45))
+	var water := Color("a9dcf0")
+	_splash = _particles(water, 30, 0.6)
+	_splash.initial_velocity_max = 5.0
+	_drips = _particles(water, 22, 0.5)
+	_drips.one_shot = false
+	_drips.explosiveness = 0.0
+	_drips.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	_drips.emission_box_extents = Vector3(0.35, 0.4, 0.35)
+	_drips.initial_velocity_min = 0.2
+	_drips.initial_velocity_max = 0.8
 	reset()
 
 
 func reset() -> void:
 	_falling = 0.0
+	_wet = 0.0
+	_splash.visible = false
+	_drips.visible = false
+	_drips.emitting = false
 	_wear_helmet(false)
 	_lost_helmet.visible = false
 	_magnet.visible = false
@@ -64,6 +84,17 @@ func sparkle() -> void:
 	sparks.restart()
 
 
+func soak() -> void:
+	_wet = WET_TIME
+	_splash.global_position = _player.heart()
+	_splash.visible = true
+	_splash.restart()
+
+
+func is_wet() -> bool:
+	return _wet > 0.0
+
+
 func drop_helmet() -> void:
 	_falling = FALL_TIME
 
@@ -71,6 +102,10 @@ func drop_helmet() -> void:
 func sync(powers: PowerUps, delta: float) -> void:
 	_time += delta
 	_wear_helmet(powers.is_active("helm"))
+	_wet = maxf(_wet - delta, 0.0)
+	_drips.visible = is_wet()
+	_drips.emitting = is_wet()
+	_drips.global_position = _player.heart()
 	_magnet.visible = powers.is_active("magnet")
 	# Beside him under the kite, where his arms are in the way.
 	var aside := 0.75 if powers.paused else 0.0
