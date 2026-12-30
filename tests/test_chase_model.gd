@@ -31,13 +31,13 @@ func test_gap_recovers_and_stops_at_normal(t) -> void:
 	t.near(chase.gap, 12.0)
 
 
-func test_dragging_never_goes_below_the_floor(t) -> void:
+func test_climbing_never_goes_below_the_floor(t) -> void:
 	var chase := ChaseModel.new()
 	chase.advance(10.0, true)
 	t.near(chase.gap, 9.0)
 
 
-func test_dragging_when_close_only_stops_recovery(t) -> void:
+func test_climbing_when_close_only_stops_recovery(t) -> void:
 	var chase := ChaseModel.new()
 	chase.stumble()
 	chase.advance(5.0, true)

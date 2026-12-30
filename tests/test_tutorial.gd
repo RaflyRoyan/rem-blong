@@ -26,8 +26,6 @@ func _ride(reaction: float) -> Dictionary:
 						run.motor.jump()
 					G.DOWN:
 						run.motor.duck()
-					G.DOUBLE_TAP:
-						run.speed.try_brake()
 				waited = 0.0
 		for event in run.advance(tutorial.time_scale(run) / 60.0, run.slope_at(run.speed.distance)):
 			if event.type == "stumble":
@@ -40,7 +38,7 @@ func test_answering_each_hint_gets_a_beginner_through(t) -> void:
 		var ride := _ride(reaction)
 		t.ok(ride.over and not ride.run.finished, "stopped at %d m after %.1f s" % [ride.run.speed.distance, reaction])
 		t.eq(ride.stumbles, 0)
-		t.eq(ride.seen, [G.RIGHT, G.UP, G.DOWN, G.DOUBLE_TAP])
+		t.eq(ride.seen, [G.RIGHT, G.UP, G.DOWN])
 
 
 func test_ignoring_the_first_hint_ends_the_run(t) -> void:
@@ -58,3 +56,11 @@ func test_time_only_slows_down_for_a_hint_that_is_needed_now(t) -> void:
 	t.near(tutorial.time_scale(run), Tuning.TUTORIAL_SLOWDOWN)
 	run.motor.move(-1)
 	t.near(tutorial.time_scale(run), 1.0)
+
+
+func test_crashing_into_the_last_lesson_does_not_finish_it(t) -> void:
+	var run := RunState.new()
+	var tutorial := Tutorial.new()
+	run.obstacles = [{"kind": ObstacleRules.Kind.PORTAL, "lane": 0, "z": 2.0, "sudden": false}]
+	run.advance(1.0, 0)
+	t.ok(run.finished and not tutorial.is_over(run))

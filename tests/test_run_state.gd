@@ -88,14 +88,6 @@ func test_coin_is_collected_once_and_only_in_lane(t) -> void:
 	t.eq(run.coins, 1)
 
 
-func test_sandal_refills_the_brake(t) -> void:
-	var run := _run([])
-	run.speed.sandals = 1
-	run.pickups = [{"kind": "sandal", "lane": 0, "z": 3.0}]
-	t.eq(_count(run.advance(1.0, 0), "sandal"), 1)
-	t.eq(run.speed.sandals, 2)
-
-
 func test_climbing_lets_chasers_gain(t) -> void:
 	var run := _run([])
 	run.advance(2.0, 1)

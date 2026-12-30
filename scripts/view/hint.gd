@@ -5,7 +5,6 @@ extends Control
 const G := GestureReader.Gesture
 const WORDS := {
 	G.RIGHT: "Geser ke samping", G.UP: "Geser ke atas", G.DOWN: "Geser ke bawah",
-	G.DOUBLE_TAP: "Ketuk dua kali: rem sandal",
 }
 const YELLOW := Color("ffd23c")
 const INK := Color("20242c")
@@ -57,15 +56,6 @@ func _draw() -> void:
 			_arrow(middle + Vector2(0, 40 - 80 * progress), Vector2.UP)
 		G.DOWN:
 			_arrow(middle + Vector2(0, -40 + 80 * progress), Vector2.DOWN)
-		G.DOUBLE_TAP:
-			# Two quick taps, then a rest.
-			for start: float in [0.0, 0.25]:
-				var since := progress - start
-				if since >= 0.0 and since < 0.4:
-					draw_arc(middle, 50 + 200 * since, 0, TAU, 48, Color(YELLOW, 1.0 - since / 0.4), 16, true)
-			var is_down := fmod(progress, 0.25) < 0.12 and progress < 0.5
-			draw_circle(middle, 56 if is_down else 66, INK, true, -1, true)
-			draw_circle(middle, 44 if is_down else 54, YELLOW, true, -1, true)
 
 
 func _arrow(at: Vector2, direction: Vector2) -> void:

@@ -1,7 +1,7 @@
 class_name PowerUps
 extends RefCounted
 ## What the items on the road do for the rider. They work the moment they
-## are picked up; only the sandals in SpeedModel are saved for later.
+## are picked up.
 
 const KINDS := ["helm", "magnet", "gorengan", "jamu"]
 ## Seconds. The helmet stays on until it is needed.

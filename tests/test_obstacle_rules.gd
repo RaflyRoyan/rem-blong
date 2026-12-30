@@ -5,10 +5,10 @@ const O := ObstacleRules.Outcome
 const P := LaneMotor.Pose
 
 
-func _row(t, kind: int, riding: int, jumping: int, ducking: int, braking := false) -> void:
-	t.eq(ObstacleRules.resolve(kind, P.RIDING, braking, false), riding)
-	t.eq(ObstacleRules.resolve(kind, P.JUMPING, braking, false), jumping)
-	t.eq(ObstacleRules.resolve(kind, P.DUCKING, braking, false), ducking)
+func _row(t, kind: int, riding: int, jumping: int, ducking: int) -> void:
+	t.eq(ObstacleRules.resolve(kind, P.RIDING, false), riding)
+	t.eq(ObstacleRules.resolve(kind, P.JUMPING, false), jumping)
+	t.eq(ObstacleRules.resolve(kind, P.DUCKING, false), ducking)
 
 
 func test_holes_must_be_jumped(t) -> void:
@@ -20,17 +20,15 @@ func test_plain_puddle_only_splashes(t) -> void:
 	_row(t, K.PUDDLE, O.SPLASH, O.SAFE, O.SPLASH)
 
 
-func test_speed_bump_is_safe_when_braking(t) -> void:
+func test_speed_bump_must_be_jumped(t) -> void:
 	_row(t, K.SPEED_BUMP, O.STUMBLE, O.SAFE, O.STUMBLE)
-	_row(t, K.SPEED_BUMP, O.SAFE, O.SAFE, O.SAFE, true)
 
 
 func test_vehicles_crash_from_the_front_only(t) -> void:
 	for kind in [K.ANGKOT, K.CAR]:
 		_row(t, kind, O.CRASH, O.CRASH, O.CRASH)
-		_row(t, kind, O.CRASH, O.CRASH, O.CRASH, true)
 		for pose in [P.RIDING, P.JUMPING, P.DUCKING]:
-			t.eq(ObstacleRules.resolve(kind, pose, false, true), O.STUMBLE)
+			t.eq(ObstacleRules.resolve(kind, pose, true), O.STUMBLE)
 
 
 func test_portal_must_be_ducked(t) -> void:

@@ -10,7 +10,7 @@ const FOLLOW := 0.6
 const FOV := 44.0
 const FAST_FOV := 50.0
 const BOOST_FOV := 5.0
-## Degrees per second, so braking and slopes do not make it jump.
+## Degrees per second, so slopes do not make it jump.
 const FOV_CHANGE := 6.0
 
 

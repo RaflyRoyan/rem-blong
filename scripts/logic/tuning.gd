@@ -7,10 +7,6 @@ const TOP_SPEED := 22.0
 const TOP_SPEED_AT := 1500.0
 const SLOPE_FACTOR := 0.25
 
-const BRAKE_FACTOR := 0.4
-const BRAKE_TIME := 1.5
-const MAX_SANDALS := 3
-
 const GAP_NORMAL := 12.0
 const GAP_RECOVERY := 1.0
 const STUMBLE_COST := 8.0
@@ -25,13 +21,11 @@ const DUCK_TIME := 0.6
 
 ## A swipe is a movement of at least this fraction of the screen width.
 const SWIPE_FRACTION := 0.05
-const DOUBLE_TAP_TIME := 0.3
 
 const CHUNK_LENGTH := 40.0
 const SETTING_LENGTH := 600.0
 const REACT_TIME := 0.25
 const FULL_WIDTH_GAP := 1.5
-const SANDAL_EVERY := 300.0
 const POWER_UP_EVERY := 200.0
 
 ## Distances where harder road pieces join in.

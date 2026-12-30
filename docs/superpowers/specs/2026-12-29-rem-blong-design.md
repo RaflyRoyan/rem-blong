@@ -1,7 +1,7 @@
 # Rem Blong: Rancangan Game
 
 Tanggal: 29 Desember 2026
-Status: disetujui 29 Desember 2026
+Status: disetujui 29 Desember 2026. Rem sandal dihapus 30 Desember 2026 atas permintaan pemilik.
 
 "Rem Blong" adalah judul sementara. Bagian bertanda **[usulan]** adalah keputusan perancang yang belum dibahas dan boleh diubah.
 
@@ -51,7 +51,7 @@ Tombol jeda selalu ada saat bermain. Game juga otomatis jeda saat aplikasi ditin
 |                      |
 |         \o/          | pemuda dan sepeda
 |        warga         | terlihat saat dekat
-| sandal: # # -        | sisa rem sandal
+|                      |
 +----------------------+
 ```
 
@@ -64,7 +64,6 @@ Layar tegak, kamera di belakang sepeda, tiga jalur.
 | Geser kiri/kanan | Pindah satu jalur |
 | Geser atas | Lompat |
 | Geser bawah | Nunduk |
-| Ketuk dua kali | Rem sandal |
 
 Angka di bawah adalah nilai awal **[usulan]**, disimpan di satu tempat agar mudah disetel setelah dicoba.
 
@@ -73,21 +72,16 @@ Angka di bawah adalah nilai awal **[usulan]**, disimpan di satu tempat agar muda
 - Turunan menambah kecepatan 25%. Tanjakan menguranginya 25%.
 - Pemain tidak pernah bisa berhenti.
 
-### Rem sandal
-- Mengurangi kecepatan 40% selama 1,5 detik.
-- Mulai dengan 3 kali pakai, maksimal 3. Mengambil sandal di jalan menambah 1.
-- Jika habis, ketuk dua kali hanya memunculkan animasi kaki kepanasan.
-
 ### Jarak warga
 - Jarak normal 12 m. Setelah mendekat, jaraknya pulih 1 m/detik.
 - Setiap senggolan mengurangi jarak 8 m. Jika menjadi 0 atau kurang, pemain tertangkap.
 - Artinya, senggolan kedua dalam sekitar 4 detik berakhir tertangkap.
-- Tanjakan dan rem sandal mengurangi jarak 1 m/detik, paling dekat sampai 9 m. Di bawah 9 m, keduanya hanya menghentikan pemulihan. Jadi keduanya tidak pernah membuat pemain tertangkap secara langsung.
+- Tanjakan mengurangi jarak 1 m/detik, paling dekat sampai 9 m. Di bawah 9 m, tanjakan hanya menghentikan pemulihan. Jadi tanjakan tidak pernah membuat pemain tertangkap secara langsung.
 - Warga terlihat dan terdengar makin jelas saat mendekat.
 
 ### Item
 
-Ditambahkan 29 Desember 2026 atas permintaan pemilik. Sandal tetap disimpan dan dipakai dengan ketuk dua kali. Item lain langsung bekerja saat diambil.
+Ditambahkan 29 Desember 2026 atas permintaan pemilik. Semua item langsung bekerja saat diambil.
 
 | Item | Efek | Lama |
 |---|---|---|
@@ -110,7 +104,7 @@ Skor adalah jarak dalam meter. Koin rupiah dihitung terpisah dan hanya menjadi a
 |---|---|---|---|
 | Lubang | 1 jalur | Pindah atau lompat | Senggolan |
 | Genangan | 1 jalur | Pindah atau lompat | Aman, hanya cipratan. Jika ada ranting tertancap, ada lubang di dalamnya: senggolan |
-| Polisi tidur | 3 jalur | Lompat, atau lewati sambil rem sandal | Senggolan |
+| Polisi tidur | 3 jalur | Lompat | Senggolan |
 | Angkot ngetem | 1 jalur | Pindah | Dari depan: tamat. Dari samping: senggolan, sepeda kembali ke jalur asal |
 | Portal | 3 jalur | Nunduk | Tamat |
 
@@ -119,7 +113,6 @@ Kemacetan di jalan raya memakai aturan angkot, dengan beberapa mobil dan angkot 
 **Aturan adil:**
 - Lubang boleh muncul tiba-tiba, tetapi tandanya (retakan atau ranting) terlihat minimal 1,2 detik sebelum sepeda tiba, pada kecepatan saat itu.
 - Selalu ada minimal satu jalan lolos yang bisa dicapai dari jalur mana pun.
-- Rem sandal tidak pernah menjadi satu-satunya jalan lolos.
 - Rintangan 3 jalur berjarak minimal 1,5 detik dari rintangan lain.
 
 ## 6. Jalan
@@ -163,7 +156,7 @@ Godot 4 dipilih karena targetnya APK dan game ini bergantung pada rasa ngebut ya
 |---|---|
 | Alur game | Pindah antara judul, intro, main, dan tamat |
 | Pemain | Membaca gesekan, pindah jalur, lompat, nunduk |
-| Kecepatan | Kecepatan dasar, kemiringan, rem sandal |
+| Kecepatan | Kecepatan dasar, kemiringan |
 | Warga | Menghitung jarak kejaran dan tertangkap |
 | Jalan | Memilih dan mendaur ulang potongan jalan |
 | Rintangan | Menentukan aman, senggolan, atau tamat |
@@ -181,7 +174,7 @@ Jika file simpanan rusak atau hilang, game mulai dengan nilai awal dan tidak ber
 
 ## 11. Urutan pengerjaan
 
-1. **Rasa bermain:** balok polos, tiga jalur, kecepatan, rem sandal, dan jarak warga, langsung sebagai APK di HP.
+1. **Rasa bermain:** balok polos, tiga jalur, kecepatan, dan jarak warga, langsung sebagai APK di HP.
 2. **Permainan lengkap:** lima rintangan, potongan jalan, skor, dan layar tamat.
 3. **Tampilan:** gang, jalan raya, karakter, intro, dan suara.
 4. **Portofolio:** penyetelan, APK bertanda tangan, dan rekaman gameplay 30 detik.

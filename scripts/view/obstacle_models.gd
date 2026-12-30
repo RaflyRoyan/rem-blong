@@ -64,8 +64,6 @@ static func build(model: String) -> Node3D:
 			_portal(kit)
 		"coin":
 			_coin(kit)
-		"sandal":
-			_sandals(kit)
 		"helm", "magnet", "gorengan", "jamu":
 			kit.ring(Vector3(0, 0.95, 0), 0.66, 0.05, Color("ffd84a"))
 			kit.place = Transform3D(Basis().scaled(Vector3.ONE * 1.35), Vector3(0, 0.95, 0))
@@ -294,14 +292,3 @@ static func _coin(kit: MeshKit) -> void:
 	for side: float in [-1.0, 1.0]:
 		kit.tube(Vector3(0, 0.8, side * 0.04), Vector3(0, 0.8, side * 0.052), 0.29, 0.29, Color("ffd84a"))
 		kit.text(Vector3(0, 0.8, side * 0.056), "Rp", 0.34, Color("b06f0c"), Vector3(0, 0.0 if side > 0.0 else PI, 0))
-
-
-static func _sandals(kit: MeshKit) -> void:
-	for side: float in [-1.0, 1.0]:
-		kit.place = Transform3D(Basis(Vector3.RIGHT, 0.9), Vector3(side * 0.17, 0.85, 0))
-		kit.ball(Vector3(0, 0, -0.17), Vector3(0.15, 0.045, 0.2), Color("3fa7e8"))
-		kit.ball(Vector3(0, 0, 0.14), Vector3(0.12, 0.045, 0.2), Color("3fa7e8"))
-		kit.box(Vector3(0, 0, 0), Vector3(0.23, 0.08, 0.2), Color("3fa7e8"))
-		for strap: float in [-1.0, 1.0]:
-			kit.tube(Vector3(0, 0.05, -0.23), Vector3(strap * 0.11, 0.06, 0.05), 0.028, 0.028, Color("fff6e4"))
-	kit.place = Transform3D()

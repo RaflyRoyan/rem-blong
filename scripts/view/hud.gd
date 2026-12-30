@@ -7,7 +7,6 @@ var pause_button: Button
 var _numbers: Control
 var _distance: Label
 var _coins: Label
-var _sandals: Label
 var _gap: Label
 var _count: Label
 var _hint: Hint
@@ -25,7 +24,6 @@ func _ready() -> void:
 	_distance = _label(_numbers, Control.PRESET_TOP_WIDE, 110, 100)
 	_coins = _label(_numbers, Control.PRESET_TOP_WIDE, 240, 56)
 	_coins.modulate = Color("ffd95c")
-	_sandals = _label(_numbers, Control.PRESET_BOTTOM_WIDE, -190, 56, HORIZONTAL_ALIGNMENT_LEFT)
 	_gap = _label(_numbers, Control.PRESET_BOTTOM_WIDE, -190, 56, HORIZONTAL_ALIGNMENT_RIGHT)
 	_powers = PowerUpPanel.new()
 	_powers.position = Vector2(50, 100)
@@ -71,7 +69,6 @@ func sync(run: RunState, delta := 0.0) -> void:
 	_coins.pivot_offset = _coins.size / 2.0
 	_coins.scale = Vector2.ONE * (1.0 + 0.35 * _pulse)
 	_powers.sync(run.powers)
-	_sandals.text = "Sandal: %d" % run.speed.sandals
 	_gap.text = "Warga: jajan dulu" if run.powers.is_active("gorengan") else "Warga: %d m" % roundi(run.chase.gap)
 	_gap.modulate = Color("ff6a5c") if run.chase.gap < Tuning.STUMBLE_COST else Color.WHITE
 

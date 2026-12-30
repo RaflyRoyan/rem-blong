@@ -45,7 +45,7 @@ func test_there_is_room_to_duck_under_the_portal(t) -> void:
 
 
 func test_every_model_exists_and_is_light(t) -> void:
-	for label in _items().map(func(item): return ObstacleModels.name_of(item)) + ["coin", "sandal"] + PowerUps.KINDS:
+	for label in _items().map(func(item): return ObstacleModels.name_of(item)) + ["coin"] + PowerUps.KINDS:
 		var node := ObstacleModels.build(label)
 		var triangles := _vertices(node).size() / 3
 		t.ok(triangles > 10 and triangles < 2500, "%s has %d triangles" % [label, triangles])

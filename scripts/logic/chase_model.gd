@@ -7,12 +7,12 @@ var gap := Tuning.GAP_NORMAL
 var distracted := false
 
 
-## Dragging means climbing or braking. It lets the crowd gain a little,
-## but only a stumble can get the rider caught.
-func advance(delta: float, dragging: bool) -> void:
+## Climbing lets the crowd gain a little, but only a stumble can get the
+## rider caught.
+func advance(delta: float, climbing: bool) -> void:
 	if distracted:
 		gap = Tuning.GAP_NORMAL
-	elif not dragging:
+	elif not climbing:
 		gap = minf(gap + Tuning.GAP_RECOVERY * delta, Tuning.GAP_NORMAL)
 	elif gap > Tuning.GAP_DRAG_FLOOR:
 		gap = maxf(gap - Tuning.GAP_DRAG * delta, Tuning.GAP_DRAG_FLOOR)

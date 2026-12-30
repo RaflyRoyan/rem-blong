@@ -61,21 +61,6 @@ function coin() {
   ring(to, 0.06, 0.5, [[1975.5, 1], [3951, 0.35], [7100, 0.15]], 0.11);
   return to;
 }
-function sandal() {
-  const to = silence(0.4);
-  for (const [at, loud] of [[0, 0.8], [0.12, 1]]) {
-    hiss(to, at, 0.08, 3 * loud, 1300, 1.2, t => Math.exp(-t / 0.012));
-    thud(to, at, 0.5 * loud, 420, 210, 0.025);
-  }
-  return to;
-}
-function brake() {
-  const to = silence(1.5), rough = low();
-  const shape = t => step(0, 0.06, t) * step(1.5, 0.9, t) * (0.75 + 0.25 * Math.sin(TAU * 31 * t));
-  hiss(to, 0, 1.5, 1.5, t => mix(1500, 800, t / 1.5), 1.4, shape);
-  add(to, 0, 1.5, 1.6, t => rough(noise(), 260) * shape(t));
-  return to;
-}
 function splash() {
   const to = silence(0.9);
   hiss(to, 0, 0.8, 1.6, t => mix(700, 3600, Math.min(t / 0.25, 1)), 0.7, t => step(0, 0.03, t) * Math.exp(-t / 0.14));
@@ -359,7 +344,7 @@ function save(name, sides, quality) {
   console.log(`${name}: ${(sides[0].length / RATE).toFixed(2)} s`);
 }
 
-const SOUNDS = { chain, coin, sandal, brake, splash, stumble, crash, horn, helm, helm_off, magnet, gorengan, jamu, smash, crowd, bubar, satu_lagi, kena, marah, ...alone, music };
+const SOUNDS = { chain, coin, splash, stumble, crash, horn, helm, helm_off, magnet, gorengan, jamu, smash, crowd, bubar, satu_lagi, kena, marah, ...alone, music };
 const wanted = process.argv.slice(2);
 for (const [name, make] of Object.entries(SOUNDS)) {
   if (wanted.length && !wanted.includes(name)) continue;

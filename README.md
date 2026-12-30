@@ -5,7 +5,7 @@ Endless runner 3D untuk Android, berlatar kampung Indonesia. Bejo naik sepeda, d
 *A 3D endless runner for Android set in an Indonesian neighbourhood. Bejo is mistaken for a street brawler, and his bike has no brakes. Built with Godot 4 and GDScript.*
 
 <p align="center">
-  <img src="docs/readme/main.gif" width="270" alt="Bejo minum jamu kuat, menabrak angkot sampai terpental, lalu akhirnya menabrak mobil dan tertangkap warga">
+  <img src="docs/readme/main.gif" width="270" alt="Bejo minum jamu kuat, menabrak mobil sampai terpental, lalu akhirnya menabrak angkot dan tertangkap warga">
 </p>
 
 ## Cerita
@@ -38,15 +38,13 @@ Kalau tertangkap, ia dijewer lalu diceramahi Pak RT.
 | Pindah jalur | Geser kiri atau kanan | Panah kiri atau kanan |
 | Lompat | Geser ke atas | Panah atas |
 | Nunduk | Geser ke bawah | Panah bawah |
-| Rem sandal | Ketuk dua kali | Spasi |
 
-Sepeda tidak pernah bisa berhenti. Rem sandal hanya memperlambat sebentar, dan sandalnya terbatas.
+Sepeda tidak pernah bisa berhenti.
 
 Menabrak mobil atau portal langsung mengakhiri permainan. Lubang, polisi tidur, dan senggolan dari samping membuat warga mendekat 8 meter. Dua kali berdekatan berarti tertangkap.
 
 | Item | Efek |
 |---|---|
-| Sandal | Menambah satu rem sandal |
 | Helm | Menahan satu benturan |
 | Magnet | Menarik koin dari semua jalur selama 8 detik |
 | Gorengan | Warga sibuk jajan selama 6 detik |
@@ -54,7 +52,7 @@ Menabrak mobil atau portal langsung mengakhiri permainan. Lubang, polisi tidur, 
 
 ## Yang menarik di balik layar
 
-**Jalan acak yang selalu bisa dilewati.** Jalan disusun acak dari 16 potongan buatan tangan. [`fairness.gd`](scripts/logic/fairness.gd) memeriksa bahwa selalu ada jalur lolos dan cukup waktu untuk mencapainya, tanpa mengandalkan rem sandal. Uji otomatis menjalankan pemeriksaan ini pada 200 jalan acak, masing-masing 3 km.
+**Jalan acak yang selalu bisa dilewati.** Jalan disusun acak dari 16 potongan buatan tangan. [`fairness.gd`](scripts/logic/fairness.gd) memeriksa bahwa selalu ada jalur lolos dan cukup waktu untuk mencapainya. Uji otomatis menjalankan pemeriksaan ini pada 200 jalan acak, masing-masing 3 km.
 
 **Aturan main terpisah dari tampilan.** Kecepatan, tabrakan, item, dan jarak warga ada di [`scripts/logic`](scripts/logic) dan berjalan tanpa grafis. Satu permainan penuh bisa disimulasikan di dalam uji.
 
@@ -74,7 +72,7 @@ Menabrak mobil atau portal langsung mengakhiri permainan. Lubang, polisi tidur, 
 
 - Godot 4.8 dan GDScript, dengan renderer Compatibility agar bisa berjalan di lebih banyak HP
 - Node.js untuk membuat tokoh, langit, dan suara
-- 129 uji otomatis
+- 125 uji otomatis
 - Bermain tanpa internet; satu-satunya izin yang diminta adalah getar
 
 ## Menjalankan

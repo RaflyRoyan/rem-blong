@@ -56,19 +56,12 @@ func test_no_chunk_repeats_back_to_back(t) -> void:
 			t.ok(parts[i].chunk.id != parts[i - 1].chunk.id)
 
 
-func test_sandals_appear_regularly_on_clear_lanes(t) -> void:
-	for rng_seed in 20:
-		var sandals := 0
-		for part in _road(rng_seed, 3000.0):
-			for pickup in part.chunk.pickups:
-				if pickup.kind != "sandal":
-					continue
-				sandals += 1
-				for item in part.chunk.obstacles:
-					var same: bool = item.lane == pickup.lane or ObstacleRules.is_full_width(item.kind)
-					t.ok(not same or absf(item.z - pickup.z) > 5.0)
-		t.ok(sandals >= 8 and sandals <= 10, "seed %d: %d sandals" % [rng_seed, sandals])
-
-
 func test_same_seed_gives_the_same_road(t) -> void:
 	t.eq(var_to_str(_road(7, 1000.0)), var_to_str(_road(7, 1000.0)))
+
+
+func test_only_coins_and_power_ups_lie_on_the_road(t) -> void:
+	for rng_seed in 20:
+		for part in _road(rng_seed, 3000.0):
+			for pickup in part.chunk.pickups:
+				t.ok(pickup.kind == "coin" or pickup.kind in PowerUps.KINDS, pickup.kind)

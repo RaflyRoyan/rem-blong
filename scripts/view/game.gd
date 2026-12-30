@@ -280,12 +280,11 @@ func _on_button(action: String) -> void:
 
 ## Buttons come first, so this only gets what they leave.
 func _unhandled_input(event: InputEvent) -> void:
-	var now := Time.get_ticks_msec() / 1000.0
 	if event is InputEventScreenTouch and event.index == 0:
 		if event.pressed:
-			_gestures.press(event.position, now)
+			_gestures.press(event.position)
 		else:
-			_act(_gestures.release(event.position, now))
+			_act(_gestures.release(event.position))
 	elif event is InputEventScreenDrag and event.index == 0:
 		_act(_gestures.drag(event.position))
 	elif event is InputEventKey and event.pressed and not event.echo:
@@ -306,14 +305,14 @@ func _gesture_for_key(key: Key) -> GestureReader.Gesture:
 		KEY_DOWN:
 			return GestureReader.Gesture.DOWN
 		KEY_SPACE:
-			return GestureReader.Gesture.DOUBLE_TAP if phase == Phase.RUNNING else GestureReader.Gesture.TAP
+			return GestureReader.Gesture.TAP
 	return GestureReader.Gesture.NONE
 
 
 func _act(gesture: GestureReader.Gesture) -> void:
 	if phase == Phase.RUNNING:
 		_steer(gesture)
-	elif gesture in [GestureReader.Gesture.TAP, GestureReader.Gesture.DOUBLE_TAP]:
+	elif gesture == GestureReader.Gesture.TAP:
 		_continue()
 
 
@@ -341,8 +340,3 @@ func _steer(gesture: GestureReader.Gesture) -> void:
 			run.motor.jump()
 		GestureReader.Gesture.DOWN:
 			run.motor.duck()
-		GestureReader.Gesture.DOUBLE_TAP:
-			if run.speed.try_brake():
-				_audio.play("brake")
-			elif run.speed.sandals == 0 and not run.speed.is_braking():
-				_stage.player.hot_foot()

@@ -10,7 +10,6 @@ var _first: Array
 var _last_id := ""
 var _last_row: Array = []
 var _last_end := -INF
-var _next_sandal := Tuning.SANDAL_EVERY
 var _next_power_up := Tuning.POWER_UP_EVERY
 var _last_power_up := ""
 
@@ -28,8 +27,6 @@ func next(at_distance: float) -> Dictionary:
 	var chunk := _pick(at_distance)
 	var spacer := _spacer_for(chunk, at_distance)
 	var start := at_distance + spacer
-	if start + Tuning.CHUNK_LENGTH > _next_sandal and _add_pickup(chunk, "sandal"):
-		_next_sandal += Tuning.SANDAL_EVERY
 	if not is_lesson and start + Tuning.CHUNK_LENGTH > _next_power_up:
 		var others := PowerUps.KINDS.filter(func(kind: String) -> bool: return kind != _last_power_up)
 		var power_up: String = others[_rng.randi_range(0, others.size() - 1)]

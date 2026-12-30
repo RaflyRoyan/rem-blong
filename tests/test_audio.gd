@@ -60,13 +60,9 @@ func test_events_on_the_road_are_heard(t) -> void:
 	var game := _open_running()
 	var sounds := _heard(game)
 	game.run.obstacles = [_item(Kind.PUDDLE, 3.0), _item(Kind.POTHOLE, 8.0)]
-	game.run.pickups = [{"kind": "coin", "lane": 0, "z": 1.0}, {"kind": "sandal", "lane": 0, "z": 1.5}]
+	game.run.pickups = [{"kind": "coin", "lane": 0, "z": 1.0}]
 	_wait(game, 1.0)
-	t.eq(sounds, ["coin", "sandal", "splash", "stumble"])
-	sounds.clear()
-	game._steer(GestureReader.Gesture.DOUBLE_TAP)
-	game._steer(GestureReader.Gesture.DOUBLE_TAP)
-	t.eq(sounds, ["brake"])
+	t.eq(sounds, ["coin", "splash", "stumble"])
 	sounds.clear()
 	game.run.obstacles = [_item(Kind.PORTAL, game.run.speed.distance + 1.0)]
 	_wait(game, 0.5)

@@ -1,8 +1,7 @@
 class_name Fairness
 ## Checks that the rider can always get through.
 ##
-## A row is every obstacle that starts at the same z. The sandal brake is
-## never counted on, because the rider may have none left.
+## A row is every obstacle that starts at the same z.
 
 const LANES := [-1, 0, 1]
 const JUMPABLE := [

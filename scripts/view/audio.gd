@@ -6,7 +6,7 @@ signal played(sound: String)
 
 ## How loud each sound is, in decibels.
 const EFFECTS := {
-	"coin": -13.0, "sandal": -5.0, "brake": -9.0, "splash": -7.0,
+	"coin": -13.0, "splash": -7.0,
 	"stumble": -4.0, "crash": -6.0, "horn": -14.0,
 	"helm": -8.0, "magnet": -11.0, "gorengan": -6.0, "jamu": -9.0,
 	"helm_off": -5.0, "smash": -4.0,

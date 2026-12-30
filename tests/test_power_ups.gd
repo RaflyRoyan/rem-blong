@@ -26,7 +26,6 @@ func test_items_start_as_soon_as_they_are_picked_up(t) -> void:
 		t.ok(not run.powers.is_active(kind))
 		t.eq(_types(run.advance(0.2, 0)), [kind])
 		t.ok(run.powers.is_active(kind), kind)
-		t.eq(run.speed.sandals, Tuning.MAX_SANDALS)
 
 
 func test_timed_items_run_out_and_refill_without_adding_up(t) -> void:
@@ -65,7 +64,7 @@ func test_magnet_takes_coins_from_every_lane_but_nothing_else(t) -> void:
 	var run := _run([], "magnet")
 	for lane in [-1, 0, 1]:
 		run.pickups.append({"kind": "coin", "lane": lane, "z": 3.0})
-	run.pickups.append({"kind": "sandal", "lane": 1, "z": 3.0})
+	run.pickups.append({"kind": "helm", "lane": 1, "z": 3.0})
 	run.advance(1.0, 0)
 	t.eq(run.coins, 3)
 	t.ok(not run.pickups[-1].has("taken"))

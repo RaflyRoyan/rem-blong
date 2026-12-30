@@ -5,15 +5,13 @@ enum Kind { POTHOLE, PUDDLE, PUDDLE_HOLE, SPEED_BUMP, ANGKOT, CAR, PORTAL }
 enum Outcome { SAFE, SPLASH, STUMBLE, CRASH }
 
 
-static func resolve(kind: Kind, pose: LaneMotor.Pose, braking: bool, from_side: bool) -> Outcome:
+static func resolve(kind: Kind, pose: LaneMotor.Pose, from_side: bool) -> Outcome:
 	var jumping := pose == LaneMotor.Pose.JUMPING
 	match kind:
-		Kind.POTHOLE, Kind.PUDDLE_HOLE:
+		Kind.POTHOLE, Kind.PUDDLE_HOLE, Kind.SPEED_BUMP:
 			return Outcome.SAFE if jumping else Outcome.STUMBLE
 		Kind.PUDDLE:
 			return Outcome.SAFE if jumping else Outcome.SPLASH
-		Kind.SPEED_BUMP:
-			return Outcome.SAFE if jumping or braking else Outcome.STUMBLE
 		Kind.ANGKOT, Kind.CAR:
 			return Outcome.STUMBLE if from_side else Outcome.CRASH
 		Kind.PORTAL:

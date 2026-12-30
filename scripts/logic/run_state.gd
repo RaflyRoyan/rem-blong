@@ -108,7 +108,7 @@ func _step(delta: float, slope: int, events: Array) -> void:
 	speed.boost = powers.boost()
 	chase.distracted = powers.is_active("gorengan")
 	motor.advance(delta)
-	chase.advance(delta, slope == 1 or speed.is_braking())
+	chase.advance(delta, slope == 1)
 	speed.advance(delta, slope)
 	_collect(from, events)
 	_honk(slope, events)
@@ -139,10 +139,8 @@ func _collect(from: float, events: Array) -> void:
 		item.taken = true
 		if item.kind == "coin":
 			coins += 1
-		elif item.kind in PowerUps.KINDS:
-			powers.take(item.kind)
 		else:
-			speed.add_sandal()
+			powers.take(item.kind)
 		events.append({"type": item.kind, "item": item})
 
 
@@ -158,7 +156,7 @@ func _meet_obstacles(from: float, events: Array) -> void:
 		if not full_width and item.lane != motor.occupied_lane():
 			continue
 		var from_side: bool = from > item.z
-		var outcome := ObstacleRules.resolve(item.kind, motor.pose, speed.is_braking(), from_side)
+		var outcome := ObstacleRules.resolve(item.kind, motor.pose, from_side)
 		# A hole can still catch a rider who lands in it, so a safe pass
 		# only settles obstacles that span the whole road.
 		if outcome != ObstacleRules.Outcome.SAFE or full_width:
