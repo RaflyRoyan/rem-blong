@@ -8,6 +8,8 @@ const ROAD_EDGE := 3.2
 const FRONT := 4.15
 ## Nothing over the road hangs lower than this, so the camera passes under.
 const CLEAR_HEIGHT := 5.9
+const LAMP := Vector3(-2.6, 6.3, 2.45)
+const LAMPLIGHT := Color("ffc46a")
 
 ## Main wall, lower wall, and woodwork of each house.
 const PAINT := [
@@ -41,7 +43,7 @@ const GATE := 5
 static func gang(index: int) -> MeshKit:
 	var kit := MeshKit.new()
 	kit.light = true
-	_road(kit, index)
+	_road(kit)
 	for side: float in [-1.0, 1.0]:
 		_verge(kit, side, index)
 		var number := index * 2 + (0 if side < 0.0 else 5)
@@ -73,34 +75,16 @@ static func gang(index: int) -> MeshKit:
 	return kit
 
 
-## The sun stands to the right, so those houses shade part of the road.
-static func _road(kit: MeshKit, index: int) -> void:
+static func _road(kit: MeshKit) -> void:
 	kit.surface = MeshKit.PAVING
-	var plan := RIGHT[index % RIGHT.size()]
-	var reach: float = {"tall": -0.5, "garden": 2.5, "laundry": 2.1, "cart": 2.3}.get(plan, 0.9)
-	for part in 5:
-		var z := part - 2.0
-		var edge := reach + (0.5 if part == 4 else 0.0)
-		_strip(kit, z, -ROAD_EDGE, edge, false)
-		_strip(kit, z, edge, ROAD_EDGE, true)
-	kit.surface = MeshKit.PLAIN
-
-
-## A strip of road, with red blocks marking where the lanes meet.
-static func _strip(kit: MeshKit, z: float, from: float, to: float, shaded: bool) -> void:
-	var marks := [-1.125, -0.875, 0.875, 1.125]
-	var cuts := [from]
-	for mark: float in marks:
-		if mark > from and mark < to:
-			cuts.append(mark)
-	cuts.append(to)
+	kit.ground = true
+	# Red blocks mark where the lanes meet.
+	var cuts := [-ROAD_EDGE, -1.125, -0.875, 0.875, 1.125, ROAD_EDGE]
 	for i in cuts.size() - 1:
-		var middle: float = (cuts[i] + cuts[i + 1]) / 2.0
-		var is_mark := absf(absf(middle) - 1.0) < 0.125
-		var color := Color("cf7a5c") if is_mark else Color("a9a69e")
-		if shaded:
-			color = color * Color(0.6, 0.63, 0.74)
-		kit.box(Vector3(middle, -0.1, z), Vector3(cuts[i + 1] - cuts[i], 0.2, 1.0), color)
+		kit.box(Vector3((cuts[i] + cuts[i + 1]) / 2.0, -0.1, 0), Vector3(cuts[i + 1] - cuts[i], 0.2, SLAB),
+				Color("cf7a5c") if i % 2 == 1 else Color("a9a69e"))
+	kit.ground = false
+	kit.surface = MeshKit.PLAIN
 
 
 ## The gutter with its covers, and the strip of ground before the houses.
@@ -116,6 +100,30 @@ static func _verge(kit: MeshKit, side: float, index: int) -> void:
 		var z := -2.3 + i * 0.95 + 0.3 * sin(index * 3.1 + i * 2.0)
 		for turn in 3:
 			kit.leaf(Vector3(side * 3.72, 0.14, z), Vector3(0.025, 0.17, 0.05), LEAF.lightened(0.1 * turn), Vector3(0.5 * (turn - 1), turn, 0.3 * (turn - 1)))
+
+
+## Street lamps stand on these slabs. The light itself is in night.gdshaderinc.
+static func has_lamp(index: int) -> bool:
+	return index % 3 == 0
+
+
+## The bulb of a street lamp, hanging where the shader expects it.
+static func lamp_head(kit: MeshKit, x := LAMP.x) -> void:
+	kit.box(Vector3(x, LAMP.y + 0.12, LAMP.z), Vector3(0.62, 0.12, 0.3), CONCRETE.darkened(0.4))
+	kit.lit(1.0).box(Vector3(x, LAMP.y + 0.03, LAMP.z), Vector3(0.5, 0.08, 0.22), Color("ffd9a0"))
+	kit.halo(Vector3(x, LAMP.y - 0.05, LAMP.z), 1.9, Color("e8903c"))
+
+
+## Lettering on the front and the back of a thin board.
+static func _both_sides(kit: MeshKit, center: Vector3, words: String, size: float, color: Color) -> void:
+	for turn: float in [0.0, PI]:
+		kit.lit(0.9).text(center + Vector3(0, 0, 0.06 * cos(turn)), words, size, color, Vector3(0, turn, 0))
+
+
+## A bare bulb under an awning.
+static func _bulb(kit: MeshKit, side: float, y: float, z: float) -> void:
+	kit.lit(1.0).leaf(_out(side, 0.5, y, z), Vector3(0.07, 0.09, 0.07), Color("ffdf9a"))
+	kit.halo(_out(side, 0.5, y, z), 0.75, Color("c0742c"))
 
 
 ## A spot this far in front of a house, towards the road.
@@ -150,11 +158,13 @@ static func _house(kit: MeshKit, side: float, number: int, height: float) -> voi
 	for leaf in 2:
 		kit.box(_out(side, 0.06, 1.13, 0.87 + leaf * 0.46), Vector3(0.08, 1.9, 0.42), trim.darkened(0.28))
 		kit.box(_out(side, 0.09, 1.45, 0.87 + leaf * 0.46), Vector3(0.06, 0.9, 0.26), trim.darkened(0.12))
-	_window(kit, side, 1.55, -1.0, trim)
+	_window(kit, side, 1.55, -1.0, trim, number % 3 != 1)
+	if number % 2 == 0:
+		_bulb(kit, side, 2.3, 0.4)
 	_awning(kit, side, 2.72, -0.05, 4.5, [Color("8fa8a4"), Color("b86a4a"), Color("5f8f86")][number % 3])
 	if height > 4.0:
-		_window(kit, side, 4.3, -1.1, trim)
-		_window(kit, side, 4.3, 1.1, trim)
+		_window(kit, side, 4.3, -1.1, trim, number % 4 == 0)
+		_window(kit, side, 4.3, 1.1, trim, number % 5 < 2)
 	match number % 6:
 		0:
 			_gallons(kit, side, -2.1)
@@ -183,9 +193,9 @@ static func _house(kit: MeshKit, side: float, number: int, height: float) -> voi
 		kit.box(foot + Vector3(0, 2.15, 0), Vector3(0.03, 0.03, 0.8), CONCRETE)
 
 
-static func _window(kit: MeshKit, side: float, y: float, z: float, trim: Color) -> void:
+static func _window(kit: MeshKit, side: float, y: float, z: float, trim: Color, is_lit: bool) -> void:
 	kit.box(_out(side, 0.03, y, z), Vector3(0.1, 1.2, 1.2), trim)
-	kit.box(_out(side, 0.06, y, z), Vector3(0.08, 1.0, 1.0), Color("9fd0dc"))
+	kit.lit(0.8 if is_lit else 0.0).box(_out(side, 0.06, y, z), Vector3(0.08, 1.0, 1.0), LAMPLIGHT if is_lit else Color("3a4a55"))
 	kit.box(_out(side, 0.08, y, z), Vector3(0.08, 1.0, 0.07), trim)
 	kit.box(_out(side, 0.08, y + 0.2, z), Vector3(0.08, 0.06, 1.0), trim)
 	kit.box(_out(side, 0.1, y - 0.65, z), Vector3(0.24, 0.08, 1.35), trim.lightened(0.2))
@@ -205,7 +215,9 @@ static func _awning(kit: MeshKit, side: float, y: float, z: float, long: float, 
 
 static func _warung(kit: MeshKit, side: float, number: int) -> void:
 	_shell(kit, side, number, 3.0)
-	kit.box(_out(side, 0.04, 1.65, 0), Vector3(0.06, 1.4, 3.9), Color("3f3029"))
+	kit.lit(0.6).box(_out(side, 0.04, 1.65, 0), Vector3(0.06, 1.4, 3.9), Color("d08a48"))
+	_bulb(kit, side, 2.35, -0.9)
+	_bulb(kit, side, 2.35, 0.9)
 	kit.surface = MeshKit.BAMBOO
 	kit.box(_out(side, 0.25, 0.5, 0), Vector3(0.5, 0.9, 4.1), BAMBOO)
 	kit.surface = MeshKit.PLAIN
@@ -223,11 +235,12 @@ static func _warung(kit: MeshKit, side: float, number: int) -> void:
 		kit.leaf(_out(side, 0.45, 1.95 - (i % 2) * 0.1, 1.45 + i * 0.09), Vector3(0.05, 0.16, 0.05), Color("f2cf3a"), Vector3(0.3 * (i % 3 - 1), 0, 0.3))
 	_awning(kit, side, 2.8, 0, 4.7, Color("d2553c"))
 	var name: String = SHOPS[number % SHOPS.size()]
-	kit.box(_out(side, 0.55, 3.25, 0), Vector3(0.06, 0.62, 4.0), Color("f6d23c"))
+	kit.lit(0.55).box(_out(side, 0.55, 3.25, 0), Vector3(0.06, 0.62, 4.0), Color("f6d23c"))
 	kit.text(_out(side, 0.6, 3.25, 0), name, 0.5, Color("c22f2a"), _facing(side))
 	# The same name on a board that riders can read.
-	kit.box(_out(side, 0.2, 3.95, 2.42), Vector3(1.6, 0.56, 0.06), Color("c22f2a"))
-	kit.text(_out(side, 0.2, 3.95, 2.46), "KOPI & ES TEH", 0.21, Color("fff3d0"))
+	kit.lit(0.8).box(_out(side, 0.2, 3.95, 2.42), Vector3(1.6, 0.56, 0.06), Color("d8322c"))
+	kit.halo(_out(side, 0.2, 3.95, 2.42), 1.7, Color("701410"))
+	_both_sides(kit, _out(side, 0.2, 3.95, 2.42), "KOPI & ES TEH", 0.21, Color("fff3d0"))
 	kit.box(_out(side, 0.62, 0.42, -2.2), Vector3(0.3, 0.06, 0.6), Color("2f7fd0"))
 
 
@@ -251,8 +264,10 @@ static func _ronda(kit: MeshKit, side: float) -> void:
 	kit.box(_out(side, 0.12, 1.9, -1.2), Vector3(0.03, 0.5, 0.04), DARK)
 	kit.box(_out(side, 0.1, 2.55, 0.2), Vector3(0.06, 0.42, 2.4), Color("2f7a48"))
 	kit.text(_out(side, 0.14, 2.55, 0.2), "POS RONDA RT 05", 0.27, Color.WHITE, _facing(side))
-	kit.box(_out(side, 0.1, 3.3, 2.2), Vector3(1.5, 0.5, 0.05), Color("2f7a48"))
-	kit.text(_out(side, 0.1, 3.3, 2.24), "POS RONDA", 0.27, Color.WHITE)
+	kit.lit(0.8).box(_out(side, 0.1, 3.3, 2.2), Vector3(1.5, 0.5, 0.05), Color("2f9a55"))
+	_bulb(kit, side, 2.3, 0.6)
+	kit.halo(_out(side, 0.1, 3.3, 2.2), 1.5, Color("104a24"))
+	_both_sides(kit, _out(side, 0.1, 3.3, 2.2), "POS RONDA", 0.27, Color.WHITE)
 	_national_flag(kit, _out(side, 0.3, 0, 2.2))
 	kit.box(Vector3(side * 5.0, 0.62, 0.6), Vector3(0.7, 0.06, 0.7), Color("e8dcc0"))
 	kit.tube(Vector3(side * 4.8, 0.65, 0.4), Vector3(side * 4.8, 0.78, 0.4), 0.05, 0.06, Color("3a2418"))
@@ -321,12 +336,12 @@ static func _cart(kit: MeshKit, side: float) -> void:
 	var x := side * 4.35
 	kit.box(Vector3(x, 0.8, 0.5), Vector3(0.8, 0.75, 1.7), Color("2f7fd0"))
 	kit.box(Vector3(x, 1.2, 0.5), Vector3(0.9, 0.06, 1.85), WOOD)
-	kit.box(Vector3(x, 1.55, 0.95), Vector3(0.7, 0.65, 0.75), Color("bfe0e4"))
+	kit.lit(0.75).box(Vector3(x, 1.55, 0.95), Vector3(0.7, 0.65, 0.75), Color("ffd890"))
 	kit.tube(Vector3(x, 1.2, 0.05), Vector3(x, 1.5, 0.05), 0.26, 0.26, Color("c9ced6"))
 	for z: float in [-0.3, 1.3]:
 		kit.tube(Vector3(x, 1.2, z), Vector3(x, 2.3, z), 0.03, 0.03, WOOD)
 	kit.box(Vector3(x, 2.33, 0.5), Vector3(1.1, 0.08, 2.1), Color("d9472f"))
-	kit.box(Vector3(x, 2.1, 1.5), Vector3(1.0, 0.36, 0.05), Color("f6d23c"))
+	kit.lit(0.7).box(Vector3(x, 2.1, 1.5), Vector3(1.0, 0.36, 0.05), Color("f6d23c"))
 	kit.text(Vector3(x, 2.1, 1.54), "BAKSO", 0.3, Color("c22f2a"))
 	kit.text(Vector3(x - side * 0.42, 0.85, 0.5), "BAKSO", 0.4, Color("f6d23c"), _facing(side))
 	for edge: float in [-0.44, 0.44]:
@@ -340,14 +355,15 @@ static func _cart(kit: MeshKit, side: float) -> void:
 ## A tyre repair shop.
 static func _bengkel(kit: MeshKit, side: float) -> void:
 	_shell(kit, side, 6, 3.0)
-	kit.box(_out(side, 0.04, 1.2, 0.2), Vector3(0.06, 2.3, 3.4), Color("3a3a40"))
+	kit.lit(0.35).box(_out(side, 0.04, 1.2, 0.2), Vector3(0.06, 2.3, 3.4), Color("5a5f68"))
 	_awning(kit, side, 2.75, 0, 4.6, Color("5f8f86"))
 	for i in 3:
 		kit.ring(_out(side, 0.12, 1.75, -1.0 + i * 0.85), 0.36, 0.1, DARK)
 	for i in 4:
 		kit.tube(_out(side, 0.4, 0.05 + i * 0.16, 1.9), _out(side, 0.4, 0.2 + i * 0.16, 1.9), 0.3, 0.3, DARK.lightened(0.06 * (i % 2)))
-	kit.box(_out(side, 0.2, 3.9, 2.42), Vector3(1.6, 0.6, 0.06), Color("fff3d0"))
-	kit.text(_out(side, 0.2, 3.9, 2.46), "TAMBAL BAN", 0.26, Color("c22f2a"))
+	kit.lit(0.75).box(_out(side, 0.2, 3.9, 2.42), Vector3(1.6, 0.6, 0.06), Color("fff3d0"))
+	kit.halo(_out(side, 0.2, 3.9, 2.42), 1.5, Color("4a4238"))
+	_both_sides(kit, _out(side, 0.2, 3.9, 2.42), "TAMBAL BAN", 0.26, Color("c22f2a"))
 	kit.text(_out(side, 0.56, 3.05, 0), "TAMBAL BAN", 0.5, Color("fff3d0"), _facing(side))
 	_motorbike(kit, side, -0.6, Color("c22f2a"))
 
@@ -475,7 +491,7 @@ static func _banner(kit: MeshKit, words: String) -> void:
 	for end: float in [-1.0, 1.0]:
 		kit.tube(Vector3(end * 3.7, 0, 0), Vector3(end * 3.7, 7.5, 0), 0.06, 0.05, BAMBOO)
 	kit.box(Vector3(0, 6.75, 0), Vector3(7.3, 1.1, 0.03), Color("d8332c"))
-	kit.box(Vector3(0, 6.75, 0), Vector3(7.31, 0.9, 0.04), Color("fff3d6"))
+	kit.lit(0.22).box(Vector3(0, 6.75, 0), Vector3(7.31, 0.9, 0.04), Color("fff3d6"))
 	kit.text(Vector3(0, 6.75, 0.04), words, minf(0.8, 10.5 / words.length()), Color("d8332c"))
 	kit.text(Vector3(0, 6.75, -0.04), words, minf(0.8, 10.5 / words.length()), Color("d8332c"), Vector3(0, PI, 0))
 
@@ -489,11 +505,11 @@ static func _gate(kit: MeshKit) -> void:
 		kit.box(Vector3(end * 3.65, 0.4, 0), Vector3(0.78, 0.8, 0.78), Color("f4ead0"))
 		for step in 3:
 			kit.box(Vector3(end * 3.65, 7.2 + step * 0.22, 0), Vector3(0.9 - step * 0.24, 0.22, 0.9 - step * 0.24), CLAY if step % 2 == 0 else Color("f4ead0"))
-	kit.box(Vector3(0, 6.55, 0), Vector3(7.9, 1.2, 0.4), Color("2f7a48"))
+	kit.lit(0.3).box(Vector3(0, 6.55, 0), Vector3(7.9, 1.2, 0.4), Color("2f7a48"))
 	kit.box(Vector3(0, 7.18, 0), Vector3(8.1, 0.12, 0.6), Color("f6d23c"))
 	kit.box(Vector3(0, 5.95, 0), Vector3(8.1, 0.08, 0.6), Color("f6d23c"))
-	kit.text(Vector3(0, 6.8, 0.22), "SELAMAT DATANG", 0.6, Color.WHITE)
-	kit.text(Vector3(0, 6.28, 0.22), "GANG MANGGA  RT 05 / RW 02", 0.36, Color("f6d23c"))
+	kit.lit(0.9).text(Vector3(0, 6.8, 0.22), "SELAMAT DATANG", 0.6, Color.WHITE)
+	kit.lit(0.9).text(Vector3(0, 6.28, 0.22), "GANG MANGGA  RT 05 / RW 02", 0.36, Color("f6d23c"))
 
 
 static func _cables(kit: MeshKit, index: int) -> void:
@@ -505,7 +521,9 @@ static func _cables(kit: MeshKit, index: int) -> void:
 		var from := fposmod(index, 3) / 3.0
 		var to := from + 1.0 / 3.0
 		kit.tube(Vector3(x, y - sag * 4.0 * from * (1.0 - from), 2.5), Vector3(x, y - sag * 4.0 * to * (1.0 - to), -2.5), 0.018, 0.018, DARK)
-	if index % 3 == 0:
+	if has_lamp(index):
+		kit.tube(Vector3(-3.72, 6.1, LAMP.z), LAMP + Vector3(0, 0.15, 0), 0.05, 0.04, CONCRETE.darkened(0.3))
+		lamp_head(kit)
 		kit.tube(Vector3(-3.72, 0, 2.45), Vector3(-3.72, 7.3, 2.45), 0.12, 0.09, CONCRETE)
 		kit.box(Vector3(-3.72, 6.95, 2.45), Vector3(0.9, 0.09, 0.09), CONCRETE.darkened(0.3))
 		kit.box(Vector3(-3.72, 5.6, 2.3), Vector3(0.3, 0.45, 0.25), CONCRETE.darkened(0.15))

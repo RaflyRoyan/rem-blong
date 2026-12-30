@@ -8,12 +8,11 @@
 [ext_resource type="Script" path="res://scripts/view/screens.gd" id="9"]
 [ext_resource type="Script" path="res://scripts/view/audio.gd" id="10"]
 
-[ext_resource type="Shader" path="res://assets/sky/langit.gdshader" id="7"]
-[ext_resource type="Texture2D" path="res://assets/sky/langit.png" id="8"]
+[ext_resource type="Shader" path="res://assets/night/sky.gdshader" id="7"]
+[ext_resource type="Script" path="res://scripts/view/night.gd" id="8"]
 
 [sub_resource type="ShaderMaterial" id="SkyMaterial_1"]
 shader = ExtResource("7")
-shader_parameter/picture = ExtResource("8")
 
 [sub_resource type="Sky" id="Sky_1"]
 sky_material = SubResource("SkyMaterial_1")
@@ -23,25 +22,19 @@ radiance_size = 0
 background_mode = 2
 sky = SubResource("Sky_1")
 reflected_light_source = 1
-ambient_light_source = 2
-ambient_light_color = Color(0.92, 0.9, 1, 1)
-ambient_light_energy = 0.5
+ambient_light_source = 1
 fog_enabled = true
 fog_mode = 1
-fog_light_color = Color(0.941, 0.906, 0.82, 1)
+fog_light_color = Color(0.33, 0.27, 0.235, 1)
 fog_sky_affect = 0.0
-fog_depth_begin = 35.0
-fog_depth_end = 100.0
+fog_depth_begin = 9.0
+fog_depth_end = 88.0
 
 [node name="Game" type="Node3D"]
 script = ExtResource("1")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_1")
-
-[node name="Sun" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-48, 32, 0)
-light_color = Color(1, 0.92, 0.8, 1)
 
 [node name="Camera" type="Camera3D" parent="."]
 keep_aspect = 0
@@ -50,6 +43,9 @@ current = true
 
 [node name="Road" type="Node3D" parent="."]
 script = ExtResource("2")
+
+[node name="Night" type="Node3D" parent="."]
+script = ExtResource("8")
 
 [node name="Stage" type="Node3D" parent="."]
 script = ExtResource("4")

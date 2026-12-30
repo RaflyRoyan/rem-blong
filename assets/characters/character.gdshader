@@ -2,15 +2,15 @@ shader_type spatial;
 // Shared by every character. Vertex colour holds the base colour, its alpha
 // the roughness, and UV.x picks a pattern. Patterns are drawn per pixel, so
 // they stay sharp on light meshes. Numbers match tools/karakter/pahat.js.
-render_mode diffuse_lambert_wrap;
+render_mode unshaded;
+
+#include "res://assets/night/night.gdshaderinc"
 
 uniform vec3 tint : source_color = vec3(1.0);
 
 varying vec3 spot;
-
-vec3 linear(vec3 c) {
-	return pow(c, vec3(2.2));
-}
+varying vec3 at;
+varying vec3 facing;
 
 // Tiles the body with cells and returns the position inside one, from -1 to 1.
 vec2 cell(float angle, float height, float around, float tall) {
@@ -26,6 +26,9 @@ float line(float value, float width, float soft) {
 
 void vertex() {
 	spot = VERTEX;
+	vec4 world = MODEL_MATRIX * vec4(VERTEX, 1.0);
+	at = vec3(world.x, 1.0, world.z);
+	facing = MODEL_NORMAL_MATRIX * NORMAL;
 }
 
 void fragment() {
@@ -33,9 +36,7 @@ void fragment() {
 	vec3 base = COLOR.rgb;
 	float soft = length(fwidth(spot)) + 0.0004;
 	float angle = atan(spot.x, -spot.z);
-	RIM = 0.12;
-	RIM_TINT = 0.8;
-	SPECULAR = 0.3;
+	float spark = 0.0;
 
 	if (pattern == 1) {
 		float y = spot.y + 0.012 * sin(spot.x * 9.0);
@@ -79,7 +80,7 @@ void fragment() {
 			base = mix(base, vec3(0.06, 0.03, 0.03), smoothstep(0.024 + soft, 0.024 - soft, r));
 			float shine = length((q - vec2(-0.019, 0.024)) / vec2(1.0, 1.2));
 			base = mix(base, vec3(1.0), smoothstep(0.012 + soft, 0.012 - soft, shine));
-			EMISSION = vec3(0.5) * smoothstep(0.012 + soft, 0.012 - soft, shine);
+			spark = smoothstep(0.012 + soft, 0.012 - soft, shine);
 		}
 	} else if (pattern == 6) {
 		float strands = sin(angle * 46.0 + spot.y * 30.0) * 0.5 + sin(angle * 97.0 - spot.y * 44.0) * 0.3;
@@ -93,8 +94,16 @@ void fragment() {
 	} else if (pattern == 8) {
 		base *= tint;
 	}
-	// The Compatibility renderer already works with display colours.
 	base = clamp(base, 0.0, 1.0);
-	ALBEDO = OUTPUT_IS_SRGB ? base : linear(base);
-	ROUGHNESS = COLOR.a;
+	base *= base;
+	vec3 normal = normalize(facing);
+	vec3 view = (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz;
+	vec3 shine;
+	vec3 light = night_light(at, normal, view, 1.0 - COLOR.a, shine);
+	// A soft light near the camera keeps faces readable.
+	float front = max(dot(normal, normalize(view + vec3(0.0, 0.5, 0.0))), 0.0);
+	light += vec3(0.42, 0.40, 0.40) * front;
+	float rim = pow(1.0 - clamp(dot(normal, view), 0.0, 1.0), 3.0) * (0.4 + 0.6 * clamp(normal.y, 0.0, 1.0));
+	vec3 color = base * light + shine * 0.10 + rim * vec3(0.30, 0.27, 0.25);
+	ALBEDO = to_screen(color + vec3(spark));
 }

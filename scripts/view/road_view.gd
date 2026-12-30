@@ -20,6 +20,7 @@ var run: RunState
 ## Slabs for each setting.
 var _slabs := {}
 var _time := 0.0
+static var _beam_mesh: CylinderMesh
 var _pools := {}
 var _used := {}
 ## Things knocked off the road, as {item, time}.
@@ -31,8 +32,30 @@ func _ready() -> void:
 		_slabs[setting] = []
 		for i in SLAB_COUNT:
 			var slab := (Scenery.gang(i) if setting == "gang" else Highway.slab(i)).build()
+			if Scenery.has_lamp(i):
+				slab.add_child(_beam())
 			add_child(slab)
 			_slabs[setting].append(slab)
+
+
+## The light of a street lamp in the wet air.
+static func _beam() -> MeshInstance3D:
+	if _beam_mesh == null:
+		_beam_mesh = CylinderMesh.new()
+		_beam_mesh.top_radius = 0.14
+		_beam_mesh.bottom_radius = 2.1
+		_beam_mesh.height = Scenery.LAMP.y - 0.1
+		_beam_mesh.cap_top = false
+		_beam_mesh.cap_bottom = false
+		_beam_mesh.radial_segments = 24
+		_beam_mesh.rings = 0
+		var material := ShaderMaterial.new()
+		material.shader = preload("res://assets/night/beam.gdshader")
+		_beam_mesh.material = material
+	var node := MeshInstance3D.new()
+	node.mesh = _beam_mesh
+	node.position = Scenery.LAMP - Vector3(0, _beam_mesh.height / 2.0, 0)
+	return node
 
 
 func throw(item: Dictionary) -> void:
@@ -130,3 +153,5 @@ func _place_slabs(distance: float) -> void:
 		var far := run.height_at((number + 1) * SLAB_LENGTH)
 		slab.position = Vector3(0, (near + far) / 2.0, -(number + 0.5) * SLAB_LENGTH)
 		slab.rotation.x = atan2(far - near, SLAB_LENGTH)
+		# A slope is longer than the flat road under it.
+		slab.scale.z = Vector2(SLAB_LENGTH, far - near).length() / SLAB_LENGTH

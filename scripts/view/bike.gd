@@ -49,7 +49,8 @@ func _init() -> void:
 	frame.box(Vector3(0, 0.76, 1.15), Vector3(0.2, 0.025, 0.42), Color("3a3d45"))
 	frame.tube(Vector3(0, 0.75, 1.3), REAR, 0.012, 0.012, Color("3a3d45"))
 	frame.box(Vector3(0, 0.6, 1.44), Vector3(0.1, 0.16, 0.03), Color("f7f3e8"))
-	frame.ball(Vector3(0, 0.7, 1.4), Vector3(0.04, 0.04, 0.03), Color("ff3b30"))
+	frame.lit(1.0).ball(Vector3(0, 0.7, 1.4), Vector3(0.04, 0.04, 0.03), Color("ff2416"))
+	frame.halo(Vector3(0, 0.7, 1.44), 0.35, Color("a01408"))
 	add_child(frame.build())
 
 	_cranks = Node3D.new()

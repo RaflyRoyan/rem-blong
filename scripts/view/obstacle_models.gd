@@ -63,9 +63,11 @@ static func build(model: String) -> Node3D:
 		"portal":
 			_portal(kit)
 		"coin":
+			kit.glow = 0.5
 			_coin(kit)
 		"helm", "magnet", "gorengan", "jamu":
-			kit.ring(Vector3(0, 0.95, 0), 0.66, 0.05, Color("ffd84a"))
+			kit.glow = 0.35
+			kit.lit(1.0).ring(Vector3(0, 0.95, 0), 0.66, 0.05, Color("ffd84a"))
 			kit.place = Transform3D(Basis().scaled(Vector3.ONE * 1.35), Vector3(0, 0.95, 0))
 			_power_up(kit, model)
 	node.add_child(kit.build())
@@ -146,11 +148,13 @@ static func open_hole(node: Node3D, time: float) -> void:
 
 
 static func _hole(kit: MeshKit) -> void:
+	kit.ground = true
 	var middle := Vector3(0, 0, -0.75)
-	kit.patch(middle + Vector3(0, 0.012, 0), Vector2(1.0, 0.86), Color("8a7a62"), 1)
+	kit.patch(middle + Vector3(0, 0.012, 0), Vector2(1.0, 0.86), Color("c9b48c"), 1)
 	kit.patch(middle + Vector3(0, 0.02, 0), Vector2(0.88, 0.72), Color("4a3b2e"), 2)
 	kit.patch(middle + Vector3(0.03, 0.028, 0.08), Vector2(0.74, 0.55), Color("1d1613"), 3)
 	kit.patch(middle + Vector3(0.12, 0.034, 0.22), Vector2(0.36, 0.2), Color("4d6470"), 4)
+	kit.ground = false
 	for i in 11:
 		var turn := TAU * i / 11.0 + 0.3 * sin(i * 5.0)
 		var size := 0.07 + 0.045 * absf(sin(i * 3.7))
@@ -171,10 +175,12 @@ static func _cracks(kit: MeshKit) -> void:
 
 
 static func _puddle(kit: MeshKit) -> void:
+	kit.ground = true
 	kit.patch(Vector3(0, 0.01, -0.75), Vector2(1.04, 0.92), Color("6f624f"), 5)
 	kit.surface = MeshKit.WATER
 	kit.patch(Vector3(0, 0.02, -0.75), Vector2(0.95, 0.8), Color("7a8f92"), 6)
 	kit.surface = MeshKit.PLAIN
+	kit.ground = false
 
 
 ## What people do in every kampung: plant a branch in the hole.
@@ -190,6 +196,8 @@ static func _warning_stick(kit: MeshKit) -> void:
 
 
 static func _speed_bump(kit: MeshKit) -> void:
+	# Fresh reflecting paint.
+	kit.glow = 0.22
 	kit.place = Transform3D(Basis.from_scale(Vector3(1, 0.62, 1)), Vector3(0, -0.01, -0.3))
 	for i in 10:
 		var from := -3.15 + i * 0.63
@@ -198,6 +206,7 @@ static func _speed_bump(kit: MeshKit) -> void:
 
 
 static func _portal(kit: MeshKit) -> void:
+	kit.glow = 0.25
 	for side: float in [-1.0, 1.0]:
 		kit.box(Vector3(side * 3.15, 0.2, -0.15), Vector3(0.4, 0.4, 0.4), Color("b9b4a6"))
 		kit.box(Vector3(side * 3.15, 1.2, -0.15), Vector3(0.18, 2.4, 0.18), Color("f0f0ee"))
@@ -217,16 +226,17 @@ static func angkot(kit: MeshKit, color: Color, route: String) -> void:
 	kit.hull([Vector2(-0.05, 1.08), Vector2(-0.16, 1.98), Vector2(-0.35, 2.06), Vector2(-3.0, 2.06), Vector2(-3.22, 1.96), Vector2(-3.85, 1.08)], 0, 1.62, 0.08, color)
 	kit.box(Vector3(0, 0.98, -1.95), Vector3(1.72, 0.14, 3.6), pale)
 	# Rear window with its proud lettering.
-	kit.box(Vector3(0, 1.55, -0.1), Vector3(1.26, 0.56, 0.06), GLASS, Vector3(-0.12, 0, 0))
-	kit.text(Vector3(0, 1.56, -0.055), "DOA IBU", 0.27, pale, Vector3(-0.12, 0, 0))
-	kit.box(Vector3(0, 2.17, -0.5), Vector3(0.95, 0.24, 0.12), pale)
+	kit.lit(0.3).box(Vector3(0, 1.55, -0.1), Vector3(1.26, 0.56, 0.06), Color("8a6a40"), Vector3(-0.12, 0, 0))
+	kit.lit(0.8).text(Vector3(0, 1.56, -0.055), "DOA IBU", 0.27, pale, Vector3(-0.12, 0, 0))
+	kit.lit(0.8).box(Vector3(0, 2.17, -0.5), Vector3(0.95, 0.24, 0.12), pale)
 	kit.text(Vector3(0, 2.17, -0.43), "%s  PASAR" % route, 0.19, Color("c22f2a"))
 	for side: float in [-1.0, 1.0]:
 		for i in 3:
 			kit.box(Vector3(side * 0.8, 1.52, -0.75 - i * 0.82), Vector3(0.04, 0.46, 0.66), GLASS)
-		kit.box(Vector3(side * 0.68, 0.72, -0.02), Vector3(0.2, 0.3, 0.05), Color("e2322b"))
+		kit.lit(1.0).box(Vector3(side * 0.68, 0.72, -0.02), Vector3(0.2, 0.3, 0.05), Color("ff2416"))
+		_lamps(kit, side, 0.68, 0.72)
 		kit.box(Vector3(side * 0.68, 0.92, -0.02), Vector3(0.2, 0.1, 0.05), Color("ffb53a"))
-		kit.box(Vector3(side * 0.6, 0.7, -4.46), Vector3(0.26, 0.2, 0.05), Color("fff4cf"))
+		kit.lit(1.0).box(Vector3(side * 0.6, 0.7, -4.46), Vector3(0.26, 0.2, 0.05), Color("fff4cf"))
 		kit.tube(Vector3(side * 0.6, 2.13, -0.9), Vector3(side * 0.6, 2.13, -2.8), 0.025, 0.025, CHROME)
 	# The side door stands open.
 	kit.box(Vector3(-0.83, 1.18, -2.45), Vector3(0.05, 1.5, 0.85), DARK)
@@ -244,8 +254,9 @@ static func car(kit: MeshKit, color: Color) -> void:
 	for side: float in [-1.0, 1.0]:
 		kit.box(Vector3(side * 0.745, 1.22, -1.1), Vector3(0.04, 0.36, 0.8), GLASS)
 		kit.box(Vector3(side * 0.745, 1.22, -2.05), Vector3(0.04, 0.36, 0.85), GLASS)
-		kit.box(Vector3(side * 0.64, 0.74, -0.02), Vector3(0.3, 0.17, 0.05), Color("e2322b"))
-		kit.box(Vector3(side * 0.6, 0.66, -4.45), Vector3(0.3, 0.16, 0.05), Color("fff4cf"))
+		kit.lit(1.0).box(Vector3(side * 0.64, 0.74, -0.02), Vector3(0.3, 0.17, 0.05), Color("ff2416"))
+		_lamps(kit, side, 0.64, 0.74)
+		kit.lit(1.0).box(Vector3(side * 0.6, 0.66, -4.45), Vector3(0.3, 0.16, 0.05), Color("fff4cf"))
 		kit.box(Vector3(side * 0.82, 1.02, -2.75), Vector3(0.12, 0.13, 0.08), color)
 	kit.box(Vector3(0, 0.42, -0.0), Vector3(1.6, 0.16, 0.1), DARK)
 	_plate(kit, "B 05 RT", 0.62)
@@ -261,7 +272,8 @@ static func pickup_truck(kit: MeshKit) -> void:
 	kit.box(Vector3(0, 0.56, -1.25), Vector3(1.66, 0.12, 2.44), DARK)
 	for side: float in [-1.0, 1.0]:
 		kit.box(Vector3(side * 0.82, 0.82, -1.25), Vector3(0.06, 0.44, 2.44), color)
-		kit.box(Vector3(side * 0.66, 0.5, -0.0), Vector3(0.22, 0.14, 0.05), Color("e2322b"))
+		kit.lit(1.0).box(Vector3(side * 0.66, 0.5, -0.0), Vector3(0.22, 0.14, 0.05), Color("ff2416"))
+		_lamps(kit, side, 0.66, 0.5)
 		kit.box(Vector3(side * 0.79, 1.32, -3.1), Vector3(0.04, 0.4, 0.6), GLASS)
 	kit.box(Vector3(0, 0.82, -0.04), Vector3(1.66, 0.44, 0.06), Color("f6c62f"))
 	kit.text(Vector3(0, 0.82, -0.005), "SAYUR SEGAR", 0.24, Color("c22f2a"))
@@ -273,6 +285,12 @@ static func pickup_truck(kit: MeshKit) -> void:
 	kit.box(Vector3(0.35, 1.2, -2.05), Vector3(0.6, 0.62, 0.6), CHROME)
 	kit.text(Vector3(0.35, 1.22, -1.74), "KERUPUK", 0.13, Color("c22f2a"))
 	_plate(kit, "AD 1 TR", 0.42)
+
+
+## The glow of a tail light and of the headlight at the other end.
+static func _lamps(kit: MeshKit, side: float, x: float, y: float) -> void:
+	kit.halo(Vector3(side * x, y, 0.05), 0.8, Color("a01408"))
+	kit.halo(Vector3(side * 0.6, y, -4.55), 1.3, Color("b8a888"))
 
 
 static func _wheels(kit: MeshKit, at: Array, radius: float) -> void:

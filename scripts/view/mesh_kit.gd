@@ -7,21 +7,51 @@ extends RefCounted
 enum { PLAIN, WALL, TILES, IRON, PAVING, BAMBOO, BRICK, EARTH, ASPHALT, WATER }
 
 const SHADER := preload("res://assets/scenery.gdshader")
+const GROUND_SHADER := preload("res://assets/night/ground.gdshader")
+## Ground is on its own layer, so that the mirror camera can leave it out.
+const GROUND_LAYER := 2
+const HALO_SHADER := preload("res://assets/night/halo.gdshader")
+## The widest glow, as in the halo shader.
+const WIDEST_HALO := 4.0
 
 static var _material: ShaderMaterial
+static var _ground_material: ShaderMaterial
+static var _halo_material: ShaderMaterial
 
 ## The surface of the shapes added from now on.
 var surface := PLAIN
+## Shapes added from now on lie on the ground and mirror what is above.
+var ground := false
+## How much the shapes added from now on shine by themselves, from 0 to 1.
+var glow := 0.0
 ## Rounds things off with fewer triangles, for whatever is seen from afar.
 var light := false
 ## Moves and turns the shapes added from now on.
 var place := Transform3D()
 
-var _vertices := PackedVector3Array()
-var _normals := PackedVector3Array()
-var _colors := PackedColorArray()
-var _surfaces := PackedVector2Array()
-var _indices := PackedInt32Array()
+## Arrays for what stands, for the ground and for halos.
+var _parts := [_empty(), _empty(), _empty()]
+var _lit := 0.0
+
+
+## Makes only the next shape shine by itself.
+func lit(amount: float) -> MeshKit:
+	_lit = amount
+	return self
+
+
+## The glow around a lamp.
+func halo(center: Vector3, radius: float, color: Color) -> MeshKit:
+	var part: Dictionary = _parts[2]
+	var first: int = part.vertices.size()
+	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		part.vertices.append(place * center)
+		part.normals.append(Vector3.UP)
+		part.colors.append(Color(color, radius / WIDEST_HALO))
+		part.looks.append(corner)
+	for step in [0, 1, 2, 0, 2, 3]:
+		part.indices.append(first + step)
+	return self
 
 
 func box(center: Vector3, size: Vector3, color: Color, rotation := Vector3.ZERO) -> MeshKit:
@@ -147,23 +177,69 @@ func patch(center: Vector3, radii: Vector2, color: Color, shape_seed := 0) -> Me
 	return self
 
 
+## Ground and halos become children, unless there is nothing else.
 func build() -> MeshInstance3D:
-	var arrays := []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = _vertices
-	arrays[Mesh.ARRAY_NORMAL] = _normals
-	arrays[Mesh.ARRAY_COLOR] = _colors
-	arrays[Mesh.ARRAY_TEX_UV] = _surfaces
-	arrays[Mesh.ARRAY_INDEX] = _indices
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	if _material == null:
 		_material = ShaderMaterial.new()
 		_material.shader = SHADER
-	mesh.surface_set_material(0, _material)
+		_halo_material = ShaderMaterial.new()
+		_halo_material.shader = HALO_SHADER
+	var nodes: Array[MeshInstance3D] = []
+	for i in 3:
+		if not _parts[i].indices.is_empty():
+			nodes.append(_instance(_parts[i], [_material, ground_material(), _halo_material][i]))
+			if i == 1:
+				nodes[-1].layers = GROUND_LAYER
+			elif i == 2:
+				# The corners only spread out in the shader.
+				nodes[-1].extra_cull_margin = WIDEST_HALO
+	for extra in nodes.slice(1):
+		nodes[0].add_child(extra)
+	return nodes[0]
+
+
+## A dark spot on the ground under someone.
+static func contact_shadow(center: Vector3, radius: float) -> MeshInstance3D:
+	var kit := MeshKit.new()
+	kit.ground = true
+	return kit.tube(center + Vector3(0, 0.015, 0), center + Vector3(0, 0.022, 0), radius, radius, Color("0c0d10")).build()
+
+
+static func ground_material() -> ShaderMaterial:
+	if _ground_material == null:
+		_ground_material = ShaderMaterial.new()
+		_ground_material.shader = GROUND_SHADER
+	return _ground_material
+
+
+static func _empty() -> Dictionary:
+	return {
+		"vertices": PackedVector3Array(), "normals": PackedVector3Array(), "colors": PackedColorArray(),
+		"looks": PackedVector2Array(), "indices": PackedInt32Array(),
+	}
+
+
+static func _instance(part: Dictionary, material: ShaderMaterial) -> MeshInstance3D:
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = part.vertices
+	arrays[Mesh.ARRAY_NORMAL] = part.normals
+	arrays[Mesh.ARRAY_COLOR] = part.colors
+	arrays[Mesh.ARRAY_TEX_UV] = part.looks
+	arrays[Mesh.ARRAY_INDEX] = part.indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.surface_set_material(0, material)
 	var node := MeshInstance3D.new()
 	node.mesh = mesh
 	return node
+
+
+## The surface and the shine of the next shape.
+func _look() -> Vector2:
+	var look := Vector2(surface, maxf(glow, _lit))
+	_lit = 0.0
+	return look
 
 
 ## One flat triangle that faces away from a point inside the solid.
@@ -177,25 +253,29 @@ func _triangle(a: Vector3, b: Vector3, c: Vector3, color: Color, inside: Vector3
 		c = swap
 		normal = -normal
 	normal = (place.basis.inverse().transposed() * normal).normalized()
+	var part: Dictionary = _parts[1 if ground else 0]
+	var look := Vector2(surface, glow)
 	for corner: Vector3 in [a, b, c]:
-		_indices.append(_vertices.size())
-		_vertices.append(place * corner)
-		_normals.append(normal)
-		_colors.append(color)
-		_surfaces.append(Vector2(surface, 0))
+		part.indices.append(part.vertices.size())
+		part.vertices.append(place * corner)
+		part.normals.append(normal)
+		part.colors.append(color)
+		part.looks.append(look)
 
 
 func _add(mesh: PrimitiveMesh, color: Color, where: Transform3D) -> MeshKit:
 	where = place * where
 	var arrays := mesh.get_mesh_arrays()
 	var normal_basis := where.basis.inverse().transposed()
-	var first := _vertices.size()
+	var part: Dictionary = _parts[1 if ground else 0]
+	var look := _look()
+	var first: int = part.vertices.size()
 	for vertex: Vector3 in arrays[Mesh.ARRAY_VERTEX]:
-		_vertices.append(where * vertex)
-		_colors.append(color)
-		_surfaces.append(Vector2(surface, 0))
+		part.vertices.append(where * vertex)
+		part.colors.append(color)
+		part.looks.append(look)
 	for normal: Vector3 in arrays[Mesh.ARRAY_NORMAL]:
-		_normals.append((normal_basis * normal).normalized())
+		part.normals.append((normal_basis * normal).normalized())
 	for index: int in arrays[Mesh.ARRAY_INDEX]:
-		_indices.append(first + index)
+		part.indices.append(first + index)
 	return self

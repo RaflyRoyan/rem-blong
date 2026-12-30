@@ -71,8 +71,8 @@ Menabrak mobil atau portal langsung mengakhiri permainan. Lubang, polisi tidur, 
 ## Teknologi
 
 - Godot 4.8 dan GDScript, dengan renderer Compatibility agar bisa berjalan di lebih banyak HP
-- Node.js untuk membuat tokoh, langit, dan suara
-- 125 uji otomatis
+- Node.js untuk membuat tokoh dan suara
+- 130 uji otomatis
 - Bermain tanpa internet; satu-satunya izin yang diminta adalah getar
 
 ## Menjalankan
@@ -108,7 +108,7 @@ godot --headless --path . --export-debug "Android" build/rem-blong-debug.apk
 | `scripts/logic` | Aturan main, tanpa grafis |
 | `scripts/view` | Tokoh, jalan, kamera, layar, dan suara |
 | `tests` | Uji otomatis |
-| `tools` | Pembuat tokoh, langit, suara, dan ikon |
+| `tools` | Pembuat tokoh, suara, dan ikon |
 | `docs/superpowers` | Rancangan game dan rencana pengerjaan |
 
 ## Status

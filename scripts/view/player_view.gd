@@ -16,7 +16,7 @@ var _crouch := 0.0
 
 
 func _ready() -> void:
-	_shadow = MeshKit.new().tube(Vector3(0, 0.015, 0.6), Vector3(0, 0.025, 0.6), 0.42, 0.42, Color("4c4e55")).build()
+	_shadow = MeshKit.contact_shadow(Vector3(0, 0, 0.6), 0.42)
 	add_child(_shadow)
 	_tilt = Node3D.new()
 	add_child(_tilt)

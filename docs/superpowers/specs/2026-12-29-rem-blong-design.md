@@ -125,7 +125,7 @@ Kemacetan di jalan raya memakai aturan angkot, dengan beberapa mobil dan angkot 
 
 ## 7. Tampilan dan suara
 
-- Low-poly kartun, warna cerah, suasana sore hari. **[usulan]**
+- Low-poly kartun, warna cerah, suasana malam hujan: aspal basah yang memantul, papan nama menyala, sorot lampu dalam kabut. Diganti dari sore hari pada 30 Desember 2026 atas permintaan pemilik. Kualitas pantulan dan ketajaman turun sendiri jika HP tidak mencapai 50 fps.
 - Bentuk dibuat dari kode dan bentuk dasar, atau memakai aset gratis berlisensi CC0. Sumber dan lisensi setiap aset dicatat di `CREDITS.md`.
 - Tidak memakai merek asli pada warung, spanduk, atau kendaraan.
 - HP bergetar saat senggolan. Kamera sedikit melebar saat ngebut.

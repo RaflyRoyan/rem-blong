@@ -33,6 +33,7 @@ var _last_coin := -INF
 @onready var _caption: Caption = $Caption
 @onready var _screens: Screens = $Screens
 @onready var _audio: Audio = $Audio
+@onready var _night: Night = $Night
 
 
 func _ready() -> void:
@@ -110,6 +111,7 @@ func _process(delta: float) -> void:
 			if _phase_time >= Intro.LENGTH:
 				go_to(Phase.RUNNING)
 		Phase.RUNNING:
+			_night.watch(delta, Engine.get_frames_per_second())
 			delta = _ride(delta)
 		Phase.ENDING:
 			if _phase_time >= Ending.LENGTH:
@@ -160,6 +162,7 @@ func _mix(delta: float) -> void:
 	elif phase == Phase.ENDING:
 		_audio.play_cues(Ending.cues(Lecture.LINES.find(_line)), before, _phase_time)
 	_audio.set_level("music", music)
+	_audio.set_level("rain", 1.0)
 	_audio.set_level("crowd", crowd)
 	_audio.set_wheel_speed(wheels)
 	_audio.advance(delta)
@@ -221,6 +224,7 @@ func _draw_phase(delta: float) -> void:
 	var on_set := phase == Phase.ENDED or (phase == Phase.ENDING and _phase_time >= Ending.SURROUNDED)
 	_road.show_items([] if on_set else run.obstacles, [] if on_set else run.pickups, distance,
 			run.speed.current_speed(0), delta)
+	_night.sync(_camera, _stage, _stage.player.global_position)
 
 
 func _draw_run(delta: float) -> void:

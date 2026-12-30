@@ -19,7 +19,7 @@ const VOICES := {
 	"pak_rt_0": -3.0, "pak_rt_1": -3.0, "pak_rt_2": -3.0, "pak_rt_3": -3.0, "pak_rt_4": -3.0,
 	"pak_rt_5": -3.0, "pak_rt_6": -3.0, "pak_rt_7": -3.0, "pak_rt_8": -3.0, "pak_rt_9": -3.0,
 }
-const LOOPS := {"music": -9.0, "crowd": -5.0, "chain": -13.0}
+const LOOPS := {"music": -9.0, "crowd": -5.0, "chain": -13.0, "rain": -21.0}
 
 ## The crowd can always be heard, so the chase never seems over.
 const FAR_CROWD := 0.15

@@ -225,6 +225,13 @@ const alone = {};
 for (const name of Object.keys(LINES['bejo-1'])) alone['bejo_' + name] = () => line('bejo-1', name);
 for (const name of Object.keys(LINES['pak_rt-2'])) alone['pak_rt_' + name] = () => line('pak_rt-2', name);
 
+/** Steady rain on roofs and road, with single drops close by. */
+function rain() {
+  const long = 5, to = silence(long), dull = low(), soft = low();
+  add(to, 0, long, 0.5, () => dull(noise(), 5200) - soft(noise(), 500) * 0.4);
+  for (let i = 0; i < 420; i++) hiss(to, random() * long, 0.03, between(0.4, 1.8), between(1800, 6500), 1.4, t => Math.exp(-t / 0.004));
+  return to;
+}
 function crowd() {
   const long = 18, dry = silence(long);
   const lines = [
@@ -344,7 +351,7 @@ function save(name, sides, quality) {
   console.log(`${name}: ${(sides[0].length / RATE).toFixed(2)} s`);
 }
 
-const SOUNDS = { chain, coin, splash, stumble, crash, horn, helm, helm_off, magnet, gorengan, jamu, smash, crowd, bubar, satu_lagi, kena, marah, ...alone, music };
+const SOUNDS = { rain, chain, coin, splash, stumble, crash, horn, helm, helm_off, magnet, gorengan, jamu, smash, crowd, bubar, satu_lagi, kena, marah, ...alone, music };
 const wanted = process.argv.slice(2);
 for (const [name, make] of Object.entries(SOUNDS)) {
   if (wanted.length && !wanted.includes(name)) continue;
