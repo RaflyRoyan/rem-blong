@@ -23,7 +23,7 @@ static func required_gap(prev_row: Array, next_row: Array) -> float:
 			var move := Tuning.REACT_TIME + Tuning.LANE_TIME * absi(to - from)
 			best = minf(best, maxf(move, _cost(next_row, to)))
 		worst = maxf(worst, best)
-	if _spans_road(prev_row) or _spans_road(next_row):
+	if _needs_room(prev_row) or _needs_room(next_row):
 		worst = maxf(worst, Tuning.FULL_WIDTH_GAP)
 	return worst
 
@@ -66,11 +66,12 @@ static func end_of(row: Array) -> float:
 static func _cost(row: Array, lane: int) -> float:
 	var cost := 0.0
 	for item in row:
-		if item.lane != lane or ObstacleRules.is_full_width(item.kind):
+		if not ObstacleRules.covers(item, lane) or ObstacleRules.is_full_width(item.kind):
 			continue
 		cost = maxf(cost, Tuning.JUMP_TIME if item.kind in JUMPABLE else INF)
 	return cost
 
 
-static func _spans_road(row: Array) -> bool:
-	return row.any(func(item): return ObstacleRules.is_full_width(item.kind))
+## These take longer to read than something that stands in one lane.
+static func _needs_room(row: Array) -> bool:
+	return row.any(func(item): return ObstacleRules.is_full_width(item.kind) or item.kind in ObstacleRules.CROSSING)

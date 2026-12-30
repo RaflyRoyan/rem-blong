@@ -3,6 +3,10 @@ extends RefCounted
 ## Chooses the next road piece and leaves enough empty road before it.
 
 const PICKUP_SPOTS := [36.0, 20.0, 12.0, 4.0]
+## Street lamps stand this far apart, and a chunk with a side street starts
+## this far after one.
+const LAMP_EVERY := 15.0
+const CROSSING_AT := 5.0
 const PICKUP_CLEARANCE := 6.0
 ## A kite needs this much empty road to lift the rider.
 const TAKE_OFF_ROOM := 19.0
@@ -12,6 +16,7 @@ const FLOWN_OVER := 195.0
 var _rng := RandomNumberGenerator.new()
 var _first: Array
 var _last_id := ""
+var _was_special := false
 var _last_row: Array = []
 var _last_end := -INF
 var _next_power_up := Tuning.POWER_UP_FROM
@@ -33,6 +38,12 @@ func next(at_distance: float) -> Dictionary:
 	var chunk := _pick(at_distance)
 	var spacer := _spacer_for(chunk, at_distance)
 	var start := at_distance + spacer
+	if chunk.has("crossing"):
+		# A side street needs a place between two street lamps.
+		start = ceilf((start - CROSSING_AT) / LAMP_EVERY) * LAMP_EVERY + CROSSING_AT
+		spacer = start - at_distance
+	if chunk.has("from") and _rng.randf() < 0.5:
+		_mirror(chunk)
 	if not is_lesson and start + Tuning.CHUNK_LENGTH > _next_kite:
 		if _add_pickup(chunk, Flight.KIND, TAKE_OFF_ROOM):
 			_next_kite += Tuning.KITE_EVERY
@@ -48,6 +59,7 @@ func next(at_distance: float) -> Dictionary:
 		_last_row = rows[-1]
 		_last_end = start + Fairness.end_of(rows[-1])
 	_last_id = chunk.id
+	_was_special = chunk.has("from")
 	return {"chunk": chunk, "spacer": spacer, "start_z": start}
 
 
@@ -63,8 +75,19 @@ func _pick(at_distance: float) -> Dictionary:
 		hardest = 2
 	var choices := ChunkLibrary.all().filter(func(chunk: Dictionary) -> bool:
 		return (chunk.setting == setting and chunk.id != _last_id
-				and chunk.difficulty >= easiest and chunk.difficulty <= hardest))
+				and chunk.difficulty >= easiest and chunk.difficulty <= hardest
+				and not (_was_special and chunk.has("from")) and at_distance >= chunk.get("from", 0.0)))
+	if at_distance >= Tuning.CROWDED_FROM:
+		choices += choices.filter(func(chunk: Dictionary) -> bool: return chunk.has("from"))
 	return choices[_rng.randi_range(0, choices.size() - 1)]
+
+
+## Swaps left and right.
+func _mirror(chunk: Dictionary) -> void:
+	for item: Dictionary in chunk.obstacles + chunk.pickups:
+		item.lane = -item.lane
+		if item.has("way"):
+			item.way = -item.way
 
 
 func _spacer_for(chunk: Dictionary, at_distance: float) -> float:
@@ -94,7 +117,7 @@ func _add_pickup(chunk: Dictionary, kind: String, room := PICKUP_CLEARANCE) -> b
 
 func _is_clear(chunk: Dictionary, lane: int, z: float, room: float) -> bool:
 	for item in chunk.obstacles:
-		if item.lane == lane or ObstacleRules.is_full_width(item.kind):
+		if ObstacleRules.covers(item, lane):
 			var end: float = item.z + ObstacleRules.length_of(item.kind)
 			if z > item.z - room and z < end + PICKUP_CLEARANCE:
 				return false

@@ -111,7 +111,7 @@ static func _rider(kit: MeshKit, at: Vector3, number: int) -> void:
 	kit.leaf(at + Vector3(0, 1.57, 0.02), Vector3(0.15, 0.11, 0.08), Color("b87f55"))
 
 
-static func _pavement(kit: MeshKit, index: int) -> void:
+static func _pavement(kit: MeshKit, index: int, is_used := true) -> void:
 	for i in 5:
 		kit.box(Vector3(3.3, 0.06, i - 2.0), Vector3(0.24, 0.24, 1.0), Color("d8d4c8") if i % 2 == 0 else Color("3a3a40"))
 	kit.surface = MeshKit.PAVING
@@ -120,6 +120,8 @@ static func _pavement(kit: MeshKit, index: int) -> void:
 	kit.box(Vector3(-9.6, 0.03, 0), Vector3(1.9, 0.24, SLAB), Color("b9a08c"))
 	kit.ground = false
 	kit.surface = MeshKit.PLAIN
+	if not is_used:
+		return
 	match index % 6:
 		0:
 			_tree(kit, Vector3(4.15, 0.15, 0.6))

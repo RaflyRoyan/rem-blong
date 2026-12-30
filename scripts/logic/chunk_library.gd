@@ -1,7 +1,10 @@
 class_name ChunkLibrary
 ## The hand-made road pieces. Each is 40 m long, with z from its start.
+## Those with "from" only join in after that distance. "crossing" is where
+## a side street begins.
 
 const K := ObstacleRules.Kind
+const CROSSING := 20.0
 
 
 static func all() -> Array:
@@ -25,6 +28,10 @@ static func all() -> Array:
 		_chunk("gang_rusak", "gang", 3, 0,
 				[_at(K.POTHOLE, -1, 4, true), _at(K.POTHOLE, 0, 4), _at(K.CAR, 1, 24),
 				_at(K.PUDDLE_HOLE, -1, 24)], _coins(0, 20)),
+		_moving("gang_palang_atas", K.PORTAL),
+		_moving("gang_palang_bawah", K.PORTAL_LOW),
+		_crossing("gang_simpang", "gang", K.CROSSING_MOTOR, 0),
+		_crossing("gang_simpang_jauh", "gang", K.CROSSING_MOTOR, 1),
 		_chunk("jalan_ngetem", "jalan", 1, 0,
 				[_at(K.ANGKOT, -1, 10), _at(K.CAR, 1, 32)], _coins(0, 16)),
 		_chunk("jalan_padat", "jalan", 1, 0,
@@ -44,6 +51,8 @@ static func all() -> Array:
 		_chunk("jalan_macet_lubang", "jalan", 3, 0,
 				[_at(K.ANGKOT, -1, 6), _at(K.CAR, 0, 6), _at(K.POTHOLE, 1, 30, true)],
 				_coins(1, 10)),
+		_crossing("jalan_simpang_mobil", "jalan", K.CROSSING_CAR, 0),
+		_crossing("jalan_simpang_motor", "jalan", K.CROSSING_MOTOR, 1),
 	]
 
 
@@ -54,6 +63,25 @@ static func tutorial() -> Array:
 		_chunk("belajar_lompat", "gang", 1, 0, [_at(K.SPEED_BUMP, 0, 20)], _coins(0, 26)),
 		_chunk("belajar_nunduk", "gang", 1, 0, [_at(K.PORTAL, 0, 20)], _coins(0, 26)),
 	]
+
+
+## A portal whose bar goes up and down until the rider is close.
+static func _moving(id: String, kind: K) -> Dictionary:
+	var portal := _at(kind, 0, 20)
+	portal.moving = true
+	var chunk := _chunk(id, "gang", 3, 0, [portal], _coins(0, 26))
+	chunk.from = Tuning.MOVING_PORTAL_FROM
+	return chunk
+
+
+## Someone crosses from left to right, in the middle of the side street.
+static func _crossing(id: String, setting: String, kind: K, lane: int) -> Dictionary:
+	var vehicle := _at(kind, lane, CROSSING + (5.0 - ObstacleRules.length_of(kind)) / 2.0)
+	vehicle.way = 1
+	var chunk := _chunk(id, setting, 3, 0, [vehicle], _coins(-1, 28))
+	chunk.from = Tuning.CROSSING_FROM
+	chunk.crossing = CROSSING
+	return chunk
 
 
 static func _chunk(id: String, setting: String, difficulty: int, slope: int,

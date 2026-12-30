@@ -17,6 +17,8 @@ const CLEAR_AFTER := 2.0
 ## The kite flickers this many seconds before it comes down.
 const WARNING := 1.5
 
+const BIKE_LEAD := 3.0
+
 const COIN_SPACING := 2.0
 const COINS_IN_ROW := 7
 ## Seconds to move to the next lane between two rows.
@@ -41,6 +43,11 @@ func move_to(distance: float) -> void:
 
 func is_on() -> bool:
 	return _here < _to
+
+
+## How far the empty bike rolls ahead of its rider, to stay in view.
+func bike_lead() -> float:
+	return BIKE_LEAD * height() / HEIGHT
 
 
 ## Meters above the road.

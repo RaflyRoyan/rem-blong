@@ -170,7 +170,9 @@ func _steer(run: RunState) -> void:
 		if item.kind == ObstacleRules.Kind.PORTAL:
 			if time < 0.2:
 				run.motor.duck()
-		elif item.kind == ObstacleRules.Kind.SPEED_BUMP or item.lane == run.motor.lane:
+		elif item.kind in ObstacleRules.CROSSING:
+			continue
+		elif item.kind in [ObstacleRules.Kind.SPEED_BUMP, ObstacleRules.Kind.PORTAL_LOW] or item.lane == run.motor.lane:
 			if item.kind not in [ObstacleRules.Kind.CAR, ObstacleRules.Kind.ANGKOT] and time < 0.12:
 				run.motor.jump()
 

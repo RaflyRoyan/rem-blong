@@ -38,7 +38,7 @@ func test_forced_double_move_needs_time(t) -> void:
 	t.ok(_fair(first + second))
 
 
-func test_library_has_eight_fair_chunks_per_setting(t) -> void:
+func test_library_is_fair_and_uses_everything(t) -> void:
 	var count := {"gang": 0, "jalan": 0}
 	var kinds := {}
 	var ids := {}
@@ -51,9 +51,9 @@ func test_library_has_eight_fair_chunks_per_setting(t) -> void:
 			t.ok(item.z >= 0 and item.z + ObstacleRules.length_of(item.kind) <= Tuning.CHUNK_LENGTH, chunk.id)
 			if ObstacleRules.is_full_width(item.kind):
 				t.eq(chunk.obstacles.size(), 1)
-	t.eq(count, {"gang": 8, "jalan": 8})
+	t.eq(count, {"gang": 12, "jalan": 10})
 	t.eq(kinds.size(), K.size())
-	t.eq(ids.size(), 16)
+	t.eq(ids.size(), 22)
 
 
 func test_library_covers_every_setting_need(t) -> void:
@@ -70,7 +70,7 @@ func test_coins_never_lead_into_an_obstacle(t) -> void:
 	for chunk in ChunkLibrary.all():
 		for coin in chunk.pickups:
 			for item in chunk.obstacles:
-				if item.lane == coin.lane or ObstacleRules.is_full_width(item.kind):
+				if ObstacleRules.covers(item, coin.lane):
 					var end: float = item.z + ObstacleRules.length_of(item.kind)
 					t.ok(coin.z < item.z - 2.0 or coin.z > end + 1.0, "%s coin at %s" % [chunk.id, coin.z])
 	t.ok(true)

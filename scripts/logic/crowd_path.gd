@@ -48,7 +48,7 @@ static func hop(obstacles: Array, place: float, x: float, speed: float) -> float
 		match item.kind:
 			ObstacleRules.Kind.POTHOLE, ObstacleRules.Kind.PUDDLE, ObstacleRules.Kind.PUDDLE_HOLE:
 				share = smoothstep(1.4, 1.0, absf(x - item.lane * Tuning.LANE_WIDTH))
-			ObstacleRules.Kind.SPEED_BUMP:
+			ObstacleRules.Kind.SPEED_BUMP, ObstacleRules.Kind.PORTAL_LOW:
 				pass
 			_:
 				continue
@@ -73,15 +73,16 @@ static func duck(obstacles: Array, place: float, speed: float) -> float:
 
 
 static func _is_vehicle(item: Dictionary) -> bool:
-	return item.kind in [ObstacleRules.Kind.ANGKOT, ObstacleRules.Kind.CAR]
+	return item.kind in [ObstacleRules.Kind.ANGKOT, ObstacleRules.Kind.CAR] or item.kind in ObstacleRules.CROSSING
 
 
 static func _lanes_blocked(obstacles: Array, from: float, to: float) -> Array:
 	var lanes: Array = []
 	for item: Dictionary in obstacles:
 		if _is_vehicle(item) and item.z < to and item.z + ObstacleRules.length_of(item.kind) > from:
-			if item.lane not in lanes:
-				lanes.append(item.lane)
+			for lane: int in Fairness.LANES:
+				if ObstacleRules.covers(item, lane) and lane not in lanes:
+					lanes.append(lane)
 	return lanes
 
 

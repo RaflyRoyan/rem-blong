@@ -12,6 +12,15 @@ const OPENING_TIME := 0.18
 
 
 ## Which model to use. The same place always gets the same one.
+## Heights of the bar of a moving portal, and the seconds it needs to go
+## down and up again.
+const BAR_UP := 1.95
+const BAR_DOWN := 0.45
+const BAR_SWING := 1.6
+## The warning lamp of a side street blinks from this many seconds ahead.
+const WARNED := 2.4
+
+
 static func name_of(item: Dictionary) -> String:
 	match item.kind:
 		K.POTHOLE:
@@ -24,8 +33,12 @@ static func name_of(item: Dictionary) -> String:
 			return "polisi_tidur"
 		K.ANGKOT:
 			return ["angkot_hijau", "angkot_biru"][int(item.z) % 2]
-		K.PORTAL:
-			return "portal"
+		K.PORTAL, K.PORTAL_LOW:
+			return "portal_gerak" if item.has("moving") or item.kind == K.PORTAL_LOW else "portal"
+		K.CROSSING_CAR:
+			return "mobil_lintas"
+		K.CROSSING_MOTOR:
+			return "motor_lintas"
 	return CARS[int(item.z * 1.7) % CARS.size()]
 
 
@@ -62,6 +75,10 @@ static func build(model: String) -> Node3D:
 			pickup_truck(kit)
 		"portal":
 			_portal(kit)
+		"portal_gerak":
+			return _moving_portal()
+		"mobil_lintas", "motor_lintas":
+			return _crossing(model)
 		"coin":
 			kit.glow = 0.5
 			_coin(kit)
@@ -157,6 +174,34 @@ static func _bottle(kit: MeshKit) -> void:
 		kit.text(Vector3(0, -0.125, 0.18).rotated(Vector3.UP, turn), "JAMU", 0.12, Color("2f7a3a"), Vector3(0, turn, 0))
 
 
+## Brings what moves by itself to where it is this many seconds before the
+## bike arrives.
+static func move(node: Node3D, item: Dictionary, time: float) -> void:
+	if item.has("moving"):
+		move_bar(node, item, time)
+	elif item.kind in ObstacleRules.CROSSING:
+		var body := node.get_node("body") as Node3D
+		var x := ObstacleRules.crossing_x(item, time)
+		body.visible = absf(x) < Street.REACH - 1.0
+		body.position = Vector3(x, 0, -ObstacleRules.length_of(item.kind) / 2.0)
+		body.rotation.y = item.way * -PI / 2.0
+		var lamp := node.get_node("lamp") as Node3D
+		lamp.position = Vector3(item.way * -3.7, 3.25, 3.0)
+		lamp.visible = time > 0.0 and time < WARNED and fmod(time, 0.24) < 0.14
+
+
+## The bar swings between up and down and stops smoothly where it has to be.
+static func move_bar(node: Node3D, item: Dictionary, time: float) -> void:
+	var rest := BAR_UP if item.kind == K.PORTAL else BAR_DOWN
+	var other := BAR_DOWN if item.kind == K.PORTAL else BAR_UP
+	var left := maxf(time - Tuning.PORTAL_RESTS_AT, 0.0)
+	(node.get_node("bar") as Node3D).position.y = lerpf(rest, other, 0.5 - 0.5 * cos(TAU * left / BAR_SWING))
+	var rests := left == 0.0
+	(node.get_node("wait") as Node3D).visible = not rests
+	(node.get_node("duck") as Node3D).visible = rests and item.kind == K.PORTAL
+	(node.get_node("jump") as Node3D).visible = rests and item.kind != K.PORTAL
+
+
 ## Time is in seconds until the bike arrives.
 static func open_hole(node: Node3D, time: float) -> void:
 	var open := clampf((Tuning.HOLE_OPENS_AT - time) / OPENING_TIME, 0.0, 1.0)
@@ -224,6 +269,66 @@ static func _speed_bump(kit: MeshKit) -> void:
 		var from := -3.15 + i * 0.63
 		kit.tube(Vector3(from, 0, 0), Vector3(from + 0.63, 0, 0), 0.31, 0.31, Color("f6c62f") if i % 2 == 0 else DARK)
 	kit.place = Transform3D()
+
+
+## The frame, the bar, and a board that tells what to do once it rests.
+static func _moving_portal() -> Node3D:
+	var node := Node3D.new()
+	var frame := MeshKit.new()
+	frame.glow = 0.25
+	for side: float in [-1.0, 1.0]:
+		frame.box(Vector3(side * 3.15, 0.2, -0.15), Vector3(0.44, 0.4, 0.44), Color("f6c62f"))
+		frame.box(Vector3(side * 3.15, 1.35, -0.15), Vector3(0.2, 2.7, 0.2), Color("3a3d45"))
+	frame.box(Vector3(0, 2.72, -0.15), Vector3(6.5, 0.12, 0.16), Color("3a3d45"))
+	var bar := MeshKit.new()
+	bar.glow = 0.3
+	for i in 8:
+		bar.box(Vector3(-2.71 + i * 0.775, 0, -0.15), Vector3(0.775, 0.32, 0.16), Color("dc2f28") if i % 2 == 0 else Color("fafafa"))
+	for side: float in [-1.0, 1.0]:
+		bar.box(Vector3(side * 3.15, 0, -0.15), Vector3(0.3, 0.42, 0.28), Color("f6c62f"))
+	var boards := {
+		"wait": ["PORTAL OTOMATIS", 0.42, Color("f6c62f"), DARK],
+		"duck": ["NUNDUK!", 0.62, Color("d8332c"), Color("fffaf0")],
+		"jump": ["LOMPAT!", 0.62, Color("2f7fd0"), Color("fffaf0")],
+	}
+	var parts := {"frame": frame, "bar": bar}
+	for board: String in boards:
+		var look: Array = boards[board]
+		var kit := MeshKit.new()
+		kit.box(Vector3(0, 3.2, -0.16), Vector3(3.9, 0.92, 0.05), DARK)
+		kit.lit(0.6).box(Vector3(0, 3.2, -0.15), Vector3(3.76, 0.78, 0.06), look[2])
+		kit.lit(0.8).text(Vector3(0, 3.2, -0.11), look[0], look[1], look[3])
+		parts[board] = kit
+	for part: String in parts:
+		var built: Node3D = parts[part].build()
+		built.name = part
+		node.add_child(built)
+	node.get_node("bar").position.y = BAR_UP
+	node.get_node("duck").visible = false
+	node.get_node("jump").visible = false
+	return node
+
+
+## A vehicle around the origin, facing -Z, and the lamp that warns of it.
+static func _crossing(model: String) -> Node3D:
+	var node := Node3D.new()
+	var kit := MeshKit.new()
+	if model == "mobil_lintas":
+		kit.place = Transform3D(Basis(), Vector3(0, 0, 2.25))
+		car(kit, Color("f2a33c"))
+	else:
+		kit.place = Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
+		Highway._rider(kit, Vector3.ZERO, 0)
+	var body := kit.build()
+	body.name = "body"
+	node.add_child(body)
+	var glow := MeshKit.new()
+	glow.lit(1.0).ball(Vector3.ZERO, Vector3(0.24, 0.24, 0.16), Color("ff5a1c"))
+	glow.halo(Vector3(0, 0, 0.1), 2.4, Color("e0561c"))
+	var lamp := glow.build()
+	lamp.name = "lamp"
+	node.add_child(lamp)
+	return node
 
 
 static func _portal(kit: MeshKit) -> void:

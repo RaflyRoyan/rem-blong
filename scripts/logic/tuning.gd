@@ -59,5 +59,14 @@ const LONGEST_FRAME := 0.1
 const HORN_TIME := 1.1
 const HORN_EVERY := 60.0
 
+## Distances where these join in, and where they become common.
+const MOVING_PORTAL_FROM := 900.0
+const CROSSING_FROM := 1200.0
+const CROWDED_FROM := 2000.0
+## The bar of a moving portal comes to rest this many seconds ahead.
+const PORTAL_RESTS_AT := 1.0
+## Whoever comes out of a side street honks this many seconds ahead.
+const CROSSING_WARNING := 1.6
+
 ## A sudden pothole breaks open this many seconds before the bike arrives.
 const HOLE_OPENS_AT := 0.8

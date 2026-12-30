@@ -5,8 +5,6 @@ extends Node3D
 const WOBBLE_TIME := 0.7
 const RIDER_SEAT := Vector3(0, Bike.SEAT.y - Person.HIP_HEIGHT + 0.09, Bike.SEAT.z)
 
-## How far the empty bike rolls ahead of its rider, to stay in view.
-const BIKE_LEAD := 3.0
 ## Where Bejo hangs, from the front wheel.
 const HANGING := Vector3(0, 0, 0.5)
 
@@ -113,7 +111,7 @@ func _fly(run: RunState, delta: float) -> void:
 	var height := run.flight.height()
 	var away := height / Flight.HEIGHT
 	var speed := run.speed.current_speed(0)
-	var lead := BIKE_LEAD * away
+	var lead := run.flight.bike_lead()
 	var spots: Array[Vector2] = [Vector2(run.motor.x, -lead)]
 	if _alone == null:
 		_alone = CrowdPath.new(spots)

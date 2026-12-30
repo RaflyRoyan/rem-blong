@@ -3,6 +3,7 @@ extends RefCounted
 ## One run from start to finish, without any graphics.
 ##
 ## Obstacles are {kind, lane, z, sudden}, pickups are {kind, lane, z}.
+## Portals may be "moving", and crossing vehicles have a "way".
 ## Those with "air" can only be reached under the kite.
 ## z is the distance from the start of the run to the item's near edge.
 
@@ -16,6 +17,8 @@ var flight := Flight.new()
 var coins := 0
 var obstacles: Array = []
 var pickups: Array = []
+## Where side streets begin.
+var crossings: Array[float] = []
 var finished := false
 var finish_reason := ""
 
@@ -81,6 +84,8 @@ func _fill() -> void:
 		if next.spacer > 0.0:
 			_add_part(_filled, 0, chunk.setting)
 		_add_part(next.start_z, chunk.slope, chunk.setting)
+		if chunk.has("crossing"):
+			crossings.append(next.start_z + chunk.crossing)
 		for item: Dictionary in chunk.obstacles:
 			var placed := _moved(item, next.start_z)
 			if not _blocks_landing(placed):
@@ -92,6 +97,8 @@ func _fill() -> void:
 	var is_near := func(item: Dictionary) -> bool: return item.z > limit and not item.has("thrown")
 	obstacles = obstacles.filter(is_near)
 	pickups = pickups.filter(is_near)
+	while not crossings.is_empty() and crossings[0] < speed.distance - Tuning.SCENERY_BEHIND:
+		crossings.pop_front()
 	while _parts.size() > 1 and _parts[1].from < speed.distance - Tuning.SCENERY_BEHIND:
 		_parts.pop_front()
 
@@ -127,6 +134,7 @@ func _step(delta: float, slope: int, events: Array) -> void:
 	if flight.is_on():
 		return
 	_honk(slope, events)
+	_announce(slope, events)
 	_meet_obstacles(from, events)
 
 
@@ -142,6 +150,19 @@ func _honk(slope: int, events: Array) -> void:
 			_last_horn = speed.distance
 			events.append({"type": "horn", "item": item})
 			return
+
+
+## A portal that comes to rest and a vehicle about to cross can be heard.
+func _announce(slope: int, events: Array) -> void:
+	for item: Dictionary in obstacles:
+		var is_crossing: bool = item.kind in ObstacleRules.CROSSING
+		if item.has("heard") or not (is_crossing or item.has("moving")):
+			continue
+		var time: float = (item.z - speed.distance) / speed.current_speed(slope)
+		if time <= (Tuning.CROSSING_WARNING if is_crossing else Tuning.PORTAL_RESTS_AT):
+			item.heard = true
+			var sound := "horn" if item.kind == ObstacleRules.Kind.CROSSING_CAR else "horn_motor"
+			events.append({"type": sound if is_crossing else "portal_rests", "item": item})
 
 
 func _collect(from: float, events: Array) -> void:
@@ -182,7 +203,7 @@ func _meet_obstacles(from: float, events: Array) -> void:
 		if from > item.z + ObstacleRules.length_of(item.kind):
 			continue
 		var full_width := ObstacleRules.is_full_width(item.kind)
-		if not full_width and item.lane != motor.occupied_lane():
+		if not ObstacleRules.covers(item, motor.occupied_lane()):
 			continue
 		var from_side: bool = from > item.z
 		var outcome := ObstacleRules.resolve(item.kind, motor.pose, from_side)
@@ -220,7 +241,7 @@ func _apply(outcome: ObstacleRules.Outcome, item: Dictionary, events: Array) -> 
 
 ## Knocks something off the road. Holes and bumps are just ridden over.
 func _throw(item: Dictionary, events: Array) -> void:
-	if item.kind in [ObstacleRules.Kind.ANGKOT, ObstacleRules.Kind.CAR, ObstacleRules.Kind.PORTAL]:
+	if ObstacleRules.is_loose(item.kind):
 		item.thrown = true
 		events.append({"type": "smash", "item": item})
 

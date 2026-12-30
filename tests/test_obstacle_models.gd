@@ -12,7 +12,7 @@ func _vertices(node: Node) -> PackedVector3Array:
 
 func _items() -> Array:
 	var items: Array = []
-	for kind in K.values():
+	for kind in K.values().filter(func(kind): return kind not in ObstacleRules.CROSSING):
 		for z in [20.0, 21.0, 22.0]:
 			items.append({"kind": kind, "lane": 0, "z": z, "sudden": false})
 	items.append({"kind": K.POTHOLE, "lane": 0, "z": 20.0, "sudden": true})
@@ -45,7 +45,7 @@ func test_there_is_room_to_duck_under_the_portal(t) -> void:
 
 
 func test_every_model_exists_and_is_light(t) -> void:
-	for label in _items().map(func(item): return ObstacleModels.name_of(item)) + ["coin", Flight.KIND] + PowerUps.KINDS:
+	for label in _items().map(func(item): return ObstacleModels.name_of(item)) + ["coin", Flight.KIND, "mobil_lintas", "motor_lintas"] + PowerUps.KINDS:
 		var node := ObstacleModels.build(label)
 		var triangles := _vertices(node).size() / 3
 		t.ok(triangles > 10 and triangles < 2500, "%s has %d triangles" % [label, triangles])

@@ -12,6 +12,7 @@ var _count: Label
 var _hint: Hint
 var _powers: PowerUpPanel
 var _flights: CoinFlights
+var _alert: SideAlert
 ## 1 when a coin has just arrived, then down to 0.
 var _pulse := 0.0
 
@@ -28,6 +29,8 @@ func _ready() -> void:
 	_powers = PowerUpPanel.new()
 	_powers.position = Vector2(50, 100)
 	_numbers.add_child(_powers)
+	_alert = SideAlert.new()
+	_numbers.add_child(_alert)
 	_flights = CoinFlights.new()
 	add_child(_flights)
 	pause_button = _make_pause_button()
@@ -69,6 +72,7 @@ func sync(run: RunState, delta := 0.0) -> void:
 	_coins.pivot_offset = _coins.size / 2.0
 	_coins.scale = Vector2.ONE * (1.0 + 0.35 * _pulse)
 	_powers.sync(run.powers, run.flight)
+	_alert.sync(run)
 	if run.flight.is_on():
 		_gap.text = "Warga: melongo"
 	elif run.powers.is_active("gorengan"):

@@ -12,6 +12,8 @@ const SLABS_BEHIND_FACING_BACK := 24
 const PICKUP_SPIN := 2.2
 ## Coins start moving to the magnet this many meters ahead.
 const MAGNET_REACH := 14.0
+## As many side streets as can be seen at once.
+const STREETS := 3
 const THROWN_TIME := 0.9
 
 ## Where the road shape comes from.
@@ -19,6 +21,8 @@ var run: RunState
 
 ## Slabs for each setting.
 var _slabs := {}
+## Side streets for each setting, as [the slab before it, the crossing].
+var _streets := {}
 var _time := 0.0
 static var _beam_mesh: CylinderMesh
 var _pools := {}
@@ -36,6 +40,15 @@ func _ready() -> void:
 				slab.add_child(_beam())
 			add_child(slab)
 			_slabs[setting].append(slab)
+		_streets[setting] = []
+		for i in STREETS:
+			var pair: Array[Node3D] = []
+			for is_crossing: bool in [false, true]:
+				var slab := Street.slab(setting, is_crossing).build()
+				slab.set_meta("street", is_crossing)
+				add_child(slab)
+				pair.append(slab)
+			_streets[setting].append(pair)
 
 
 ## The light of a street lamp in the wet air.
@@ -71,12 +84,15 @@ func show_items(obstacles: Array, pickups: Array, distance: float, speed: float,
 	_place_slabs(distance)
 	_used.clear()
 	var far := distance + (SLAB_COUNT - SLABS_BEHIND - 1) * SLAB_LENGTH
+	# While Bejo flies, his bike is the one that has to get through.
+	var place := distance + run.flight.bike_lead()
 	for item: Dictionary in obstacles:
 		if item.z < far:
 			var node := _borrow(ObstacleModels.name_of(item))
 			_place(node, item)
 			if item.sudden:
 				ObstacleModels.open_hole(node, (item.z - distance) / speed)
+			ObstacleModels.move(node, item, (item.z - place) / speed)
 	for item: Dictionary in pickups:
 		if item.z < far and not item.has("taken"):
 			var node := _borrow(item.kind)
@@ -120,7 +136,8 @@ func pitch_at(distance: float) -> float:
 func _place(node: Node3D, item: Dictionary) -> void:
 	node.visible = true
 	var x := 0.0
-	if item.kind is String or not ObstacleRules.is_full_width(item.kind):
+	var is_centred: bool = item.kind is int and (ObstacleRules.is_full_width(item.kind) or item.kind in ObstacleRules.CROSSING)
+	if not is_centred:
 		x = item.lane * Tuning.LANE_WIDTH
 	node.position = Vector3(x, surface_at(item.z), -item.z)
 	node.rotation = Vector3(pitch_at(item.z), 0, 0)
@@ -136,6 +153,7 @@ func _show_thrown(speed: float, delta: float) -> void:
 		var time: float = piece.time
 		var node := _borrow(ObstacleModels.name_of(item))
 		_place(node, item)
+		ObstacleModels.move(node, item, 0.0)
 		var side: float = item.lane if item.lane != 0 else (1.0 if int(item.z) % 2 else -1.0)
 		node.position += Vector3(side * 9.0 * time, 11.0 * time - 9.0 * time * time, -(speed * 1.1 + 4.0) * time)
 		node.rotation += Vector3(3.5 * time, side * 4.0 * time, side * -5.0 * time)
@@ -157,6 +175,11 @@ func _place_slabs(distance: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	var faces_back := camera != null and camera.global_basis.z.z < 0.0
 	var behind := SLABS_BEHIND_FACING_BACK if faces_back else SLABS_BEHIND
+	for setting: String in _streets:
+		for pair: Array in _streets[setting]:
+			for slab: Node3D in pair:
+				slab.visible = false
+	var used := {"gang": 0, "jalan": 0}
 	var first := floori(distance / SLAB_LENGTH) - behind
 	for number in range(first, first + SLAB_COUNT):
 		var spot := posmod(number, SLAB_COUNT)
@@ -164,6 +187,14 @@ func _place_slabs(distance: float) -> void:
 		for other: String in _slabs:
 			_slabs[other][spot].visible = other == setting
 		var slab: Node3D = _slabs[setting][spot]
+		for part in 2:
+			# The slab before a side street comes first.
+			if run.crossings.has((number + 1 - part) * SLAB_LENGTH) and used[setting] < STREETS:
+				slab.visible = false
+				slab = _streets[setting][used[setting]][part]
+				slab.visible = true
+				used[setting] += part
+				break
 		var near := run.height_at(number * SLAB_LENGTH)
 		var far := run.height_at((number + 1) * SLAB_LENGTH)
 		slab.position = Vector3(0, (near + far) / 2.0, -(number + 0.5) * SLAB_LENGTH)

@@ -65,4 +65,7 @@ func _faces(kit: MeshKit) -> PackedVector3Array:
 ## Every alley slab, then every highway slab.
 func _slabs() -> Array:
 	var slabs := range(RoadView.SLAB_COUNT).map(func(i: int) -> MeshKit: return Scenery.gang(i))
-	return slabs + range(RoadView.SLAB_COUNT).map(func(i: int) -> MeshKit: return Highway.slab(i))
+	slabs += range(RoadView.SLAB_COUNT).map(func(i: int) -> MeshKit: return Highway.slab(i))
+	for setting in ["gang", "jalan"]:
+		slabs += [Street.slab(setting, false), Street.slab(setting, true)]
+	return slabs

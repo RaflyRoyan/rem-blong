@@ -112,6 +112,11 @@ Skor adalah jarak dalam meter. Koin rupiah dihitung terpisah dan hanya menjadi a
 | Polisi tidur | 3 jalur | Lompat | Senggolan |
 | Angkot ngetem | 1 jalur | Pindah | Dari depan: tamat. Dari samping: senggolan, sepeda kembali ke jalur asal |
 | Portal | 3 jalur | Nunduk | Tamat |
+| Portal otomatis (mulai 900 m) | 3 jalur | Palang naik-turun dan berhenti 1 detik sebelum Bejo tiba. Berhenti di atas: nunduk. Berhenti di bawah: lompat | Tamat |
+| Motor menyeberang (mulai 1.200 m) | 1 jalur | Pindah | Tamat |
+| Mobil menyeberang di jalan raya (mulai 1.200 m) | 2 jalur | Pindah ke jalur sisi datangnya | Tamat |
+
+Tiga rintangan terakhir ditambahkan 30 Desember 2026. Jalur di sisi datangnya kendaraan selalu aman. Klakson dan tanda "!" di tepi layar muncul 1,6 detik sebelumnya. Rintangan ini tidak pernah muncul dua kali berturut-turut, dan lebih sering setelah 2.000 m.
 
 Kemacetan di jalan raya memakai aturan angkot, dengan beberapa mobil dan angkot diam berjajar dan menyisakan celah.
 

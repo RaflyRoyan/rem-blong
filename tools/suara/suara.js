@@ -107,6 +107,27 @@ function horn() {
   return to;
 }
 
+/** Two quick, thin beeps of a moped. */
+function horn_motor() {
+  const to = silence(0.42);
+  for (const [at, long] of [[0, 0.1], [0.15, 0.2]]) {
+    const soft = low();
+    add(to, at, long, 0.5, t => {
+      let sum = 0;
+      for (let k = 1; k < 8; k++) sum += Math.sin(TAU * 740 * k * t + k) / k ** 0.6;
+      return soft(Math.tanh(sum * 0.7), 4600) * step(0, 0.008, t) * step(long, long - 0.02, t);
+    });
+  }
+  return to;
+}
+/** The bar falls into its lock. */
+function portal_rests() {
+  const to = silence(0.4);
+  thud(to, 0, 1, 700, 240, 0.03);
+  ring(to, 0, 0.4, [[1250, 1], [2130, 0.6], [3400, 0.3]], 0.06);
+  return to;
+}
+
 function helm() {
   const to = silence(0.45);
   thud(to, 0, 0.9, 520, 260, 0.03);
@@ -358,7 +379,7 @@ function save(name, sides, quality) {
   console.log(`${name}: ${(sides[0].length / RATE).toFixed(2)} s`);
 }
 
-const SOUNDS = { rain, chain, coin, splash, stumble, crash, horn, helm, helm_off, magnet, gorengan, jamu, layangan, smash, crowd, bubar, satu_lagi, kena, marah, ...alone, music };
+const SOUNDS = { rain, chain, coin, splash, stumble, crash, horn, horn_motor, portal_rests, helm, helm_off, magnet, gorengan, jamu, layangan, smash, crowd, bubar, satu_lagi, kena, marah, ...alone, music };
 const wanted = process.argv.slice(2);
 for (const [name, make] of Object.entries(SOUNDS)) {
   if (wanted.length && !wanted.includes(name)) continue;
