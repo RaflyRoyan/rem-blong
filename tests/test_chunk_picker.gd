@@ -26,8 +26,11 @@ func test_joined_chunks_are_always_fair(t) -> void:
 		for i in range(1, parts.size()):
 			var model := SpeedModel.new()
 			model.distance = parts[i].start_z
-			var speed := model.current_speed(-1)
-			var problems := Fairness.problems(_placed(parts[i - 1]) + _placed(parts[i]), speed)
+			var before := Fairness.rows_of(_placed(parts[i - 1]))
+			var after := Fairness.rows_of(_placed(parts[i]))
+			var slope := mini(0, mini(parts[i - 1].chunk.slope, parts[i].chunk.slope))
+			var problems := Fairness.problems(before[-1] + after[0], model.current_speed(slope))
+			problems += Fairness.problems(_placed(parts[i]), model.current_speed(parts[i].chunk.slope))
 			t.ok(problems.is_empty(), "seed %d at %d m: %s" % [rng_seed, parts[i].start_z, problems])
 
 
@@ -41,12 +44,61 @@ func test_difficulty_grows(t) -> void:
 	var hardest := 0
 	for rng_seed in 20:
 		for part in _road(rng_seed, 2500.0):
-			if part.at < 300.0:
-				t.eq(part.chunk.difficulty, 1)
-			elif part.at < 900.0:
-				t.ok(part.chunk.difficulty <= 2)
-			hardest = maxi(hardest, part.chunk.difficulty)
-	t.eq(hardest, 3)
+			var level: int = part.chunk.difficulty
+			if part.at < 150.0:
+				t.eq(level, 1)
+			elif part.at < 400.0:
+				t.ok(level <= 2)
+			elif part.at < 1200.0:
+				t.ok(level <= 3)
+			t.ok(part.at < 700.0 or level >= 2)
+			t.ok(part.at < 1800.0 or level >= 3 or _is_near_a_kite(part.at))
+			hardest = maxi(hardest, level)
+	t.eq(hardest, 4)
+
+
+## Before a kite the road eases off, to leave it room.
+func _is_near_a_kite(at: float) -> bool:
+	return fposmod(at + 2.0 * Tuning.CHUNK_LENGTH, Tuning.KITE_EVERY) < 200.0
+
+
+## Fewest swipes per minute that get a rider through this part of the road.
+func _swipes_per_minute(from: float, to: float) -> float:
+	var swipes := 0.0
+	var seconds := 0.0
+	for rng_seed in 20:
+		var best := [0.0, 0.0, 0.0]
+		for part in _road(rng_seed, to):
+			if part.at < from:
+				continue
+			var model := SpeedModel.new()
+			model.distance = part.at
+			seconds += (part.start_z + Tuning.CHUNK_LENGTH - part.at) / model.current_speed(0)
+			for row in Fairness.rows_of(part.chunk.obstacles):
+				var next := [INF, INF, INF]
+				for lane in 3:
+					for was in 3:
+						next[lane] = minf(next[lane], best[was] + absi(lane - was) + _swipes(row, lane - 1))
+				best = next
+		swipes += best.min()
+	return swipes / seconds * 60.0
+
+
+func _swipes(row: Array, lane: int) -> float:
+	if row.any(func(item): return item.kind in ObstacleRules.THROWN or ObstacleRules.is_full_width(item.kind)):
+		return 1.0
+	var cost := Fairness._cost(row, lane)
+	return cost if cost == INF else signf(cost)
+
+
+func test_the_road_keeps_asking_for_more(t) -> void:
+	var start := _swipes_per_minute(20.0, 500.0)
+	var middle := _swipes_per_minute(500.0, 1200.0)
+	var late := _swipes_per_minute(1800.0, 3000.0)
+	var last := _swipes_per_minute(3000.0, 5000.0)
+	t.ok(middle > start * 1.5, "%d then %d" % [start, middle])
+	t.ok(late > middle * 1.3, "%d then %d" % [middle, late])
+	t.ok(last > late, "%d then %d" % [late, last])
 
 
 func test_no_chunk_repeats_back_to_back(t) -> void:

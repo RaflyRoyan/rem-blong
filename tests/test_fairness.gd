@@ -45,21 +45,22 @@ func test_library_is_fair_and_uses_everything(t) -> void:
 	for chunk in ChunkLibrary.all():
 		count[chunk.setting] += 1
 		ids[chunk.id] = true
-		t.eq(Fairness.problems(chunk.obstacles, 27.5), [] as Array[String])
+		var fastest := SpeedModel.new()
+		fastest.distance = Tuning.TOP_SPEED_AT
+		var problems := Fairness.problems(chunk.obstacles, fastest.current_speed(chunk.slope))
+		t.ok(problems.is_empty(), "%s: %s" % [chunk.id, problems])
 		for item in chunk.obstacles:
 			kinds[item.kind] = true
 			t.ok(item.z >= 0 and item.z + ObstacleRules.length_of(item.kind) <= Tuning.CHUNK_LENGTH, chunk.id)
-			if ObstacleRules.is_full_width(item.kind):
-				t.eq(chunk.obstacles.size(), 1)
-	t.eq(count, {"gang": 16, "jalan": 10})
+	t.eq(count, {"gang": 20, "jalan": 14})
 	t.eq(kinds.size(), K.size())
-	t.eq(ids.size(), 26)
+	t.eq(ids.size(), 34)
 
 
 func test_library_covers_every_setting_need(t) -> void:
 	for setting in ["gang", "jalan"]:
 		var chunks := ChunkLibrary.all().filter(func(c): return c.setting == setting)
-		for level in [1, 2, 3]:
+		for level in [1, 2, 3, 4]:
 			t.ok(chunks.filter(func(c): return c.difficulty == level).size() >= 2, "%s level %d" % [setting, level])
 		for slope in [-1, 1]:
 			t.ok(chunks.any(func(c): return c.slope == slope), "%s slope %d" % [setting, slope])

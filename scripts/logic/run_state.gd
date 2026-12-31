@@ -137,6 +137,7 @@ func _step(delta: float, slope: int, events: Array) -> void:
 	speed.boost = powers.boost()
 	chase.distracted = flying or powers.is_active("gorengan")
 	motor.advance(delta)
+	chase.move_to(from)
 	chase.advance(delta, slope == 1)
 	speed.advance(delta, slope)
 	flight.move_to(speed.distance)

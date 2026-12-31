@@ -48,7 +48,7 @@ func test_nobody_runs_through_a_vehicle(t) -> void:
 		var picker := ChunkPicker.new(rng_seed)
 		var road: Array = []
 		var at := 20.0
-		while at < 2500.0:
+		while at < 3700.0:
 			var part := picker.next(at)
 			for item: Dictionary in part.chunk.obstacles:
 				var copy := item.duplicate()
@@ -57,7 +57,7 @@ func test_nobody_runs_through_a_vehicle(t) -> void:
 			at = part.start_z + Tuning.CHUNK_LENGTH
 		road.sort_custom(func(a, b): return a.z < b.z)
 		for gap: float in [4.0, 12.0]:
-			t.eq(_hits(road, 2400.0, gap, 1.0 / 30.0), 0)
+			t.eq(_hits(road, 3600.0, gap, 1.0 / 30.0), 0)
 
 
 func test_the_crowd_returns_after_a_vehicle_and_keeps_apart(t) -> void:

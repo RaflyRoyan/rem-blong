@@ -8,9 +8,14 @@ var boost := 1.0
 
 
 func current_speed(slope: int) -> float:
-	var progress := clampf(distance / Tuning.TOP_SPEED_AT, 0.0, 1.0)
-	var speed := lerpf(Tuning.START_SPEED, Tuning.TOP_SPEED, progress)
-	return speed * (1.0 - Tuning.SLOPE_FACTOR * slope) * boost
+	return _flat_speed() * (1.0 - Tuning.SLOPE_FACTOR * slope) * boost
+
+
+func _flat_speed() -> float:
+	if distance < Tuning.BRISK_SPEED_AT:
+		return remap(maxf(distance, 0.0), 0.0, Tuning.BRISK_SPEED_AT, Tuning.START_SPEED, Tuning.BRISK_SPEED)
+	return remap(minf(distance, Tuning.TOP_SPEED_AT), Tuning.BRISK_SPEED_AT, Tuning.TOP_SPEED_AT,
+			Tuning.BRISK_SPEED, Tuning.TOP_SPEED)
 
 
 func advance(delta: float, slope: int) -> float:

@@ -1,5 +1,6 @@
 class_name ChunkLibrary
 ## The hand-made road pieces. Each is 40 m long, with z from its start.
+## Difficulty 4 is a tight rhythm that leaves one way through at top speed.
 ## Those with "from" only join in after that distance. "crossing" is where
 ## a side street begins.
 
@@ -28,6 +29,17 @@ static func all() -> Array:
 		_chunk("gang_rusak", "gang", 3, 0,
 				[_at(K.POTHOLE, -1, 4, true), _at(K.POTHOLE, 0, 4), _at(K.CAR, 1, 24),
 				_at(K.PUDDLE_HOLE, -1, 24)], _coins(0, 20)),
+		_chunk("gang_ranjau", "gang", 4, 0,
+				_wall(K.POTHOLE, 2, -9) + _wall(K.POTHOLE, 19.5, -9) + _wall(K.POTHOLE, 37, -9),
+				_coins(0, 8)),
+		_chunk("gang_liku", "gang", 4, 0,
+				_wall(K.CAR, 0, -1) + _wall(K.CAR, 17.6, 0) + _wall(K.POTHOLE, 37.8, -9),
+				_coins(-1, 4)),
+		_chunk("gang_jepit", "gang", 4, 0,
+				_wall(K.CAR, 1, 0) + [_at(K.CAR, -1, 22), _at(K.POTHOLE, 0, 22), _at(K.CAR, 1, 22)],
+				_coins(0, 6)),
+		_chunk("gang_tunduk_lompat", "gang", 4, 0,
+				[_at(K.PORTAL, 0, 2), _at(K.SPEED_BUMP, 0, 34)], _coins(0, 14)),
 		_moving("gang_palang_atas", K.PORTAL),
 		_moving("gang_palang_bawah", K.PORTAL_LOW),
 		_crossing("gang_simpang", "gang", K.CROSSING_MOTOR, 0),
@@ -56,6 +68,16 @@ static func all() -> Array:
 		_chunk("jalan_macet_lubang", "jalan", 3, 0,
 				[_at(K.ANGKOT, -1, 6), _at(K.CAR, 0, 6), _at(K.POTHOLE, 1, 30, true)],
 				_coins(1, 10)),
+		_chunk("jalan_zigzag", "jalan", 4, 0,
+				_wall(K.CAR, 0, -1) + _wall(K.ANGKOT, 17.6, 0) + _wall(K.CAR, 35.2, 1),
+				_coins(-1, 4)),
+		_chunk("jalan_banting_setir", "jalan", 4, 0,
+				_wall(K.CAR, 2, 1) + _wall(K.CAR, 26.2, -1), _coins(1, 6)),
+		_chunk("jalan_selip", "jalan", 4, 0,
+				_wall(K.ANGKOT, 1, 0) + [_at(K.CAR, -1, 22), _at(K.POTHOLE, 0, 22), _at(K.CAR, 1, 22)],
+				_coins(0, 6)),
+		_chunk("jalan_lompat_celah", "jalan", 4, 0,
+				[_at(K.SPEED_BUMP, 0, 0)] + _wall(K.CAR, 32, 1), _coins(1, 20)),
 		_crossing("jalan_simpang_mobil", "jalan", K.CROSSING_CAR, 0),
 		_crossing("jalan_simpang_motor", "jalan", K.CROSSING_MOTOR, 1),
 	]
@@ -113,6 +135,12 @@ static func _chunk(id: String, setting: String, difficulty: int, slope: int,
 
 static func _at(kind: K, lane: int, z: float, sudden := false) -> Dictionary:
 	return {"kind": kind, "lane": lane, "z": z, "sudden": sudden}
+
+
+## The same thing in every lane but the open one.
+static func _wall(kind: K, z: float, open: int) -> Array:
+	return Fairness.LANES.filter(func(lane: int) -> bool: return lane != open).map(
+			func(lane: int) -> Dictionary: return _at(kind, lane, z))
 
 
 static func _coins(lane: int, z: float) -> Array:

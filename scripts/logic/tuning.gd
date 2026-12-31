@@ -2,13 +2,20 @@ class_name Tuning
 ## Every number that shapes how the game feels.
 ## Distances are in meters, times in seconds, speeds in meters per second.
 
-const START_SPEED := 10.0
-const TOP_SPEED := 22.0
-const TOP_SPEED_AT := 1500.0
+const START_SPEED := 12.0
+## Speed rises quickly to the brisk one, then slowly to the top.
+const BRISK_SPEED := 20.0
+const BRISK_SPEED_AT := 800.0
+const TOP_SPEED := 26.0
+const TOP_SPEED_AT := 2500.0
 const SLOPE_FACTOR := 0.25
 
 const GAP_NORMAL := 12.0
 const GAP_RECOVERY := 1.0
+## The crowd falls back ever more slowly between these distances.
+const GRUDGE_FROM := 500.0
+const GRUDGE_FULL := 2500.0
+const GRUDGE_RECOVERY := 0.5
 const STUMBLE_COST := 8.0
 const GAP_DRAG := 1.0
 const GAP_DRAG_FLOOR := 9.0
@@ -25,16 +32,20 @@ const SWIPE_FRACTION := 0.05
 const CHUNK_LENGTH := 40.0
 const SETTING_LENGTH := 600.0
 const REACT_TIME := 0.25
-const FULL_WIDTH_GAP := 1.5
+const FULL_WIDTH_GAP := 1.2
 ## Items lie halfway between the kites, so none is wasted during a flight.
 const POWER_UP_FROM := 250.0
 const POWER_UP_EVERY := 500.0
 const KITE_EVERY := 1000.0
 
 ## Distances where harder road pieces join in.
-const MEDIUM_FROM := 300.0
-const HARD_FROM := 900.0
-const EASY_UNTIL := 1500.0
+const MEDIUM_FROM := 150.0
+const HARD_FROM := 400.0
+const BRUTAL_FROM := 1200.0
+## Distances where the easier ones drop out.
+const EASY_UNTIL := 700.0
+const MEDIUM_UNTIL := 1800.0
+const HARD_UNTIL := 3000.0
 
 const LEAD_IN := 20.0
 const ROAD_AHEAD := 120.0
@@ -60,9 +71,9 @@ const HORN_TIME := 1.1
 const HORN_EVERY := 60.0
 
 ## Distances where these join in, and where they become common.
-const MOVING_PORTAL_FROM := 900.0
-const CROSSING_FROM := 1200.0
-const CROWDED_FROM := 2000.0
+const MOVING_PORTAL_FROM := 600.0
+const CROSSING_FROM := 800.0
+const CROWDED_FROM := 1200.0
 ## The bar of a moving portal comes to rest this many seconds ahead.
 const PORTAL_RESTS_AT := 1.0
 ## Whoever comes out of a side street honks this many seconds ahead.
@@ -70,7 +81,7 @@ const CROSSING_WARNING := 1.6
 
 ## Throwing neighbours join in here. They shout and let go this many
 ## seconds ahead, and what they throw does not follow the rider after that.
-const THROWS_FROM := 400.0
+const THROWS_FROM := 300.0
 const SHOUT_TIME := 2.0
 const THROW_TIME := 1.1
 

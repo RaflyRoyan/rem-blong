@@ -42,3 +42,14 @@ func test_climbing_when_close_only_stops_recovery(t) -> void:
 	chase.stumble()
 	chase.advance(5.0, true)
 	t.near(chase.gap, 4.0)
+
+
+func test_the_crowd_forgives_less_and_less(t) -> void:
+	var chase := ChaseModel.new()
+	var gained: Array = []
+	for distance: float in [0.0, 500.0, 1500.0, 2500.0, 9000.0]:
+		chase.move_to(distance)
+		chase.gap = 4.0
+		chase.advance(2.0, false)
+		gained.append(snappedf(chase.gap - 4.0, 0.01))
+	t.eq(gained, [2.0, 2.0, 1.5, 1.0, 1.0])

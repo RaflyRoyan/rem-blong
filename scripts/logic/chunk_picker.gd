@@ -12,7 +12,7 @@ const PICKUP_CLEARANCE := 6.0
 const TAKE_OFF_ROOM := 19.0
 ## No other item lies this close behind a kite, for the rider to fly over.
 ## Long enough for the best kite.
-const FLOWN_OVER := 215.0
+const FLOWN_OVER := 250.0
 
 var _rng := RandomNumberGenerator.new()
 var _first: Array
@@ -20,6 +20,7 @@ var _last_id := ""
 var _was_special := false
 var _last_row: Array = []
 var _last_end := -INF
+var _last_slope := 0
 var _next_power_up := Tuning.POWER_UP_FROM
 var _next_kite := Tuning.KITE_EVERY
 var _flown_to := -INF
@@ -37,14 +38,15 @@ func _init(rng_seed: int, first: Array = []) -> void:
 func next(at_distance: float) -> Dictionary:
 	var is_lesson := not _first.is_empty()
 	var chunk := _pick(at_distance)
+	# Before the spacer, which depends on the lanes that are open.
+	if not is_lesson and _rng.randf() < 0.5:
+		_mirror(chunk)
 	var spacer := _spacer_for(chunk, at_distance)
 	var start := at_distance + spacer
 	if chunk.has("crossing"):
 		# A side street needs a place between two street lamps.
 		start = ceilf((start - CROSSING_AT) / LAMP_EVERY) * LAMP_EVERY + CROSSING_AT
 		spacer = start - at_distance
-	if chunk.has("from") and _rng.randf() < 0.5:
-		_mirror(chunk)
 	if not is_lesson and start + Tuning.CHUNK_LENGTH > _next_kite:
 		if _add_pickup(chunk, Flight.KIND, TAKE_OFF_ROOM):
 			_next_kite += Tuning.KITE_EVERY
@@ -60,6 +62,7 @@ func next(at_distance: float) -> Dictionary:
 		_last_row = rows[-1]
 		_last_end = start + Fairness.end_of(rows[-1])
 	_last_id = chunk.id
+	_last_slope = chunk.slope
 	_was_special = chunk.has("from")
 	return {"chunk": chunk, "spacer": spacer, "start_z": start}
 
@@ -68,14 +71,14 @@ func _pick(at_distance: float) -> Dictionary:
 	if not _first.is_empty():
 		return _first.pop_front()
 	var setting := "gang" if int(at_distance / Tuning.SETTING_LENGTH) % 2 == 0 else "jalan"
-	var easiest := 1 if at_distance < Tuning.EASY_UNTIL else 2
-	var hardest := 1
-	if at_distance >= Tuning.HARD_FROM:
-		hardest = 3
-	elif at_distance >= Tuning.MEDIUM_FROM:
-		hardest = 2
-	# The special pieces leave little room for a kite.
+	var passed := func(limit: float) -> bool: return at_distance >= limit
+	var easiest := 1 + [Tuning.EASY_UNTIL, Tuning.MEDIUM_UNTIL].filter(passed).size()
+	var hardest := 1 + [Tuning.MEDIUM_FROM, Tuning.HARD_FROM, Tuning.BRUTAL_FROM].filter(passed).size()
+	# The special and the tightest pieces leave little room for a kite.
 	var kite_is_due := at_distance + 2.0 * Tuning.CHUNK_LENGTH > _next_kite
+	if kite_is_due:
+		easiest = mini(easiest, 2)
+		hardest = mini(hardest, 3)
 	var choices := ChunkLibrary.all().filter(func(chunk: Dictionary) -> bool:
 		return (chunk.setting == setting and chunk.id != _last_id
 				and chunk.difficulty >= easiest and chunk.difficulty <= hardest
@@ -83,6 +86,8 @@ func _pick(at_distance: float) -> Dictionary:
 				and not (kite_is_due and chunk.has("from"))))
 	if at_distance >= Tuning.CROWDED_FROM:
 		choices += choices.filter(func(chunk: Dictionary) -> bool: return chunk.has("from"))
+	if at_distance >= Tuning.HARD_UNTIL and not kite_is_due:
+		choices = choices.filter(func(chunk: Dictionary) -> bool: return chunk.difficulty == 4 or chunk.has("from"))
 	return choices[_rng.randi_range(0, choices.size() - 1)]
 
 
@@ -98,10 +103,10 @@ func _spacer_for(chunk: Dictionary, at_distance: float) -> float:
 	var rows := Fairness.rows_of(chunk.obstacles)
 	if rows.is_empty() or _last_row.is_empty():
 		return 0.0
-	# Assume the worst: downhill, and as fast as the end of this chunk.
+	# Assume the worst: as fast as the end of this chunk, and downhill if either is.
 	var model := SpeedModel.new()
 	model.distance = at_distance + 2.0 * Tuning.CHUNK_LENGTH
-	var needed := Fairness.required_gap(_last_row, rows[0]) * model.current_speed(-1)
+	var needed := Fairness.required_gap(_last_row, rows[0]) * model.current_speed(mini(0, mini(_last_slope, chunk.slope)))
 	var available: float = at_distance + rows[0][0].z - _last_end
 	return maxf(needed - available, 0.0)
 

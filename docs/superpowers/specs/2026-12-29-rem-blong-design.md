@@ -68,14 +68,14 @@ Layar tegak, kamera di belakang sepeda, tiga jalur.
 Angka di bawah adalah nilai awal **[usulan]**, disimpan di satu tempat agar mudah disetel setelah dicoba.
 
 ### Kecepatan
-- Mulai 10 m/detik, naik bertahap sampai 22 m/detik pada jarak 1.500 m.
+- Mulai 12 m/detik, naik cepat sampai 20 m/detik pada 800 m, lalu pelan-pelan sampai 26 m/detik pada 2.500 m.
 - Turunan menambah kecepatan 25%. Tanjakan menguranginya 25%.
 - Pemain tidak pernah bisa berhenti.
 
 ### Jarak warga
-- Jarak normal 12 m. Setelah mendekat, jaraknya pulih 1 m/detik.
+- Jarak normal 12 m. Setelah mendekat, jaraknya pulih 1 m/detik. Mulai 500 m warga makin gigih: pemulihannya turun sampai setengahnya pada 2.500 m.
 - Setiap senggolan mengurangi jarak 8 m. Jika menjadi 0 atau kurang, pemain tertangkap.
-- Artinya, senggolan kedua dalam sekitar 4 detik berakhir tertangkap.
+- Artinya, senggolan kedua dalam sekitar 4 detik berakhir tertangkap, dan sekitar 8 detik setelah 2.500 m.
 - Tanjakan mengurangi jarak 1 m/detik, paling dekat sampai 9 m. Di bawah 9 m, tanjakan hanya menghentikan pemulihan. Jadi tanjakan tidak pernah membuat pemain tertangkap secara langsung.
 - Warga terlihat dan terdengar makin jelas saat mendekat.
 
@@ -137,23 +137,23 @@ Tidak ada sepeda yang lebih kencang, karena lebih cepat berarti lebih susah.
 | Polisi tidur | 3 jalur | Lompat | Senggolan |
 | Angkot ngetem | 1 jalur | Pindah | Dari depan: tamat. Dari samping: senggolan, sepeda kembali ke jalur asal |
 | Portal | 3 jalur | Nunduk | Tamat |
-| Portal otomatis (mulai 900 m) | 3 jalur | Palang naik-turun dan berhenti 1 detik sebelum Bejo tiba. Berhenti di atas: nunduk. Berhenti di bawah: lompat | Tamat |
-| Motor menyeberang (mulai 1.200 m) | 1 jalur | Pindah | Tamat |
-| Mobil menyeberang di jalan raya (mulai 1.200 m) | 2 jalur | Pindah ke jalur sisi datangnya | Tamat |
-| Sandal terbang (gang, mulai 400 m) | 1 jalur | Pindah jalur atau nunduk | Oleng |
-| Air cucian (gang, mulai 400 m) | 1 jalur | Pindah jalur | Oleng, Bejo basah sebentar |
-| Panci (gang, mulai 400 m) | 1 jalur | Pindah jalur atau lompat | Oleng |
+| Portal otomatis (mulai 600 m) | 3 jalur | Palang naik-turun dan berhenti 1 detik sebelum Bejo tiba. Berhenti di atas: nunduk. Berhenti di bawah: lompat | Tamat |
+| Motor menyeberang (mulai 800 m) | 1 jalur | Pindah | Tamat |
+| Mobil menyeberang di jalan raya (mulai 800 m) | 2 jalur | Pindah ke jalur sisi datangnya | Tamat |
+| Sandal terbang (gang, mulai 300 m) | 1 jalur | Pindah jalur atau nunduk | Oleng |
+| Air cucian (gang, mulai 300 m) | 1 jalur | Pindah jalur | Oleng, Bejo basah sebentar |
+| Panci (gang, mulai 300 m) | 1 jalur | Pindah jalur atau lompat | Oleng |
 
-Lemparan warga: pelempar berteriak 2 detik sebelumnya dan melempar 1,1 detik sebelumnya, ke jalur yang sedang dituju Bejo saat itu. Barangnya tidak mengejar. Tidak ada tanda jalur sasaran di jalan; pemain membaca ayunan tangan dan arah terbang barangnya. Mulai 2.000 m dua warga bisa melempar bergantian.
+Lemparan warga: pelempar berteriak 2 detik sebelumnya dan melempar 1,1 detik sebelumnya, ke jalur yang sedang dituju Bejo saat itu. Barangnya tidak mengejar. Tidak ada tanda jalur sasaran di jalan; pemain membaca ayunan tangan dan arah terbang barangnya. Mulai 1.200 m dua warga bisa melempar bergantian.
 
-Portal otomatis dan dua kendaraan yang menyeberang ditambahkan 30 Desember 2026. Jalur di sisi datangnya kendaraan selalu aman. Klakson dan tanda "!" di tepi layar muncul 1,6 detik sebelumnya. Rintangan ini tidak pernah muncul dua kali berturut-turut, dan lebih sering setelah 2.000 m.
+Portal otomatis dan dua kendaraan yang menyeberang ditambahkan 30 Desember 2026. Jalur di sisi datangnya kendaraan selalu aman. Klakson dan tanda "!" di tepi layar muncul 1,6 detik sebelumnya. Rintangan ini tidak pernah muncul dua kali berturut-turut, dan lebih sering setelah 1.200 m.
 
 Kemacetan di jalan raya memakai aturan angkot, dengan beberapa mobil dan angkot diam berjajar dan menyisakan celah.
 
 **Aturan adil:**
 - Lubang boleh muncul tiba-tiba, tetapi tandanya (retakan atau ranting) terlihat minimal 1,2 detik sebelum sepeda tiba, pada kecepatan saat itu.
 - Selalu ada minimal satu jalan lolos yang bisa dicapai dari jalur mana pun.
-- Rintangan 3 jalur berjarak minimal 1,5 detik dari rintangan lain.
+- Rintangan 3 jalur berjarak minimal 1,2 detik dari rintangan lain.
 
 ## 6. Jalan
 
@@ -162,6 +162,18 @@ Kemacetan di jalan raya memakai aturan angkot, dengan beberapa mobil dan angkot 
 - Setelah itu kedua suasana bergantian tiap 600 m, tanpa akhir.
 - Jalan tersusun dari potongan sepanjang 40 m yang dirancang tangan dan dipilih acak sesuai tingkat kesulitan. Ini menjaga aturan adil lebih mudah daripada menaruh rintangan sepenuhnya acak.
 - Target awal: 8 potongan gang dan 8 potongan jalan raya. **[usulan]**
+- Potongan punya empat tingkat. Diperketat 31 Desember 2026 karena pemilik merasa game terlalu gampang dan tidak makin susah. Tingkat 4 adalah irama rapat (jalur zig-zag, celah di antara dua mobil yang berlubang, lubang beruntun) yang hanya menyisakan satu jalan lolos.
+- Sebelum layang-layang jalan sedikit melonggar, supaya ada tempat untuk mengambilnya.
+
+| Jarak | Tingkat potongan |
+|---|---|
+| 0-150 m | 1 |
+| 150-400 m | 1-2 |
+| 400-700 m | 1-3 |
+| 700-1.200 m | 2-3 |
+| 1.200-1.800 m | 2-4 |
+| 1.800-3.000 m | 3-4 |
+| Setelah 3.000 m | 4, ditambah portal otomatis, persimpangan, dan lemparan beruntun |
 
 ## 7. Tampilan dan suara
 
