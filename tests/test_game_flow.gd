@@ -75,7 +75,7 @@ func test_story_flows_from_intro_to_ending(t) -> void:
 	game.free()
 
 
-func test_scenes_can_be_skipped_and_riding_again_has_no_intro(t) -> void:
+func test_scenes_can_be_skipped_and_riding_again_has_a_short_intro(t) -> void:
 	var game := _open()
 	game._act(G.TAP)
 	game._act(G.TAP)
@@ -86,8 +86,55 @@ func test_scenes_can_be_skipped_and_riding_again_has_no_intro(t) -> void:
 	t.eq(game.phase, game.Phase.ENDED)
 	_wait(game, 1.0)
 	_press(game, "again")
+	t.eq(game.phase, game.Phase.INTRO)
+	t.near(game._phase_time, Intro.BRAKE_FAILS)
+	t.ok(not game._stage.pak_rt.visible and not game._stage.stars.visible)
+	for person: Person in game._stage.chasers.people:
+		t.ok(person.is_visible_in_tree())
+	_wait(game, Intro.LENGTH - Intro.BRAKE_FAILS + 0.1)
 	t.eq(game.phase, game.Phase.RUNNING)
-	t.ok(game.run.speed.distance < 1.0)
+	t.ok(game.run.speed.distance < 2.0)
+	_crash(game)
+	_wait(game, 1.0)
+	game._act(G.TAP)
+	_wait(game, 1.0)
+	_press(game, "again")
+	game._act(G.TAP)
+	t.eq(game.phase, game.Phase.RUNNING)
+	# From the title it is told in full.
+	game.go_to(game.Phase.TITLE)
+	_press(game, "play")
+	t.near(game._phase_time, 0.0)
+	game.free()
+
+
+func test_the_result_speaks_in_pictures(t) -> void:
+	var game := _open()
+	var page: EndPage = game._screens.end
+	for ride: Array in [[1240, 84, true], [900, 7, false]]:
+		game.go_to(game.Phase.RUNNING)
+		game.run.speed.distance = ride[0]
+		game.run.coins = ride[1]
+		game.go_to(game.Phase.ENDING)
+		game.go_to(game.Phase.ENDED)
+		t.eq(page.is_record, ride[2])
+		t.eq(page.shown_at(0.0), "0 m")
+		t.eq(page.shown_at(5.0), "%s m" % Chip.dotted(ride[0]))
+		t.eq(page.earned.number(), "+%d" % ride[1])
+		t.ok(page.earned.size.x >= Chip.HEIGHT + page.earned._number.size.x, "pill is %s" % page.earned.size)
+		t.near(page.earned.position.x + page.earned.size.x / 2.0, page.size.x / 2.0, 1.0)
+		t.eq(page.record.number(), "1.240")
+	t.eq(page.savings.number(), "91")
+	var actions := []
+	for button: Button in page.find_children("*", "Button", true, false):
+		actions.append(button.name.to_lower())
+		t.eq(button.text, "")
+		t.ok(button.accessibility_name != "" and button.size.x >= 144.0)
+	actions.sort()
+	t.eq(actions, ["again", "home", "shop"])
+	_wait(game, 1.0)
+	_press(game, "home")
+	t.eq(game.phase, game.Phase.TITLE)
 	game.free()
 
 
@@ -100,6 +147,7 @@ func test_actors_are_back_in_place_after_an_ending(t) -> void:
 	_crash(game)
 	_wait(game, Ending.LENGTH + 1.5)
 	_press(game, "again")
+	game._act(G.TAP)
 	_wait(game, 0.1)
 	t.near(game._stage.player.bejo.position.distance_to(seat), 0.0, 0.05)
 	t.near(game._stage.player.bike.rotation.length(), 0.0, 0.1)

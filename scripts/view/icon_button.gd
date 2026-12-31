@@ -24,6 +24,28 @@ func _init(picture: String, spoken: String, width: float, color: Color) -> void:
 	show_icon(picture, spoken)
 
 
+## Sets three buttons out along the bottom, as [button, name].
+static func line_up(page: Control, buttons: Array) -> void:
+	for i in buttons.size():
+		var made: IconButton = buttons[i][0]
+		var box := made.size
+		var x := (i - 1) * 330.0
+		made.name = buttons[i][1]
+		made.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+		made.offset_left = x - box.x / 2.0
+		made.offset_right = x + box.x / 2.0
+		# All of them share one middle line.
+		made.offset_top = -250.0 - box.y / 2.0
+		made.offset_bottom = -250.0 + box.y / 2.0
+		made.pivot_offset = box / 2.0
+		page.add_child(made)
+
+
+## Swells and shrinks a little, to be noticed.
+func beat(time: float) -> void:
+	scale = Vector2.ONE * (1.0 + 0.04 * sin(time * 4.0))
+
+
 ## Spoken is what a screen reader says.
 func show_icon(picture: String, spoken: String) -> void:
 	accessibility_name = spoken
@@ -58,6 +80,17 @@ class Icon extends Control:
 			"back":
 				draw_line(Vector2(-20, 0), Vector2(22, 0), Screens.INK, 11.0, true)
 				draw_polyline(PackedVector2Array([Vector2(-2, -21), Vector2(-23, 0), Vector2(-2, 21)]), Screens.INK, 11.0, true)
+			"again":
+				# Nearly a full turn, ending in an arrow head.
+				draw_arc(Vector2.ZERO, 19.0, -0.35, 4.6, 32, Screens.INK, 9.0, true)
+				draw_circle(Vector2.from_angle(-0.35) * 19.0, 4.5, Screens.INK, true, -1.0, true)
+				draw_colored_polygon(PackedVector2Array([Vector2(-4, -34), Vector2(16, -19), Vector2(-4, -5)]), Screens.INK)
+			"home":
+				draw_rect(Rect2(-18, -4, 36, 28), Screens.INK)
+				draw_colored_polygon(PackedVector2Array([Vector2(0, -26), Vector2(29, 0), Vector2(-29, 0)]), Screens.INK)
+				draw_polyline(PackedVector2Array([Vector2(-27, -1), Vector2(0, -25), Vector2(27, -1)]), Screens.INK, 7.0, true)
+				draw_polyline(PackedVector2Array([Vector2(-20, -3), Vector2(0, -20), Vector2(20, -3)]), RED, 6.0, true)
+				draw_rect(Rect2(-6, 7, 12, 17), Color("eba13a"))
 			"shop":
 				_draw_stall()
 			"sound", "muted":

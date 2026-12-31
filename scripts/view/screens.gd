@@ -10,13 +10,10 @@ const CREAM := Color("fff6e4")
 
 var title: TitlePage
 var shop: ShopPage
+var end: EndPage
 
 var _pause: Control
-var _end: Control
 var _buttons := {}
-var _distance: Label
-var _news: Label
-var _coins: Label
 
 
 func _ready() -> void:
@@ -35,26 +32,24 @@ func _ready() -> void:
 	_button(_pause, "resume", "Lanjut", -900, Vector2(0, 640), true)
 	_button(_pause, "title", "Ke judul", -680, Vector2(0, 640))
 
-	_end = _page()
-	_distance = label(_end, "", 130, 170, YELLOW)
-	_news = label(_end, "", 350, 72, CREAM)
-	_coins = label(_end, "", 450, 60, Color("ffd95c"))
-	_button(_end, "again", "Kabur lagi", -480, Vector2(0, 640), true)
-	_button(_end, "home", "Ke judul", -260, Vector2(-250, 460))
-	_button(_end, "end_shop", "Warung", -260, Vector2(250, 460))
+	end = EndPage.new()
+	add_child(end)
+	_listen("again", end.again)
+	_listen("home", end.home, "title")
+	_listen("end_shop", end.shop, "shop")
 
 	shop = ShopPage.new()
 	add_child(shop)
 	_listen("leave", shop.leave, "title")
 	if OS.has_feature("mobile"):
-		for page: Control in [title, shop]:
+		for page: Control in [title, shop, end]:
 			keep_clear(page, Hud.insets(DisplayServer.get_display_safe_area(), DisplayServer.window_get_size(),
 					get_viewport().get_visible_rect().size.y))
 	hide_all()
 
 
 func hide_all() -> void:
-	for page: Control in [title, _pause, _end, shop]:
+	for page: Control in [title, _pause, end, shop]:
 		page.visible = false
 
 
@@ -81,11 +76,8 @@ func show_shop(save: SaveStore) -> void:
 
 
 func show_end(meters: int, coins: int, save: SaveStore, is_record: bool) -> void:
-	_end.visible = true
-	_distance.text = "%d m" % meters
-	_news.text = "REKOR BARU!" if is_record else "Rekor: %d m" % save.best_distance
-	_news.modulate = Color("7dff8a") if is_record else Color.WHITE
-	_coins.text = "Dapat Rp %d   Tabungan Rp %d" % [coins, save.coins]
+	end.visible = true
+	end.sync(meters, coins, save, is_record)
 	button("again").grab_focus()
 
 
@@ -150,8 +142,7 @@ func _button(page: Control, action: String, text: String, top: float, place: Vec
 	made.offset_bottom = top + (180 if is_main else 150)
 	made.add_theme_font_size_override("font_size", 84 if is_main else 58)
 	paint(made, YELLOW if is_main else CREAM)
-	var sent: String = {"home": "title", "end_shop": "shop"}.get(action, action)
-	_listen(action, made, sent)
+	_listen(action, made)
 	page.add_child(made)
 
 

@@ -9,6 +9,8 @@ const TRIES_BRAKE := 8.0
 const BRAKE_FAILS := 10.2
 const ESCAPES := 11.7
 const LENGTH := 12.7
+## Riding again after losing starts here instead of at 0.
+const AGAIN_FROM := BRAKE_FAILS
 
 ## What is said when, in order.
 const CUES := {

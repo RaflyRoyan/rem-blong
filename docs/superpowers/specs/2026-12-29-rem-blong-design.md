@@ -36,9 +36,9 @@ Seorang pemuda pulang naik sepeda, lalu belok ke gang yang ternyata sedang tawur
 ## 3. Alur layar
 
 1. **Judul:** pemuda di atas sepeda, logo, tabungan koin, dan rekor jarak. Selain logo dan angka tidak ada tulisan: tombol main, warung, dan suara berupa ikon. Ketukan di luar tombol juga memulai permainan.
-2. **Intro, sekitar 10 detik:** bisa dilewati dengan ketukan. Selalu diputar saat mulai dari layar judul, dan tidak diputar saat memilih "Kabur lagi".
+2. **Intro, sekitar 10 detik:** bisa dilewati dengan ketukan. Selalu diputar penuh saat mulai dari layar judul. Saat main lagi dari layar tamat, hanya bagian akhirnya yang diputar, mulai dari "REM BLONG!!!" (2,5 detik).
 3. **Main:** langsung menyambung dari intro. Pada permainan pertama, petunjuk geser muncul tepat sebelum rintangan yang membutuhkannya. **[usulan]**
-4. **Tamat:** Pak RT berceramah dengan satu kalimat lucu acak, disertai jarak, koin, rekor, dan tombol "Kabur lagi".
+4. **Tamat:** Pak RT berceramah dengan satu kalimat lucu acak, lalu layar hasil bergaya layar judul: jarak, koin yang didapat, tabungan, rekor, dan tombol ikon untuk warung, main lagi, dan layar judul. Rekor baru ditandai piala dan sinar emas.
 
 Tombol jeda selalu ada saat bermain. Game juga otomatis jeda saat aplikasi ditinggalkan.
 

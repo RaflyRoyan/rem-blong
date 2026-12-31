@@ -56,10 +56,11 @@ func _ready() -> void:
 	go_to(Phase.TITLE)
 
 
-func go_to(next: Phase) -> void:
+## From is where a scene starts, in seconds.
+func go_to(next: Phase, from := 0.0) -> void:
 	var before := phase
 	phase = next
-	_phase_time = 0.0
+	_phase_time = from
 	_caption.visible = false
 	_hud.show_numbers(phase in [Phase.RUNNING, Phase.PAUSED])
 	_hud.show_hint(GestureReader.Gesture.NONE)
@@ -74,6 +75,10 @@ func go_to(next: Phase) -> void:
 			_audio.stop_voices()
 			_reset()
 			_screens.show_shop(save)
+		Phase.INTRO:
+			_reset()
+			if Intro.CUES.has(from):
+				_audio.play(Intro.CUES[from])
 		Phase.RUNNING:
 			if before == Phase.PAUSED:
 				_resume_in = Tuning.RESUME_TIME
@@ -252,6 +257,7 @@ func _draw_phase(delta: float) -> void:
 		Phase.ENDED:
 			Ending.show(_stage, _camera, _caption, Ending.LENGTH + _phase_time, run.finish_reason, _line)
 			_caption.visible = false
+			_screens.end.animate(_phase_time)
 	# The losing scene is cut to a clear bit of road. The road comes last
 	# because it depends on where the camera faces.
 	var on_set := phase == Phase.ENDED or (phase == Phase.ENDING and _phase_time >= Ending.SURROUNDED)
@@ -341,7 +347,7 @@ func _on_button(action: String) -> void:
 		"again":
 			# The short wait stops the tap that skipped the scene.
 			if _phase_time >= RESTART_DELAY:
-				go_to(Phase.RUNNING)
+				go_to(Phase.INTRO, Intro.AGAIN_FROM)
 
 
 ## Buttons come first, so this only gets what they leave.

@@ -31,18 +31,7 @@ func _ready() -> void:
 	play = IconButton.new("play", "Main", 300.0, Screens.YELLOW)
 	shop = IconButton.new("shop", "Warung", 200.0, Screens.CREAM)
 	sound = IconButton.new("sound", "", 200.0, Screens.CREAM)
-	for place: Array in [[play, "Play", 0.0], [shop, "Shop", -330.0], [sound, "Sound", 330.0]]:
-		var button: IconButton = place[0]
-		var box := button.size
-		button.name = place[1]
-		button.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-		button.offset_left = place[2] - box.x / 2.0
-		button.offset_right = place[2] + box.x / 2.0
-		# All three share one middle line.
-		button.offset_top = -250.0 - box.y / 2.0
-		button.offset_bottom = -250.0 + box.y / 2.0
-		button.pivot_offset = box / 2.0
-		add_child(button)
+	IconButton.line_up(self, [[shop, "Shop"], [play, "Play"], [sound, "Sound"]])
 
 
 func sync(save: SaveStore) -> void:
@@ -61,7 +50,7 @@ func animate(time: float) -> void:
 	var landed := 1.0 + 2.7 * way * way * way + 1.7 * way * way
 	_logo.position.y = lerpf(-700.0, 0.0, landed)
 	_logo.turn(time)
-	play.scale = Vector2.ONE * (1.0 + 0.04 * sin(time * 4.0))
+	play.beat(time)
 
 
 ## The name rolling downhill, with a turning bicycle wheel for the O.

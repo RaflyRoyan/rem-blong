@@ -22,8 +22,8 @@ func number() -> String:
 	return _number.text
 
 
-func show_number(value: int) -> void:
-	_number.text = dotted(value)
+func show_number(value: int, sign := "") -> void:
+	_number.text = sign + dotted(value)
 	var width := get_theme_default_font().get_string_size(_number.text, HORIZONTAL_ALIGNMENT_LEFT, -1, LETTERS).x
 	_number.size = Vector2(width, HEIGHT)
 	size = Vector2(HEIGHT + width + 44.0, HEIGHT)
@@ -37,6 +37,17 @@ func stay_right(margin: float, top: float) -> void:
 	offset_right = -margin
 	offset_top = top
 	offset_bottom = top + HEIGHT
+
+
+func stay_centered(top: float) -> void:
+	# The size changes as soon as one side moves.
+	var box := size
+	set_anchors_preset(Control.PRESET_CENTER_TOP)
+	offset_left = -box.x / 2.0
+	offset_right = box.x / 2.0
+	offset_top = top
+	offset_bottom = top + HEIGHT
+	pivot_offset = box / 2.0
 
 
 ## 1240 becomes 1.240.
@@ -58,14 +69,18 @@ func _draw() -> void:
 	var c := Vector2.ONE * HEIGHT / 2.0
 	if _picture == "coin":
 		draw_coin(self, c, 36.0)
-		return
+	else:
+		draw_trophy(self, c)
+
+
+static func draw_trophy(on: CanvasItem, c: Vector2) -> void:
 	var gold := Color("ffd84a")
 	for side: float in [-1.0, 1.0]:
-		draw_arc(c + Vector2(20 * side, -14), 11.0, 0.0, TAU, 20, Color("eba61f"), 6.0, true)
+		on.draw_arc(c + Vector2(20 * side, -14), 11.0, 0.0, TAU, 20, Color("eba61f"), 6.0, true)
 	var cup := PackedVector2Array([c + Vector2(22, -32)])
 	for i in 13:
 		cup.append(c + Vector2(cos(PI * i / 12.0) * 22.0, -14.0 + sin(PI * i / 12.0) * 24.0))
 	cup.append(c + Vector2(-22, -32))
-	draw_colored_polygon(cup, gold)
-	draw_rect(Rect2(c + Vector2(-4, 8), Vector2(8, 14)), Color("eba61f"))
-	draw_rect(Rect2(c + Vector2(-17, 21), Vector2(34, 10)), gold)
+	on.draw_colored_polygon(cup, gold)
+	on.draw_rect(Rect2(c + Vector2(-4, 8), Vector2(8, 14)), Color("eba61f"))
+	on.draw_rect(Rect2(c + Vector2(-17, 21), Vector2(34, 10)), gold)
