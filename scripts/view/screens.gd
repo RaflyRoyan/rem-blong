@@ -8,26 +8,26 @@ const YELLOW := Color("ffd23c")
 const INK := Color("20242c")
 const CREAM := Color("fff6e4")
 
+var title: TitlePage
 var shop: ShopPage
 
-var _title: Control
 var _pause: Control
 var _end: Control
 var _buttons := {}
-var _record: Label
 var _distance: Label
 var _news: Label
 var _coins: Label
 
 
 func _ready() -> void:
-	_title = _page()
-	label(_title, "REM BLONG", 130, 180, YELLOW)
-	_record = label(_title, "", 345, 64, CREAM)
-	label(_title, "Ketuk untuk mulai", -640, 84, CREAM)
-	_button(_title, "shop", "Warung", -455, Vector2(0, 960))
-	_button(_title, "sound", "", -270, Vector2(-250, 460))
-	_button(_title, "story", "Lihat cerita", -270, Vector2(250, 460))
+	title = TitlePage.new()
+	add_child(title)
+	_listen("play", title.play)
+	_listen("shop", title.shop)
+	_listen("sound", title.sound)
+	if OS.has_feature("mobile"):
+		title.keep_clear(Hud.insets(DisplayServer.get_display_safe_area(), DisplayServer.window_get_size(),
+				get_viewport().get_visible_rect().size.y))
 
 	_pause = _page()
 	var shade := ColorRect.new()
@@ -54,18 +54,13 @@ func _ready() -> void:
 
 
 func hide_all() -> void:
-	for page: Control in [_title, _pause, _end, shop]:
+	for page: Control in [title, _pause, _end, shop]:
 		page.visible = false
 
 
 func show_title(save: SaveStore) -> void:
-	_title.visible = true
-	_record.text = "Rekor: %d m" % save.best_distance if save.best_distance > 0 else ""
-	button("shop").text = "Warung   Rp %d" % save.coins
-	button("sound").text = "Suara: nyala" if save.sound_on else "Suara: mati"
-	button("story").visible = save.intro_seen
-	button("sound").offset_left = -480 if save.intro_seen else -230
-	button("sound").offset_right = -20 if save.intro_seen else 230
+	title.visible = true
+	title.sync(save)
 
 
 func show_pause() -> void:
@@ -150,6 +145,10 @@ func _button(page: Control, action: String, text: String, top: float, place: Vec
 	made.add_theme_font_size_override("font_size", 84 if is_main else 58)
 	paint(made, YELLOW if is_main else CREAM)
 	var sent: String = {"home": "title", "leave": "title", "end_shop": "shop"}.get(action, action)
-	made.pressed.connect(func() -> void: pressed.emit(sent))
+	_listen(action, made, sent)
 	page.add_child(made)
+
+
+func _listen(action: String, made: Button, sent := action) -> void:
+	made.pressed.connect(func() -> void: pressed.emit(sent))
 	_buttons[action] = made

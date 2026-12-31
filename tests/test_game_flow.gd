@@ -75,7 +75,7 @@ func test_story_flows_from_intro_to_ending(t) -> void:
 	game.free()
 
 
-func test_scenes_can_be_skipped_and_intro_plays_once(t) -> void:
+func test_scenes_can_be_skipped_and_riding_again_has_no_intro(t) -> void:
 	var game := _open()
 	game._act(G.TAP)
 	game._act(G.TAP)
@@ -209,7 +209,7 @@ func test_sound_choice_is_kept_and_does_not_start_the_game(t) -> void:
 	game.free()
 
 
-func test_record_and_seen_intro_survive_a_restart(t) -> void:
+func test_record_survives_a_restart_and_the_title_always_tells_the_story(t) -> void:
 	var game := _open()
 	game._act(G.TAP)
 	game._act(G.TAP)
@@ -221,8 +221,51 @@ func test_record_and_seen_intro_survive_a_restart(t) -> void:
 	game.free()
 	game = _reopen()
 	t.eq(game.save.best_distance, reached)
-	game._act(G.TAP)
-	t.eq(game.phase, game.Phase.RUNNING)
+	for i in 2:
+		_press(game, "play")
+		t.eq(game.phase, game.Phase.INTRO)
+		game._go_back()
+	game.free()
+
+
+func test_the_title_speaks_in_pictures(t) -> void:
+	var game := _open()
+	var page: TitlePage = game._screens.title
+	var actions := []
+	for button: Button in page.find_children("*", "Button", true, false):
+		actions.append(button.name.to_lower())
+		t.eq(button.text, "")
+		t.ok(button.accessibility_name != "", "%s has no spoken name" % button.name)
+		t.ok(button.size.x >= 144.0 and button.size.y >= 144.0)
+	actions.sort()
+	t.eq(actions, ["play", "shop", "sound"])
+	for label: Label in page.find_children("*", "Label", true, false):
+		t.ok(label.text == "" or label.text.replace(".", "").is_valid_int(), label.text)
+	game.free()
+
+
+func test_the_title_shows_the_record_savings_and_sound(t) -> void:
+	var game := _open()
+	var page: TitlePage = game._screens.title
+	t.ok(not page.record.visible)
+	game.save.best_distance = 1240
+	game.save.coins = 640
+	game.go_to(game.Phase.TITLE)
+	t.ok(page.record.visible)
+	t.eq([page.record.number(), page.savings.number()], ["1.240", "640"])
+	t.eq(game._screens.button("sound").icon_name(), "sound")
+	_press(game, "sound")
+	t.eq(game._screens.button("sound").icon_name(), "muted")
+	_press(game, "sound")
+	game.free()
+
+
+func test_the_title_keeps_clear_of_the_camera_hole(t) -> void:
+	var game := _open()
+	var page: TitlePage = game._screens.title
+	page.keep_clear(Vector2(130, 60))
+	t.ok(page.savings.get_global_rect().position.y >= 130.0)
+	t.ok(game._screens.button("play").get_global_rect().end.y <= game.get_viewport().get_visible_rect().size.y - 60.0)
 	game.free()
 
 

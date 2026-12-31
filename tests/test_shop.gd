@@ -16,7 +16,6 @@ func _save(coins := 0) -> SaveStore:
 	var save := SaveStore.new(_path)
 	save.coins = coins
 	save.tutorial_seen = true
-	save.intro_seen = true
 	return save
 
 

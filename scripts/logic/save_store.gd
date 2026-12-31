@@ -6,7 +6,6 @@ extends RefCounted
 const MOST := 1e9
 
 var best_distance := 0
-var intro_seen := false
 var tutorial_seen := false
 var sound_on := true
 var coins := 0
@@ -41,7 +40,6 @@ func load_data() -> void:
 				bikes.append(owned)
 	var ridden: Variant = data.get("bike")
 	bike = ridden if ridden is String and ridden in bikes else "lama"
-	intro_seen = _flag(data, "intro_seen", false)
 	tutorial_seen = _flag(data, "tutorial_seen", false)
 	sound_on = _flag(data, "sound_on", true)
 
@@ -54,8 +52,7 @@ func save_data() -> void:
 		push_warning("Could not save: %s" % error_string(FileAccess.get_open_error()))
 		return
 	file.store_string(JSON.stringify({
-		"best_distance": best_distance, "intro_seen": intro_seen,
-		"tutorial_seen": tutorial_seen, "sound_on": sound_on,
+		"best_distance": best_distance, "tutorial_seen": tutorial_seen, "sound_on": sound_on,
 		"coins": coins, "levels": levels, "bikes": bikes, "bike": bike,
 	}))
 	file.close()

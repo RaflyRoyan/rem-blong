@@ -15,12 +15,11 @@ func _load_from(text: String) -> SaveStore:
 
 func _is_fresh(t, store: SaveStore, label: String) -> void:
 	t.eq(store.best_distance, 0)
-	t.ok(not store.intro_seen and not store.tutorial_seen and store.sound_on, label)
+	t.ok(not store.tutorial_seen and store.sound_on, label)
 
 
 func test_what_is_saved_comes_back(t) -> void:
 	var store := SaveStore.new(_path)
-	store.intro_seen = true
 	store.tutorial_seen = true
 	store.sound_on = false
 	t.ok(store.submit_distance(1240))
@@ -28,7 +27,7 @@ func test_what_is_saved_comes_back(t) -> void:
 	var again := SaveStore.new(_path)
 	again.load_data()
 	t.eq(again.best_distance, 1240)
-	t.ok(again.intro_seen and again.tutorial_seen and not again.sound_on)
+	t.ok(again.tutorial_seen and not again.sound_on)
 	DirAccess.remove_absolute(_path)
 
 
@@ -37,16 +36,16 @@ func test_missing_or_broken_files_start_fresh(t) -> void:
 	var missing := SaveStore.new(_path)
 	missing.load_data()
 	_is_fresh(t, missing, "missing")
-	for text in ["", "{\"best_dist", "[1, 2]", "null", "{\"best_distance\": \"abc\", \"sound_on\": 3, \"intro_seen\": \"ya\"}",
+	for text in ["", "{\"best_dist", "[1, 2]", "null", "{\"best_distance\": \"abc\", \"sound_on\": 3, \"tutorial_seen\": \"ya\"}",
 			"{\"best_distance\": -5}", "{\"best_distance\": 1e300}", "{\"best_distance\": null}"]:
 		_is_fresh(t, _load_from(text), text)
 	DirAccess.remove_absolute(_path)
 
 
 func test_one_bad_value_does_not_lose_the_others(t) -> void:
-	var store := _load_from("{\"best_distance\": 300, \"intro_seen\": 7, \"tutorial_seen\": true}")
+	var store := _load_from("{\"best_distance\": 300, \"sound_on\": 7, \"tutorial_seen\": true}")
 	t.eq(store.best_distance, 300)
-	t.ok(store.tutorial_seen and not store.intro_seen)
+	t.ok(store.tutorial_seen and store.sound_on)
 	DirAccess.remove_absolute(_path)
 
 

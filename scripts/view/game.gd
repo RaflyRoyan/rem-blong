@@ -66,9 +66,6 @@ func go_to(next: Phase) -> void:
 	_hud.show_count("")
 	_screens.hide_all()
 	_audio.set_paused(phase == Phase.PAUSED)
-	if before == Phase.INTRO and phase == Phase.RUNNING:
-		save.intro_seen = true
-		save.save_data()
 	match phase:
 		Phase.TITLE:
 			_reset()
@@ -236,7 +233,8 @@ func _draw_phase(delta: float) -> void:
 		Phase.TITLE:
 			_stage.player.ride(0.0)
 			_stage.chasers.visible = false
-			_stage.aim(_camera, Vector3(1.7, 1.35, -3.2), Vector3(0, 0.95, 0.6), 38)
+			_stage.aim(_camera, Vector3(1.8, 1.35, -3.45), Vector3(0, 1.18, 0.6), 38)
+			_screens.title.animate(_phase_time)
 		Phase.SHOP:
 			# Turning on the spot, high in the picture, above the shelves.
 			_stage.player.ride(_phase_time * 1.5)
@@ -335,8 +333,8 @@ func _on_button(action: String) -> void:
 		"shop":
 			if phase == Phase.TITLE or _phase_time >= RESTART_DELAY:
 				go_to(Phase.SHOP)
-		"story":
-			go_to(Phase.INTRO)
+		"play":
+			_continue()
 		"resume":
 			go_to(Phase.RUNNING)
 		"title":
@@ -388,7 +386,7 @@ func _act(gesture: GestureReader.Gesture) -> void:
 func _continue() -> void:
 	match phase:
 		Phase.TITLE:
-			go_to(Phase.RUNNING if save.intro_seen else Phase.INTRO)
+			go_to(Phase.INTRO)
 		Phase.INTRO:
 			go_to(Phase.RUNNING)
 		Phase.ENDING:
