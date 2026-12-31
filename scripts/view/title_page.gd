@@ -45,22 +45,12 @@ func _ready() -> void:
 		add_child(button)
 
 
-## Leaves room for the camera hole and the system bar, as (top, bottom).
-func keep_clear(edges: Vector2) -> void:
-	offset_top = edges.x
-	offset_bottom = -edges.y
-
-
 func sync(save: SaveStore) -> void:
 	savings.show_number(save.coins)
 	savings.position = Vector2(EDGE, EDGE)
 	record.show_number(save.best_distance)
 	record.visible = save.best_distance > 0
-	record.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	record.offset_left = -EDGE - record.size.x
-	record.offset_right = -EDGE
-	record.offset_top = EDGE
-	record.offset_bottom = EDGE + Chip.HEIGHT
+	record.stay_right(EDGE, EDGE)
 	sound.show_icon("sound" if save.sound_on else "muted", "Suara nyala" if save.sound_on else "Suara mati")
 
 
@@ -72,55 +62,6 @@ func animate(time: float) -> void:
 	_logo.position.y = lerpf(-700.0, 0.0, landed)
 	_logo.turn(time)
 	play.scale = Vector2.ONE * (1.0 + 0.04 * sin(time * 4.0))
-
-
-## A dark pill with a picture and a number.
-class Chip extends Control:
-	const HEIGHT := 104.0
-	const LETTERS := 60
-
-	var _picture: String
-	var _number := Label.new()
-
-	func _init(picture: String) -> void:
-		_picture = picture
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_number.position = Vector2(HEIGHT + 4.0, 0)
-		_number.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		_number.add_theme_font_size_override("font_size", LETTERS)
-		add_child(_number)
-
-	func number() -> String:
-		return _number.text
-
-	func show_number(value: int) -> void:
-		var digits := str(value)
-		for at in range(digits.length() - 3, 0, -3):
-			digits = digits.insert(at, ".")
-		_number.text = digits
-		var width := get_theme_default_font().get_string_size(digits, HORIZONTAL_ALIGNMENT_LEFT, -1, LETTERS).x
-		_number.size = Vector2(width, HEIGHT)
-		size = Vector2(HEIGHT + width + 44.0, HEIGHT)
-		queue_redraw()
-
-	func _draw() -> void:
-		draw_style_box(Screens.box(Color(Screens.INK, 0.78), roundi(HEIGHT / 2.0), 0), Rect2(Vector2.ZERO, size))
-		var c := Vector2.ONE * HEIGHT / 2.0
-		if _picture == "coin":
-			draw_circle(c, 36.0, Color("b06f0c"), true, -1.0, true)
-			draw_circle(c, 31.0, Color("eba61f"), true, -1.0, true)
-			draw_circle(c, 22.0, Color("ffd84a"), true, -1.0, true)
-			return
-		var gold := Color("ffd84a")
-		for side: float in [-1.0, 1.0]:
-			draw_arc(c + Vector2(20 * side, -14), 11.0, 0.0, TAU, 20, Color("eba61f"), 6.0, true)
-		var cup := PackedVector2Array([c + Vector2(22, -32)])
-		for i in 13:
-			cup.append(c + Vector2(cos(PI * i / 12.0) * 22.0, -14.0 + sin(PI * i / 12.0) * 24.0))
-		cup.append(c + Vector2(-22, -32))
-		draw_colored_polygon(cup, gold)
-		draw_rect(Rect2(c + Vector2(-4, 8), Vector2(8, 14)), Color("eba61f"))
-		draw_rect(Rect2(c + Vector2(-17, 21), Vector2(34, 10)), gold)
 
 
 ## The name rolling downhill, with a turning bicycle wheel for the O.

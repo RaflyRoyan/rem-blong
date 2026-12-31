@@ -238,10 +238,10 @@ func _draw_phase(delta: float) -> void:
 		Phase.SHOP:
 			# Turning on the spot, high in the picture, above the shelves.
 			_stage.player.ride(_phase_time * 1.5)
-			_stage.player.rotation.y = 2.1 + _phase_time * 0.7
+			_stage.player.rotation.y = 0.6 + _phase_time * 0.6
 			_stage.player.position = Vector3(0, 0, -0.55).rotated(Vector3.UP, _stage.player.rotation.y)
 			_stage.chasers.visible = false
-			_stage.aim(_camera, Vector3(0.6, 2.0, -8.5), Vector3(0, -1.75, 0), 38)
+			_stage.aim(_camera, Vector3(0.6, 1.7, -6.9), Vector3(0, -0.92, 0), 38)
 		Phase.INTRO:
 			_stage.chasers.visible = true
 			Intro.show(_stage, _camera, _caption, _phase_time)
@@ -305,22 +305,21 @@ func _go_back() -> void:
 func _on_shop(action: String, thing: String) -> void:
 	var news := ""
 	var shown := save.bike
-	if action != "look" and Shop.buy(save, thing):
-		_audio.play("beli")
-		news = "Terbeli!"
-		shown = save.bike
-	elif action == "bike" and Shop.ride(save, thing):
+	if Shop.BIKES.has(thing):
 		shown = thing
-	else:
-		var price := Shop.price(save, thing)
-		if action != "look" and price > save.coins:
-			news = "Koin kurang Rp %d" % (price - save.coins)
-		if Shop.BIKES.has(thing):
-			shown = thing
-	save.save_data()
+	if action == "take":
+		if Shop.buy(save, thing):
+			_audio.play("beli")
+			news = "Terbeli!"
+		elif not Shop.ride(save, thing) and Shop.price(save, thing) > save.coins:
+			news = "Koin kurang %s" % Chip.dotted(Shop.price(save, thing) - save.coins)
+		save.save_data()
+	if shown != _stage.player.bike.kind:
+		# Another bike is first seen from its side.
+		_phase_time = 0.0
 	_stage.player.set_bike(shown)
 	_screens.shop.news.text = news
-	_screens.shop.sync(save, shown)
+	_screens.shop.sync(save, thing)
 
 
 func _on_button(action: String) -> void:

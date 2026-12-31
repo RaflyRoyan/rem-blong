@@ -176,26 +176,98 @@ func test_coins_are_saved_once_however_the_run_ends(t) -> void:
 	game.free()
 
 
+## Touches a thing on the shelves and then the button on the counter.
+func _take(shop: ShopPage, thing: String) -> void:
+	shop.tile(thing).pressed.emit()
+	shop.deal.pressed.emit()
+
+
 func test_the_shop_sells_and_the_next_run_has_it(t) -> void:
 	var game := _open(300)
 	var screens: Screens = game._screens
 	screens.button("shop").pressed.emit()
 	t.eq(game.phase, game.Phase.SHOP)
-	screens.shop.button("magnet").pressed.emit()
+	_take(screens.shop, "magnet")
 	t.eq(game.save.level("magnet"), 1)
-	screens.shop.button("gunung").pressed.emit()
+	_take(screens.shop, "gunung")
 	t.eq(game.save.bike, "lama")
 	t.eq(game._stage.player.bike.kind, "gunung")
 	t.ok(screens.shop.news.text != "")
-	screens.shop.button("mini").pressed.emit()
+	_take(screens.shop, "mini")
 	t.eq([game.save.bike, game.save.coins, game._stage.player.bike.kind], ["mini", 25, "mini"])
-	screens.shop.button("gunung").pressed.emit()
+	_take(screens.shop, "gunung")
 	game._go_back()
 	t.eq(game.phase, game.Phase.TITLE)
 	t.eq(game._stage.player.bike.kind, "mini")
 	game.go_to(game.Phase.RUNNING)
 	t.near(game.run.powers.times.magnet, 10.0)
 	t.eq(game.run.bonus_every, 5)
+	game.free()
+
+
+func test_touching_a_bike_shows_it_without_buying(t) -> void:
+	var game := _open(5000)
+	game.go_to(game.Phase.SHOP)
+	var shop: ShopPage = game._screens.shop
+	for bike: String in ["mini", "bmx", "gunung", "lama"]:
+		_wait(game, 2.0)
+		shop.tile(bike).pressed.emit()
+		t.near(game._phase_time, 0.0)
+		t.eq(game._stage.player.bike.kind, bike)
+		t.eq(shop.selected, bike)
+		t.eq([game.save.coins, game.save.bike, game.save.bikes], [5000, "lama", ["lama"]])
+	shop.tile("bmx").pressed.emit()
+	shop.tile("magnet").pressed.emit()
+	t.eq(game._stage.player.bike.kind, "lama")
+	t.eq([game.save.coins, game.save.level("magnet")], [5000, 0])
+	game.free()
+
+
+func test_the_counter_says_what_the_button_does(t) -> void:
+	var game := _open(700)
+	game.save.levels = {"magnet": 3}
+	game.go_to(game.Phase.SHOP)
+	var shop: ShopPage = game._screens.shop
+	t.eq([shop.selected, shop.deal.words, shop.deal.disabled], ["lama", "Dipakai", true])
+	for row: Array in [["magnet", "Penuh", true], ["helm", "75", false], ["mini", "200", false], ["gunung", "1.000", false]]:
+		shop.tile(row[0]).pressed.emit()
+		t.eq([shop.deal.words, shop.deal.disabled], [row[1], row[2]])
+	shop.deal.pressed.emit()
+	t.eq(shop.news.text, "Koin kurang 300")
+	_take(shop, "mini")
+	t.eq([shop.deal.words, shop.savings.number()], ["Dipakai", "500"])
+	shop.tile("lama").pressed.emit()
+	t.eq([shop.deal.words, shop.news.text], ["Pakai", ""])
+	shop.deal.pressed.emit()
+	t.eq(game.save.bike, "lama")
+	game.free()
+
+
+func test_upgrades_are_told_in_a_few_words(t) -> void:
+	t.eq(ShopPage.upgrade("magnet", 0), "8 > 10 dtk")
+	t.eq(ShopPage.upgrade(Flight.KIND, 1), "7 > 7,5 dtk")
+	t.eq(ShopPage.upgrade("jamu", 3), "7 dtk")
+	t.eq(ShopPage.upgrade("helm", 0), "1 > 1,5 dtk")
+	t.eq(ShopPage.upgrade("helm", 2), "Tahan 1x > 2x")
+	t.eq(ShopPage.upgrade("helm", 3), "Tahan 2x")
+
+
+func test_everything_in_the_shop_is_easy_to_touch(t) -> void:
+	var game := _open()
+	game.go_to(game.Phase.SHOP)
+	var shop: ShopPage = game._screens.shop
+	Screens.keep_clear(shop, Vector2(130, 60))
+	var view: Rect2 = game.get_viewport().get_visible_rect().grow_individual(0, -130, 0, -60)
+	var taken: Array[Rect2] = []
+	for button: Button in shop.find_children("*", "Button", true, false):
+		var place := button.get_global_rect()
+		t.ok(place.size.x >= 144.0 and place.size.y >= 144.0, "%s is %s" % [button.name, place.size])
+		t.ok(view.encloses(place), "%s is at %s" % [button.name, place])
+		t.ok(button.accessibility_name != "", button.name)
+		for other in taken:
+			t.ok(not place.intersects(other), "%s covers another button" % button.name)
+		taken.append(place)
+	t.eq(taken.size(), Shop.ITEMS.size() + Shop.BIKES.size() + 2)
 	game.free()
 
 

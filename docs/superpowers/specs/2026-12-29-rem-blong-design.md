@@ -108,6 +108,7 @@ Ditambahkan 30 Desember 2026.
 
 - Koin masuk tabungan saat permainan selesai atau dijeda, masing-masing hanya sekali.
 - Warung dibuka dari layar judul atau layar kalah. Tidak ada pembelian dengan uang asli.
+- Warung berupa lapak bertenda: satu rak item, satu rak sepeda, dan meja kasir. Menyentuh barang hanya menampilkannya di meja; menyentuh sepeda juga mengganti sepeda Bejo di atas lapak. Membeli dan memakai lewat satu tombol besar di meja.
 - Setiap item punya 3 tingkat: Rp 75, Rp 150, Rp 300.
 
 | Item | Awal | 1 | 2 | 3 |

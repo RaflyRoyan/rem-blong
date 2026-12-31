@@ -25,9 +25,6 @@ func _ready() -> void:
 	_listen("play", title.play)
 	_listen("shop", title.shop)
 	_listen("sound", title.sound)
-	if OS.has_feature("mobile"):
-		title.keep_clear(Hud.insets(DisplayServer.get_display_safe_area(), DisplayServer.window_get_size(),
-				get_viewport().get_visible_rect().size.y))
 
 	_pause = _page()
 	var shade := ColorRect.new()
@@ -48,14 +45,23 @@ func _ready() -> void:
 
 	shop = ShopPage.new()
 	add_child(shop)
-	label(shop, "WARUNG", 30, 110, YELLOW)
-	_button(shop, "leave", "Kembali", -245, Vector2(0, 640))
+	_listen("leave", shop.leave, "title")
+	if OS.has_feature("mobile"):
+		for page: Control in [title, shop]:
+			keep_clear(page, Hud.insets(DisplayServer.get_display_safe_area(), DisplayServer.window_get_size(),
+					get_viewport().get_visible_rect().size.y))
 	hide_all()
 
 
 func hide_all() -> void:
 	for page: Control in [title, _pause, _end, shop]:
 		page.visible = false
+
+
+## Leaves room for the camera hole and the system bar, as (top, bottom).
+static func keep_clear(page: Control, edges: Vector2) -> void:
+	page.offset_top = edges.x
+	page.offset_bottom = -edges.y
 
 
 func show_title(save: SaveStore) -> void:
@@ -70,7 +76,7 @@ func show_pause() -> void:
 
 func show_shop(save: SaveStore) -> void:
 	shop.visible = true
-	shop.open("items")
+	shop.news.text = ""
 	shop.sync(save, save.bike)
 
 
@@ -144,7 +150,7 @@ func _button(page: Control, action: String, text: String, top: float, place: Vec
 	made.offset_bottom = top + (180 if is_main else 150)
 	made.add_theme_font_size_override("font_size", 84 if is_main else 58)
 	paint(made, YELLOW if is_main else CREAM)
-	var sent: String = {"home": "title", "leave": "title", "end_shop": "shop"}.get(action, action)
+	var sent: String = {"home": "title", "end_shop": "shop"}.get(action, action)
 	_listen(action, made, sent)
 	page.add_child(made)
 

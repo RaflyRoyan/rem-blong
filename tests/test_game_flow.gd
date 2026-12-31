@@ -263,7 +263,7 @@ func test_the_title_shows_the_record_savings_and_sound(t) -> void:
 func test_the_title_keeps_clear_of_the_camera_hole(t) -> void:
 	var game := _open()
 	var page: TitlePage = game._screens.title
-	page.keep_clear(Vector2(130, 60))
+	Screens.keep_clear(page, Vector2(130, 60))
 	t.ok(page.savings.get_global_rect().position.y >= 130.0)
 	t.ok(game._screens.button("play").get_global_rect().end.y <= game.get_viewport().get_visible_rect().size.y - 60.0)
 	game.free()

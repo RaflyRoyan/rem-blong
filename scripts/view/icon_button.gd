@@ -55,6 +55,9 @@ class Icon extends Control:
 				for i in 3:
 					draw_line(corners[i], corners[(i + 1) % 3], Screens.INK, 9.0, true)
 					draw_circle(corners[i], 4.5, Screens.INK, true, -1.0, true)
+			"back":
+				draw_line(Vector2(-20, 0), Vector2(22, 0), Screens.INK, 11.0, true)
+				draw_polyline(PackedVector2Array([Vector2(-2, -21), Vector2(-23, 0), Vector2(-2, 21)]), Screens.INK, 11.0, true)
 			"shop":
 				_draw_stall()
 			"sound", "muted":
