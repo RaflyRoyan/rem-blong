@@ -220,6 +220,35 @@ func test_pause_button_pauses_and_the_title_is_one_tap_away(t) -> void:
 	game.free()
 
 
+func test_the_pause_speaks_in_pictures(t) -> void:
+	var game := _open_running()
+	game.save.best_distance = 5000
+	game.save.coins = 40
+	game.run.speed.distance = 1050.4
+	game.run.coins = 12
+	game._pause()
+	var page: PausePage = game._screens.pause
+	t.ok(page.visible and not game._hud._numbers.visible)
+	t.eq([page.distance(), page.earned.number(), page.savings.number(), page.record.number()], ["1.050 m", "+12", "52", "5.000"])
+	var actions := []
+	for button: Button in page.find_children("*", "Button", true, false):
+		actions.append(button.name.to_lower())
+		t.eq(button.text, "")
+		t.ok(button.accessibility_name != "" and button.size.x >= 144.0)
+	actions.sort()
+	t.eq(actions, ["home", "resume", "sound"])
+	t.eq(page.find_children("*", "Label", true, false).size(), 3)
+	_press(game, "pause_sound")
+	t.eq([game.phase, game.save.sound_on, page.sound.icon_name()], [game.Phase.PAUSED, false, "muted"])
+	t.ok(not game._screens.title.visible)
+	_press(game, "pause_sound")
+	t.eq([game.save.sound_on, page.sound.icon_name()], [true, "sound"])
+	_press(game, "resume")
+	t.eq(game.phase, game.Phase.RUNNING)
+	t.ok(game._hud._numbers.visible and not page.visible)
+	game.free()
+
+
 func test_back_leads_out_of_every_screen(t) -> void:
 	var game := _open()
 	var quits := [0]

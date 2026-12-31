@@ -11,8 +11,8 @@ const CREAM := Color("fff6e4")
 var title: TitlePage
 var shop: ShopPage
 var end: EndPage
+var pause: PausePage
 
-var _pause: Control
 var _buttons := {}
 
 
@@ -23,14 +23,11 @@ func _ready() -> void:
 	_listen("shop", title.shop)
 	_listen("sound", title.sound)
 
-	_pause = _page()
-	var shade := ColorRect.new()
-	shade.color = Color(INK, 0.72)
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_pause.add_child(shade)
-	label(_pause, "JEDA", 480, 180, YELLOW)
-	_button(_pause, "resume", "Lanjut", -900, Vector2(0, 640), true)
-	_button(_pause, "title", "Ke judul", -680, Vector2(0, 640))
+	pause = PausePage.new()
+	add_child(pause)
+	_listen("resume", pause.resume)
+	_listen("title", pause.home)
+	_listen("pause_sound", pause.sound, "sound")
 
 	end = EndPage.new()
 	add_child(end)
@@ -42,14 +39,14 @@ func _ready() -> void:
 	add_child(shop)
 	_listen("leave", shop.leave, "title")
 	if OS.has_feature("mobile"):
-		for page: Control in [title, shop, end]:
+		for page: Control in [title, shop, end, pause]:
 			keep_clear(page, Hud.insets(DisplayServer.get_display_safe_area(), DisplayServer.window_get_size(),
 					get_viewport().get_visible_rect().size.y))
 	hide_all()
 
 
 func hide_all() -> void:
-	for page: Control in [title, _pause, end, shop]:
+	for page: Control in [title, pause, end, shop]:
 		page.visible = false
 
 
@@ -64,8 +61,14 @@ func show_title(save: SaveStore) -> void:
 	title.sync(save)
 
 
-func show_pause() -> void:
-	_pause.visible = true
+func show_sound(is_on: bool) -> void:
+	title.sound.show_sound(is_on)
+	pause.sound.show_sound(is_on)
+
+
+func show_pause(meters: int, coins: int, save: SaveStore) -> void:
+	pause.visible = true
+	pause.sync(meters, coins, save)
 	button("resume").grab_focus()
 
 
@@ -106,14 +109,6 @@ static func paint(made: Button, color: Color) -> void:
 		made.add_theme_color_override(state, INK)
 
 
-func _page() -> Control:
-	var page := Control.new()
-	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(page)
-	return page
-
-
 ## A negative top counts from the bottom of the screen.
 static func label(page: Control, text: String, top: float, font_size: int, color: Color) -> Label:
 	var made := Label.new()
@@ -128,22 +123,6 @@ static func label(page: Control, text: String, top: float, font_size: int, color
 	made.add_theme_constant_override("outline_size", maxi(20, font_size / 5))
 	page.add_child(made)
 	return made
-
-
-## Place is the shift from the middle and the width.
-func _button(page: Control, action: String, text: String, top: float, place: Vector2, is_main := false) -> void:
-	var made := Button.new()
-	made.name = action.capitalize()
-	made.text = text
-	made.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	made.offset_left = place.x - place.y / 2.0
-	made.offset_right = place.x + place.y / 2.0
-	made.offset_top = top
-	made.offset_bottom = top + (180 if is_main else 150)
-	made.add_theme_font_size_override("font_size", 84 if is_main else 58)
-	paint(made, YELLOW if is_main else CREAM)
-	_listen(action, made)
-	page.add_child(made)
 
 
 func _listen(action: String, made: Button, sent := action) -> void:

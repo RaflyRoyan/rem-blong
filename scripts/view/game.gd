@@ -62,7 +62,7 @@ func go_to(next: Phase, from := 0.0) -> void:
 	phase = next
 	_phase_time = from
 	_caption.visible = false
-	_hud.show_numbers(phase in [Phase.RUNNING, Phase.PAUSED])
+	_hud.show_numbers(phase == Phase.RUNNING)
 	_hud.show_hint(GestureReader.Gesture.NONE)
 	_hud.show_count("")
 	_screens.hide_all()
@@ -86,7 +86,7 @@ func go_to(next: Phase, from := 0.0) -> void:
 				_reset()
 		Phase.PAUSED:
 			_keep_result()
-			_screens.show_pause()
+			_screens.show_pause(int(run.speed.distance), run.coins, save)
 		Phase.ENDING:
 			_keep_result()
 			_line = _lecture.next()
@@ -334,7 +334,7 @@ func _on_button(action: String) -> void:
 			save.sound_on = not save.sound_on
 			save.save_data()
 			_audio.set_enabled(save.sound_on)
-			_screens.show_title(save)
+			_screens.show_sound(save.sound_on)
 		"shop":
 			if phase == Phase.TITLE or _phase_time >= RESTART_DELAY:
 				go_to(Phase.SHOP)

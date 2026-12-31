@@ -40,7 +40,7 @@ Seorang pemuda pulang naik sepeda, lalu belok ke gang yang ternyata sedang tawur
 3. **Main:** langsung menyambung dari intro. Pada permainan pertama, petunjuk geser muncul tepat sebelum rintangan yang membutuhkannya. **[usulan]**
 4. **Tamat:** Pak RT berceramah dengan satu kalimat lucu acak, lalu layar hasil bergaya layar judul: jarak, koin yang didapat, tabungan, rekor, dan tombol ikon untuk warung, main lagi, dan layar judul. Rekor baru ditandai piala dan sinar emas.
 
-Tombol jeda selalu ada saat bermain. Game juga otomatis jeda saat aplikasi ditinggalkan.
+Tombol jeda selalu ada saat bermain. Game juga otomatis jeda saat aplikasi ditinggalkan. Layar jeda bergaya layar judul: jarak, koin, tabungan, rekor, dan tombol ikon untuk layar judul, lanjut, dan suara.
 
 ```
 +----------------------+

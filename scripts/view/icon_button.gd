@@ -53,6 +53,10 @@ func show_icon(picture: String, spoken: String) -> void:
 	_icon.queue_redraw()
 
 
+func show_sound(is_on: bool) -> void:
+	show_icon("sound" if is_on else "muted", "Suara nyala" if is_on else "Suara mati")
+
+
 func icon_name() -> String:
 	return _icon.picture
 

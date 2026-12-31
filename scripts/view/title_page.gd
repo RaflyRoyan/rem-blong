@@ -40,7 +40,7 @@ func sync(save: SaveStore) -> void:
 	record.show_number(save.best_distance)
 	record.visible = save.best_distance > 0
 	record.stay_right(EDGE, EDGE)
-	sound.show_icon("sound" if save.sound_on else "muted", "Suara nyala" if save.sound_on else "Suara mati")
+	sound.show_sound(save.sound_on)
 
 
 ## Draws the moment this many seconds after the title appeared.
