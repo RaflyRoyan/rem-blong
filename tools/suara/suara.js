@@ -244,11 +244,11 @@ const LINES = {
   'agus-2': { bubar: [0, 2.55], satu_lagi: [3.09, 5.1], kabur: [5.81, 7.56], tangkap: [8.05, 9.15], kena: [9.61, 10.84] },
   'bowo-1': { bubar: [0, 2.29], kejar: [3.7, 5.25], berhenti: [6.52, 8.06], lari: [9.33, 10.27], kena: [11.57, 12.51] },
   'bowo-2': { bubar: [0, 3.58], kejar: [4.53, 7.09], berhenti: [7.99, 10.31], lari: [10.96, 12.6], kena: [13.25, 14.75] },
-  'bejo-1': { pulang: [0, 2.45], lho: [3.47, 5], bukan: [5.97, 8.1], rem_blong: [8.76, 10.3], ampun: [11.05, 14], aduh: [14.68, 16.58] },
+  'bejo-1': { pulang: [0, 2.45], rem_blong: [8.76, 10.3], ampun: [11.05, 14], aduh: [14.68, 16.58] },
   // Pak RT says the lines of Lecture.LINES in the same order.
   'pak_rt-2': {
-    0: [0, 3.35], 1: [4.7, 7], 2: [8.35, 10.75], 3: [11.96, 15.02], 4: [16.3, 18.73],
-    5: [19.99, 22.7], 6: [24, 26.1], 7: [27.41, 29.7], 8: [31.02, 33.12], 9: [34.5, 37.84],
+    0: [0, 3.35], 1: [8.35, 10.75], 2: [11.96, 15.02], 3: [16.3, 18.73],
+    4: [19.99, 22.7], 5: [24, 26.1], 6: [27.41, 29.7], 7: [31.02, 33.12], 8: [34.5, 37.84],
   },
   'wulan-1': { bubar: [0, 2.15], satu_lagi: [3.59, 5.27], ke_mana: [6.77, 8.52], kabur: [9.75, 10.78], sini: [11.98, 12.84] },
   'wulan-2': { bubar: [0, 2.72], satu_lagi: [3.17, 5.44], ke_mana: [5.98, 8.12], kabur: [8.51, 9.88], sini: [10.17, 11.46] },
@@ -290,8 +290,7 @@ function together(seconds, voices) {
   voices.forEach(([tape, name, at], i) => say(to, at, i ? 0.6 : 1, tape, name));
   return echo(to);
 }
-const bubar = () => together(2.7, [['sekar-1', 'bubar', 0], ['agus-1', 'bubar', 0.14], ['wulan-1', 'bubar', 0.25], ['bowo-1', 'bubar', 0.1]]);
-const satu_lagi = () => together(2.1, [['sekar-1', 'satu_lagi', 0], ['agus-1', 'satu_lagi', 0.12], ['wulan-1', 'satu_lagi', 0.2], ['bowo-1', 'kejar', 0.35]]);
+const kejar = () => together(3.3, [['sekar-1', 'berhenti', 0], ['bowo-1', 'berhenti', 0.12], ['bowo-1', 'kejar', 1.6], ['agus-1', 'tangkap', 1.8], ['wulan-1', 'sini', 2.1]]);
 const kena = () => together(1.6, [['agus-1', 'kena', 0], ['bowo-1', 'kena', 0.12]]);
 const marah = () => together(3.4, [['wulan-1', 'sini', 0], ['sekar-1', 'awas', 0.7], ['bowo-1', 'kena', 1.5]]);
 const teriak_sandal = () => echo(line('agus-1', 'tangkap'));
@@ -428,7 +427,7 @@ function save(name, sides, quality) {
   console.log(`${name}: ${(sides[0].length / RATE).toFixed(2)} s`);
 }
 
-const SOUNDS = { rain, chain, coin, splash, stumble, crash, horn, horn_motor, portal_rests, lempar, siram, klontang, lempar_panci, plak, teriak_sandal, teriak_air, teriak_panci, beli, helm, helm_off, magnet, gorengan, jamu, layangan, smash, crowd, bubar, satu_lagi, kena, marah, ...alone, music };
+const SOUNDS = { rain, chain, coin, splash, stumble, crash, horn, horn_motor, portal_rests, lempar, siram, klontang, lempar_panci, plak, teriak_sandal, teriak_air, teriak_panci, beli, helm, helm_off, magnet, gorengan, jamu, layangan, smash, crowd, kejar, kena, marah, ...alone, music };
 const wanted = process.argv.slice(2);
 for (const [name, make] of Object.entries(SOUNDS)) {
   if (wanted.length && !wanted.includes(name)) continue;

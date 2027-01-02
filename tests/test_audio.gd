@@ -209,8 +209,8 @@ func test_no_line_is_cut_off_or_talked_over(t) -> void:
 func test_skipping_a_scene_cuts_the_shouting(t) -> void:
 	var game := _open_running()
 	game.go_to(game.Phase.INTRO)
-	_wait(game, Intro.CROWD_COMES)
-	t.ok(game._audio._effects.bubar[0].playing)
+	_wait(game, Intro.ANGRY + 0.2)
+	t.ok(game._audio._effects.kejar[0].playing)
 	game.go_to(game.Phase.RUNNING)
-	t.ok(not game._audio._effects.bubar[0].playing)
+	t.ok(not game._audio._effects.kejar[0].playing)
 	game.free()

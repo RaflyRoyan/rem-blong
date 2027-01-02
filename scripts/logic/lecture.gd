@@ -4,7 +4,6 @@ extends RefCounted
 
 const LINES := [
 	"Rem blong itu diperbaiki, bukan dibawa kabur!",
-	"Kamu ini tawuran apa balapan sepeda?",
 	"Besok ikut kerja bakti. Jangan alasan!",
 	"Bengkel cuma lima ribu. Malunya seumur hidup!",
 	"Saya lagi makan, lho. Lagi makan!",

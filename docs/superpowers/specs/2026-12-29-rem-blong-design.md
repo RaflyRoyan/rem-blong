@@ -24,21 +24,20 @@ Endless runner 3D bertema Indonesia untuk HP Android, dibuat sebagai karya porto
 
 ## 2. Cerita
 
-Seorang pemuda pulang naik sepeda, lalu belok ke gang yang ternyata sedang tawuran. Warga datang membubarkan. Semua pelaku kabur, tinggal dia yang kelihatan. "Itu satu lagi!" Dia mau berhenti untuk menjelaskan, tapi remnya blong. Makin ngebut, makin kelihatan bersalah.
+Diganti 2 Januari 2027, lihat `2027-01-02-cerita-lomba-kerupuk-design.md`. Seorang pemuda pulang naik sepeda. Remnya blong, lalu ia menerobos lomba makan kerupuk. Warga mengira ia sengaja dan mengejarnya.
 
 **Batasan nada:**
-- Tokoh utama adalah korban salah paham, bukan pelaku tawuran.
-- Tokoh utama dan pelaku tawuran adalah orang dewasa berbaju biasa, tanpa seragam sekolah.
-- Tawuran hanya muncul di intro sebagai kepulan debu kartun, tanpa darah atau senjata tajam.
+- Tokoh utama merusak lomba karena kecelakaan, bukan sengaja.
+- Semua tokoh adalah orang dewasa berbaju biasa. Tidak ada yang terluka.
 - Warga membawa sapu, sandal, dan panci.
 - Tertangkap berarti dijewer dan diceramahi Pak RT, tidak pernah dikeroyok.
 
 ## 3. Alur layar
 
 1. **Judul:** pemuda di atas sepeda, logo, tabungan koin, dan rekor jarak. Selain logo dan angka tidak ada tulisan: tombol main, warung, dan suara berupa ikon. Ketukan di luar tombol juga memulai permainan.
-2. **Intro, sekitar 10 detik:** bisa dilewati dengan ketukan. Selalu diputar penuh saat mulai dari layar judul. Saat main lagi dari layar tamat, hanya bagian akhirnya yang diputar, mulai dari "REM BLONG!!!" (2,5 detik).
+2. **Intro, sekitar 11 detik:** bisa dilewati dengan ketukan. Selalu diputar penuh saat mulai dari layar judul. Saat main lagi dari layar tamat, hanya bagian akhirnya yang diputar, mulai dari "BERHENTI! KEJAR!" (3 detik).
 3. **Main:** langsung menyambung dari intro. Pada permainan pertama, petunjuk geser muncul tepat sebelum rintangan yang membutuhkannya. **[usulan]**
-4. **Tamat:** Pak RT berceramah dengan satu kalimat lucu acak, lalu layar hasil bergaya layar judul: jarak, koin yang didapat, tabungan, rekor, dan tombol ikon untuk warung, main lagi, dan layar judul. Rekor baru ditandai piala dan sinar emas.
+4. **Tamat:** Pak RT membuktikan remnya memang blong, lalu berceramah dengan satu kalimat lucu acak, lalu layar hasil bergaya layar judul: jarak, koin yang didapat, tabungan, rekor, dan tombol ikon untuk warung, main lagi, dan layar judul. Rekor baru ditandai piala dan sinar emas.
 
 Tombol jeda selalu ada saat bermain. Game juga otomatis jeda saat aplikasi ditinggalkan. Layar jeda bergaya layar judul: jarak, koin, tabungan, rekor, dan tombol ikon untuk layar judul, lanjut, dan suara.
 

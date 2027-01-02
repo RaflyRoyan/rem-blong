@@ -15,11 +15,11 @@ const EFFECTS := {
 }
 ## Spoken lines. They stop when their scene is left.
 const VOICES := {
-	"bubar": -4.0, "satu_lagi": -4.0, "kena": -4.0, "marah": -13.0,
-	"bejo_pulang": -4.0, "bejo_lho": -3.0, "bejo_bukan": -3.0, "bejo_rem_blong": -2.0,
+	"kejar": -4.0, "kena": -4.0, "marah": -13.0,
+	"bejo_pulang": -4.0, "bejo_rem_blong": -2.0,
 	"bejo_ampun": -3.0, "bejo_aduh": -3.0,
 	"pak_rt_0": -3.0, "pak_rt_1": -3.0, "pak_rt_2": -3.0, "pak_rt_3": -3.0, "pak_rt_4": -3.0,
-	"pak_rt_5": -3.0, "pak_rt_6": -3.0, "pak_rt_7": -3.0, "pak_rt_8": -3.0, "pak_rt_9": -3.0,
+	"pak_rt_5": -3.0, "pak_rt_6": -3.0, "pak_rt_7": -3.0, "pak_rt_8": -3.0,
 }
 const LOOPS := {"music": -9.0, "crowd": -5.0, "chain": -13.0, "rain": -21.0}
 

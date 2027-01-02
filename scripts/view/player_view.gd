@@ -67,12 +67,14 @@ func stumble() -> void:
 
 
 func reset() -> void:
+	visible = true
 	extras.reset()
 	_wobble = 0.0
 	_crouch = 0.0
 	position = Vector3.ZERO
 	rotation = Vector3.ZERO
 	bike.transform = Transform3D()
+	bike.droop(0.0)
 	bejo.transform = Transform3D(Basis(), RIDER_SEAT)
 	_tilt.transform = Transform3D()
 	_alone = null

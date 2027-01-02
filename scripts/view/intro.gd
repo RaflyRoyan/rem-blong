@@ -2,107 +2,155 @@ class_name Intro
 ## The opening scene. Every moment is worked out from the time alone, so it
 ## can be skipped or inspected anywhere.
 
-const NOTICES := 2.7
-const CROWD_COMES := 4.4
-const BLAMED := 6.4
-const TRIES_BRAKE := 8.0
-const BRAKE_FAILS := 10.2
-const ESCAPES := 11.7
-const LENGTH := 12.7
+const CONTEST_SEEN := 2.7
+const BRAKE_FAILS := 4.2
+## The picture goes from the brake lever to his face, and then to the
+## contest he is heading for.
+const SHOUTS := 4.7
+const HEADS_FOR_IT := 5.4
+const CRASHES_THROUGH := 6.0
+const STUNNED := 7.2
+const ANGRY := 8.0
+const ESCAPES := 9.7
+const LENGTH := 11.0
 ## Riding again after losing starts here instead of at 0.
-const AGAIN_FROM := BRAKE_FAILS
+const AGAIN_FROM := ANGRY
 
-## What is said when, in order.
+## What is heard when, in order.
 const CUES := {
-	0.15: "bejo_pulang", NOTICES + 0.05: "bejo_lho", CROWD_COMES - 0.2: "bubar", BLAMED: "satu_lagi",
-	TRIES_BRAKE + 0.05: "bejo_bukan", BRAKE_FAILS: "bejo_rem_blong",
+	0.15: "bejo_pulang", BRAKE_FAILS + 0.05: "bejo_rem_blong", CRASHES_THROUGH: "smash", ANGRY: "kejar",
 }
 
-## Bejo's place on the road at each of the moments above.
+## Bejo's place on the road at each of the moments above. He never slows down.
 const PATH := [
-	Vector2(0.0, 18.0), Vector2(NOTICES, 11.0), Vector2(CROWD_COMES, 6.0), Vector2(BLAMED, 3.0),
-	Vector2(TRIES_BRAKE, 2.4), Vector2(ESCAPES, 1.2), Vector2(LENGTH, 0.0),
+	Vector2(0.0, 33.0), Vector2(CONTEST_SEEN, 25.8), Vector2(BRAKE_FAILS, 21.6), Vector2(CRASHES_THROUGH, 16.4),
+	Vector2(ANGRY, 10.0), Vector2(LENGTH, 0.0),
 ]
 
 
 static func show(stage: Stage, camera: Camera3D, caption: Caption, time: float) -> void:
-	var z := _along_path(time)
+	var z := place(time)
+	var bejo := stage.player.bejo
 	stage.player.position.z = z
-	stage.player.ride(18.0 - z)
-	_show_brawl(stage, time)
+	stage.player.visible = _sees_bejo(time)
+	stage.player.ride(PATH[0].y - z)
+	stage.player.bike.droop(_droop(time))
+	_show_contest(stage, time)
 	_show_crowd(stage, time)
-	if time < NOTICES:
+	if time < CONTEST_SEEN:
 		caption.say("Bejo", "Pulang ah. Gorengannya keburu dingin...")
-		stage.player.bejo.head.rotation.z = sin(time * 4.0) * 0.12
+		bejo.head.rotation.z = sin(time * 4.0) * 0.12
 		stage.aim(camera, Vector3(1.5, 1.45, z - 3.6), Vector3(0, 1.05, z + 0.6), 32)
-	elif time < CROWD_COMES:
-		caption.say("Bejo", "Lho? Ada tawuran?!")
-		stage.aim(camera, Vector3(1.0, 1.9, z + 2.9), Vector3(-0.1, 0.8, -7), 27)
-	elif time < BLAMED:
-		caption.say("Warga", "WOI! BUBAR! BUBAR!")
-		stage.player.bejo.gasp()
-		stage.aim(camera, Vector3(0.6, 4.0, -13.0), Vector3(0, 0.7, 3.0), 27)
-	elif time < TRIES_BRAKE:
-		caption.say("Warga", "ITU SATU LAGI! KEJAR!")
-		stage.aim(camera, Vector3(0.75, 1.3, 4.0), Vector3(-0.1, 1.1, 6.8), 62)
-	elif time < ESCAPES:
-		if time < BRAKE_FAILS:
-			caption.say("Bejo", "Bukan saya, Bu! Sebentar, saya rem...")
-			stage.player.bejo.talk(time)
+	elif time < BRAKE_FAILS:
+		caption.say("", "LOMBA MAKAN KERUPUK")
+		var nearer := (time - CONTEST_SEEN) * 0.5
+		stage.aim(camera, Contest.PLACE + Vector3(0.5, 1.75, 7.6 - nearer), Contest.PLACE + Vector3(0, 1.75, 0), 36)
+	elif time < CRASHES_THROUGH:
+		caption.say("Bejo", "REM BLONG!!!")
+		bejo.gasp()
+		bejo.head.rotation.z = sin(time * 40.0) * 0.08
+		if time < SHOUTS:
+			# Close to the lever, to see it give way.
+			stage.aim(camera, Vector3(0.62, 1.12, z - 0.75), Vector3(0.22, 0.97, z + 0.3), 32)
+		elif time < HEADS_FOR_IT:
+			stage.aim(camera, Vector3(0.6, 1.6, z - 1.5), Vector3(0.06, 1.35, z + 0.6), 42)
 		else:
-			caption.say("Bejo", "REM BLONG!!!")
-			stage.player.bejo.gasp()
-			stage.player.bejo.head.rotation.z = sin(time * 40.0) * 0.08
-		var closeness := smoothstep(BRAKE_FAILS - 0.1, BRAKE_FAILS + 0.1, time)
-		stage.aim(camera, Vector3(0.75, 1.6, z - lerpf(2.4, 1.6, closeness)), Vector3(0, 1.42, z + 0.7), 34)
+			_aim_at_crash(stage, camera, z)
+	elif time < STUNNED:
+		caption.say("", "KRAUK!")
+		bejo.gasp()
+		_aim_at_crash(stage, camera, z)
+	elif time < ESCAPES:
+		if time < ANGRY:
+			caption.say("Warga", "...")
+		else:
+			caption.say("Warga", "BERHENTI! KEJAR!")
+		stage.aim(camera, Contest.PLACE + Vector3(0.5, 1.45, -6.0), Contest.PLACE + Vector3(0, 1.3, 0), 42)
 	else:
 		caption.say("", "KABUR!")
 		var swing := smoothstep(ESCAPES, LENGTH, time)
-		var from := Vector3(0, 7.5, 13.0).lerp(GameCamera.OFFSET, swing)
+		var from := Vector3(0, 7.5, 15.0).lerp(GameCamera.OFFSET, swing)
 		stage.aim(camera, from, from + GameCamera.DIRECTION * 10.0, GameCamera.FOV)
 
 
-## How loud the chasing crowd is, from 0 to 1.
-static func crowd_level(time: float) -> float:
-	return 0.2 * smoothstep(TRIES_BRAKE - 0.2, TRIES_BRAKE + 0.2, time) + 0.7 * smoothstep(ESCAPES - 0.2, ESCAPES + 0.2, time)
+static func _aim_at_crash(stage: Stage, camera: Camera3D, z: float) -> void:
+	stage.aim(camera, Contest.PLACE + Vector3(1.9, 1.9, -6.4), Vector3(0, 1.35, lerpf(z, Contest.PLACE.z, 0.6)), 40)
 
 
-static func _show_brawl(stage: Stage, time: float) -> void:
-	stage.show_dust(time, 1.0 - smoothstep(CROWD_COMES, CROWD_COMES + 1.0, time))
-	for i in stage.brawlers.size():
-		var brawler := stage.brawlers[i]
-		brawler.visible = time < BLAMED
-		var angle := TAU * i / 4.0 + minf(time, CROWD_COMES) * 1.5
-		var out := Vector3(cos(angle), 0, sin(angle))
-		brawler.position = Stage.BRAWL + out * 1.25
-		if time < CROWD_COMES:
-			brawler.rotation.y = atan2(out.x, out.z)
-		else:
-			# Two run off to each side, past the camera.
-			var away := Vector3(-1.0 if i % 2 == 0 else 1.0, 0, -0.05 - 0.1 * i).normalized()
-			brawler.position += away * (time - CROWD_COMES) * 2.6
-			brawler.rotation.y = atan2(-away.x, -away.z)
-		brawler.run(time + i * 0.4)
+## Bejo rides past the camera while it looks back at the neighbours, so he is
+## left out of that picture.
+static func _sees_bejo(time: float) -> bool:
+	return time < STUNNED or time >= ESCAPES
 
 
-static func _show_crowd(stage: Stage, time: float) -> void:
-	var people := stage.chasers.people
-	for i in people.size():
-		var goal := ChaserView.spot(i, Tuning.GAP_NORMAL)
-		var arrival := smoothstep(CROWD_COMES - 0.4, BLAMED, time)
-		people[i].visible = time >= CROWD_COMES - 0.4
-		people[i].position = goal + Vector3(0, 0, 9.0 * (1.0 - arrival))
-		people[i].rotation.y = 0.0
-		if time < BLAMED or time >= TRIES_BRAKE:
-			people[i].run(time + i * 0.17, true)
-		else:
-			people[i].scold(time + i * 0.3)
-			if i == 0:
-				people[i].point()
-
-
-static func _along_path(time: float) -> float:
+## How far Bejo still is from where the run starts.
+static func place(time: float) -> float:
 	for i in range(1, PATH.size()):
 		if time < PATH[i].x:
 			return remap(time, PATH[i - 1].x, PATH[i].x, PATH[i - 1].y, PATH[i].y)
 	return PATH[-1].y
+
+
+## How loud the chasing crowd is, from 0 to 1.
+static func crowd_level(time: float) -> float:
+	return 0.2 * smoothstep(ANGRY - 0.2, ANGRY + 0.2, time) + 0.7 * smoothstep(ESCAPES - 0.2, ESCAPES + 0.2, time)
+
+
+## The brake holds for a moment when he squeezes it, then hangs loose.
+static func _droop(time: float) -> float:
+	return smoothstep(BRAKE_FAILS + 0.25, BRAKE_FAILS + 0.4, time)
+
+
+static func _show_contest(stage: Stage, time: float) -> void:
+	if time < CRASHES_THROUGH:
+		stage.contest.hang(time)
+	else:
+		# It comes loose just before the run starts.
+		var loose := ESCAPES + 0.4
+		var grip := Vector3(Bike.GRIP.x, Bike.GRIP.y, place(minf(time, loose)) + Bike.GRIP.z)
+		stage.contest.snag(grip, time - CRASHES_THROUGH, time - loose, _sees_bejo(time))
+
+
+## The contestants are the ones who chase him.
+static func _show_crowd(stage: Stage, time: float) -> void:
+	var people := stage.chasers.people
+	for i in people.size():
+		var person := people[i]
+		var spot := Contest.PLACE + Vector3(Contest.SPOTS[i], 0, -Contest.REACH)
+		person.visible = true
+		person.prop.visible = time >= ANGRY
+		person.position = spot
+		person.rotation.y = PI
+		if time < CRASHES_THROUGH:
+			_bite(person, time + i * 0.37)
+		elif time < ANGRY:
+			# They turn to look after him, mouths still open.
+			person.stand(time + i)
+			person.gasp()
+			person.rotation.y = PI * (1.0 - smoothstep(CRASHES_THROUGH + 0.25 + i * 0.08, STUNNED, time))
+		elif time < ESCAPES - 0.5:
+			person.scold(time + i * 0.3)
+			person.rotation.y = 0.0
+			if i == 2:
+				person.prop.visible = false
+				person.point()
+		else:
+			var run := smoothstep(ESCAPES - 0.5, LENGTH, time)
+			person.run(time + i * 0.17, true)
+			person.rotation.y = 0.0
+			var height := person.position.y
+			person.position = spot.lerp(ChaserView.spot(i, Tuning.GAP_NORMAL), run)
+			person.position.y = height
+
+
+## Hands behind the back, snapping at a cracker that keeps swinging away.
+static func _bite(person: Person, time: float) -> void:
+	person.stand(time)
+	var lunge := maxf(sin(time * 6.0), 0.0)
+	person.torso.rotation.x = -0.14 * lunge
+	person.head.rotation.x = 0.28 - 0.1 * lunge
+	person.head.rotation.z = sin(time * 3.1) * 0.13
+	for side in 2:
+		person.arms[side].rotation = Vector3(-0.55, 0, Person.SIDES[side] * 0.25)
+		person.forearms[side].rotation = Vector3(0.25, 0, Person.SIDES[side] * -0.9)
+	person.talk(time)

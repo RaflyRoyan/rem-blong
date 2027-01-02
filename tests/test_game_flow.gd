@@ -87,11 +87,11 @@ func test_scenes_can_be_skipped_and_riding_again_has_a_short_intro(t) -> void:
 	_wait(game, 1.0)
 	_press(game, "again")
 	t.eq(game.phase, game.Phase.INTRO)
-	t.near(game._phase_time, Intro.BRAKE_FAILS)
+	t.near(game._phase_time, Intro.AGAIN_FROM)
 	t.ok(not game._stage.pak_rt.visible and not game._stage.stars.visible)
 	for person: Person in game._stage.chasers.people:
 		t.ok(person.is_visible_in_tree())
-	_wait(game, Intro.LENGTH - Intro.BRAKE_FAILS + 0.1)
+	_wait(game, Intro.LENGTH - Intro.AGAIN_FROM + 0.1)
 	t.eq(game.phase, game.Phase.RUNNING)
 	t.ok(game.run.speed.distance < 2.0)
 	_crash(game)
@@ -170,7 +170,7 @@ func test_road_reaches_the_haze_wherever_the_camera_faces(t) -> void:
 
 
 func test_skipping_the_intro_at_any_moment_leaves_the_right_people(t) -> void:
-	for moment in [0.0, 1.0, 3.0, 4.2, 5.0, 7.0, 9.5, 10.8]:
+	for moment in [0.0, 1.0, 3.0, 4.6, 6.1, 7.5, 9.0, 10.8]:
 		var game := _open()
 		game._act(G.TAP)
 		_wait(game, moment)
@@ -179,13 +179,37 @@ func test_skipping_the_intro_at_any_moment_leaves_the_right_people(t) -> void:
 		_wait(game, 0.1)
 		for person: Person in game._stage.chasers.people:
 			t.ok(person.is_visible_in_tree(), "neighbour hidden after a skip at %.1f s" % moment)
-		for brawler: Person in game._stage.brawlers:
-			t.ok(not brawler.visible, "brawler left after a skip at %.1f s" % moment)
+			t.ok(person.prop.visible, "empty hands after a skip at %.1f s" % moment)
+		t.ok(not game._stage.contest.visible, "contest left after a skip at %.1f s" % moment)
+		t.ok(game._stage.player.visible, "Bejo hidden after a skip at %.1f s" % moment)
+		t.near(game._stage.player.bike._lever.rotation.length(), 0.0)
 		_crash(game)
 		_wait(game, Ending.LENGTH - 0.6)
 		for person: Person in game._stage.chasers.people + [game._stage.pak_rt]:
 			t.ok(person.is_visible_in_tree(), "missing from the ending after a skip at %.1f s" % moment)
 		game.free()
+
+
+func test_bejo_never_slows_down_before_the_run(t) -> void:
+	var before := 0.0
+	for i in range(1, int(Intro.LENGTH * 10.0)):
+		var speed := (Intro.place((i - 1) / 10.0) - Intro.place(i / 10.0)) * 10.0
+		t.ok(speed > 2.0 and speed >= before - 0.001, "%.2f m/s after %.2f at %.1f s" % [speed, before, i / 10.0])
+		before = speed
+	t.near(Intro.place(Intro.CRASHES_THROUGH), Contest.PLACE.z)
+	t.near(Intro.place(Intro.LENGTH), 0.0)
+
+
+func test_pak_rt_finds_the_brake_broken(t) -> void:
+	var game := _open()
+	game.go_to(game.Phase.ENDING)
+	var lever: Node3D = game._stage.player.bike._lever
+	_wait(game, Ending.KLEK - 0.2)
+	t.ok(game._stage.pak_rt.visible)
+	t.near(lever.rotation.length(), 0.0)
+	_wait(game, 0.5)
+	t.ok(lever.rotation.length() > 1.0)
+	game.free()
 
 
 func test_leaving_the_app_pauses_and_nothing_moves(t) -> void:

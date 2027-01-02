@@ -10,6 +10,8 @@ const CRANK := Vector3(0, 0.34, 0.7)
 const SEAT := Vector3(0, 0.74, 0.88)
 const GRIP := Vector3(0.24, 0.97, 0.32)
 const CRANK_LENGTH := 0.12
+## From the joint of a brake lever to its tip, on the right side.
+const LEVER := Vector3(0.12, -0.03, -0.06)
 const METAL := Color("c9ced6")
 const RUBBER := Color("1d1e22")
 const LOOKS := {
@@ -24,6 +26,8 @@ var kind: String
 var _wheels: Array[Node3D] = []
 var _cranks: Node3D
 var _bag: Node3D
+## The right brake lever, on a joint of its own so that it can hang loose.
+var _lever: Node3D
 
 
 ## All bikes share the saddle, the grips and the pedals, so Bejo fits on
@@ -64,6 +68,11 @@ func _init(which := "lama") -> void:
 		pedals.box(end + Vector3(side * 0.04, 0, 0), Vector3(0.09, 0.025, 0.08), Color("1d1e22"))
 	_cranks.add_child(pedals.build())
 
+	_lever = Node3D.new()
+	_lever.position = GRIP + Vector3(-0.06, -0.01, -0.02)
+	add_child(_lever)
+	_lever.add_child(MeshKit.new().tube(Vector3.ZERO, LEVER, 0.014, 0.018, METAL).build())
+
 	# A plastic bag of fritters swinging from the handlebar.
 	_bag = Node3D.new()
 	_bag.position = Vector3(-0.15, GRIP.y - 0.02, 0.28)
@@ -81,6 +90,11 @@ func roll(distance: float) -> void:
 		wheel.rotation.x = -fposmod(distance / WHEEL_RADIUS, TAU)
 	_cranks.rotation.x = -fposmod(distance * 0.9, TAU)
 	_bag.rotation = Vector3(sin(distance * 0.8) * 0.2, 0, sin(distance * 0.55) * 0.25)
+
+
+## 0 is a working brake lever, 1 one that hangs down.
+func droop(amount: float) -> void:
+	_lever.rotation = Vector3(0, 0, -1.25 * amount)
 
 
 func pedal(side: int) -> Vector3:
@@ -119,7 +133,7 @@ static func _frame(kit: MeshKit, look: Dictionary) -> void:
 	for side: float in [-1.0, 1.0]:
 		var grip := Vector3(side * GRIP.x, GRIP.y, GRIP.z)
 		kit.tube(grip - Vector3(side * 0.05, 0, 0), grip + Vector3(side * 0.05, 0, 0), 0.026, 0.026, RUBBER)
-		kit.tube(grip + Vector3(-side * 0.06, -0.01, -0.02), grip + Vector3(side * 0.04, -0.04, -0.07), 0.01, 0.01, METAL)
+	kit.tube(Vector3(-GRIP.x + 0.06, GRIP.y - 0.01, GRIP.z - 0.02), Vector3(-GRIP.x - 0.04, GRIP.y - 0.04, GRIP.z - 0.07), 0.01, 0.01, METAL)
 	kit.lit(1.0).ball(Vector3(0, 0.7, 1.4), Vector3(0.04, 0.04, 0.03), Color("ff2416"))
 	kit.halo(Vector3(0, 0.7, 1.44), 0.35, Color("a01408"))
 

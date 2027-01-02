@@ -1,8 +1,8 @@
 # Rem Blong
 
-Endless runner 3D untuk Android, berlatar kampung Indonesia. Bejo naik sepeda, dikejar warga karena salah paham, dan remnya blong.
+Endless runner 3D untuk Android, berlatar kampung Indonesia. Rem sepeda Bejo blong, lomba makan kerupuk jadi berantakan, dan satu kampung mengejarnya.
 
-*A 3D endless runner for Android set in an Indonesian neighbourhood. Bejo is mistaken for a street brawler, and his bike has no brakes. Built with Godot 4 and GDScript.*
+*A 3D endless runner for Android set in an Indonesian neighbourhood. Bejo's brakes fail, he rides straight through a cracker-eating contest, and the whole neighbourhood gives chase. Built with Godot 4 and GDScript.*
 
 <p align="center">
   <img src="docs/readme/main.gif" width="270" alt="Bejo minum jamu kuat, menabrak mobil sampai terpental, lalu akhirnya menabrak angkot dan tertangkap warga">
@@ -10,14 +10,14 @@ Endless runner 3D untuk Android, berlatar kampung Indonesia. Bejo naik sepeda, d
 
 ## Cerita
 
-Bejo sedang pulang membawa gorengan. Ia belok ke gang yang ternyata sedang tawuran. Warga datang membubarkan, para pelaku kabur, dan tinggal Bejo yang kelihatan. "Itu satu lagi!" Bejo mau berhenti untuk menjelaskan, tetapi remnya blong. Makin ngebut, makin kelihatan bersalah.
+Bejo sedang pulang membawa gorengan. Di depannya, warga asyik lomba makan kerupuk. Ia menarik rem, dan remnya blong. Bejo menerobos lomba sampai tali kerupuknya ikut terseret. Warga mengira ia sengaja: "Berhenti! Kejar!" Bejo juga maunya berhenti.
 
-Kalau tertangkap, ia dijewer lalu diceramahi Pak RT.
+Kalau tertangkap, ia dijewer. Pak RT lalu mencoba remnya, dan ternyata memang blong. Bejo tetap diceramahi.
 
 <table>
   <tr>
     <td><img src="docs/readme/judul.jpg" alt="Layar judul"></td>
-    <td><img src="docs/readme/salah-paham.jpg" alt="Warga menunjuk Bejo: Itu satu lagi! Kejar!"></td>
+    <td><img src="docs/readme/salah-paham.jpg" alt="Warga peserta lomba marah: Berhenti! Kejar!"></td>
     <td><img src="docs/readme/gang.jpg" alt="Bersepeda di gang kampung"></td>
     <td><img src="docs/readme/jalan-raya.jpg" alt="Melaju di jalan raya yang macet"></td>
     <td><img src="docs/readme/pak-rt.jpg" alt="Pak RT menceramahi Bejo"></td>
@@ -71,7 +71,7 @@ Semuanya memakai koin game, tanpa uang asli. Remnya tetap blong.
 
 **Aturan main terpisah dari tampilan.** Kecepatan, tabrakan, item, dan jarak warga ada di [`scripts/logic`](scripts/logic) dan berjalan tanpa grafis. Satu permainan penuh bisa disimulasikan di dalam uji.
 
-**Semua model 3D dibuat dari kode.** Tujuh tokoh dipahat dengan *signed distance field* di [`tools/karakter`](tools/karakter), lalu disimpan sebagai GLB. Rumah, toko, dan kendaraan dirakit dari bentuk sederhana saat game berjalan.
+**Semua model 3D dibuat dari kode.** Enam tokoh dipahat dengan *signed distance field* di [`tools/karakter`](tools/karakter), lalu disimpan sebagai GLB. Rumah, toko, dan kendaraan dirakit dari bentuk sederhana saat game berjalan.
 
 **Adegan cerita dihitung dari waktu.** Adegan pembuka dan penutup adalah fungsi dari satu angka: detik ke berapa. Karena itu setiap adegan bisa dilewati atau diperiksa di titik mana pun.
 
@@ -87,7 +87,7 @@ Semuanya memakai koin game, tanpa uang asli. Remnya tetap blong.
 
 - Godot 4.8 dan GDScript, dengan renderer Compatibility agar bisa berjalan di lebih banyak HP
 - Node.js untuk membuat tokoh dan suara
-- 191 uji otomatis
+- 193 uji otomatis
 - Bermain tanpa internet; satu-satunya izin yang diminta adalah getar
 
 ## Menjalankan

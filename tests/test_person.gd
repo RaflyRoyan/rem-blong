@@ -23,7 +23,7 @@ func test_reaching_too_far_stretches_without_breaking(t) -> void:
 
 
 func test_every_model_is_complete_and_light(t) -> void:
-	for look in [Cast.BEJO, Cast.PAK_RT, {"model": "perusuh"}] + Cast.WARGA:
+	for look in [Cast.BEJO, Cast.PAK_RT] + Cast.WARGA:
 		var person := Person.new(look)
 		person.stand(0.0)
 		var triangles := 0

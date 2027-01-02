@@ -24,7 +24,6 @@ const PEOPLE = {
   ibu_kerudung: { skin: '#d3a077', brow: 'marah', mouth: 'cemberut', hair: 'kerudung', hairColor: '#f09ab4', lips: '#c04a55', girth: 1.06, top: '#6b5bc4', longSleeves: true, collar: '#6b5bc4', cuff: '#54469f', bottom: 'rok', pants: '#4b3e92', shoe: '#e9dcc4', strap: '#b98f4e', lashes: true },
   bapak_kumis: { skin: '#aa7347', brow: 'marah', mouth: 'cemberut', hair: 'pendek', hairColor: '#241815', tash: 1.5, girth: 1.04, belly: 0.02, top: '#e98a2b', collar: '#fff0d6', cuff: '#fff0d6', bottom: 'panjang', pants: '#3f5470', shoe: '#3a2c26', strap: '#1f1816' },
   pak_rt: { skin: '#ad754b', brow: 'marah', mouth: 'cemberut', hair: 'peci', hairColor: '#a5a3a6', tash: 1.9, tashColor: '#d9d7d8', browColor: '#bdbabc', glasses: true, girth: 1.12, belly: 0.095, top: '#6d3a1e', topPattern: BATIK, collar: '#4d2712', cuff: '#4d2712', bottom: 'panjang', pants: '#2c2f3b', shoe: '#2a2220', strap: '#15110f', points: true },
-  perusuh: { skin: '#a87148', brow: 'marah', mouth: 'cemberut', hair: 'pendek', hairColor: '#1d1412', top: '#ffffff', topPattern: TINT, collar: '#26262c', cuff: '#26262c', bottom: 'panjang', pants: '#333a4a', shoe: '#2a2220', strap: '#15110f' },
 };
 
 function person(who) {

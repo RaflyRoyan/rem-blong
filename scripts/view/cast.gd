@@ -19,9 +19,6 @@ const PELEMPAR := {
 
 const PAK_RT := {"model": "pak_rt", "size": 1.0, "width": 1.14}
 
-## The brawlers are grown men in plain clothes. They only appear in the intro.
-const PERUSUH_SHIRTS := [Color("4a566b"), Color("7a4141"), Color("55683f"), Color("5d4a78")]
-
 
 static func bejo() -> Person:
 	return Person.new(BEJO)
@@ -37,7 +34,3 @@ static func pelempar(model: String) -> Person:
 
 static func pak_rt() -> Person:
 	return Person.new(PAK_RT)
-
-
-static func perusuh(index: int) -> Person:
-	return Person.new({"model": "perusuh", "size": 1.0 + index * 0.02, "tint": PERUSUH_SHIRTS[index]})
